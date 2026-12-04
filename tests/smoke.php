@@ -278,7 +278,7 @@ assertTrue(
 $importedMap = fetchRow($dbh, "SELECT map_id, controls, groups FROM {$schema}.maps WHERE map_id = $1", array($importedMapId));
 assertTrue($importedMap !== null, "read_json: importerad karta ({$importedMapId}) finns i DB");
 
-// 3. manage.php GET
+// 3. manage.php GET + CSRF
 $manageGet = httpRequest("{$baseUrl}/manage.php");
 assertTrue($manageGet['status'] === 200, 'manage.php GET returnerar 200');
 assertNoPhpFatal($manageGet['body'], 'manage.php GET');
@@ -287,15 +287,39 @@ assertTrue(
     'manage.php GET renderar sidtitel'
 );
 
-// 4. CRUD i manage.php: create group
+$manageCsrfMatch = array();
+assertTrue(
+    preg_match('/name="csrf_token"\s+value="([a-f0-9]+)"/i', $manageGet['body'], $manageCsrfMatch) === 1,
+    'manage.php GET innehåller csrf_token'
+);
+$manageCsrfToken = $manageCsrfMatch[1];
+$manageCookies = $manageGet['cookies'];
+assertTrue(!empty($manageCookies), 'manage.php GET sätter sessionscookie');
+
+// 4. CRUD i manage.php: create group (inkl. negativt CSRF-test)
 $groupId = 'smoke_group#' . $importId;
 $copyGroupId = $groupId . '-kopia';
 $targetKey = 'group:' . $groupId;
 
-$createResp = httpRequest("{$baseUrl}/manage.php", 'POST', array(
+$badManageCsrf = httpRequest("{$baseUrl}/manage.php", 'POST', array(
+    'csrf_token' => 'ogiltig_token',
     'groupIdNew' => $groupId,
     'groupButton' => 'create',
-));
+), $manageCookies);
+assertTrue($badManageCsrf['status'] === 400, 'manage create avvisar ogiltig CSRF-token med 400');
+assertNoPhpFatal($badManageCsrf['body'], 'manage create ogiltig CSRF');
+assertTrue(
+    strpos($badManageCsrf['body'], 'Ogiltig eller saknad säkerhetstoken') !== false,
+    'manage create visar CSRF-felmeddelande'
+);
+$groupAfterBadCsrf = fetchRow($dbh, "SELECT group_id FROM {$schema}.groups WHERE group_id = $1", array($groupId));
+assertTrue($groupAfterBadCsrf === null, 'manage create: ingen grupp skapades vid ogiltig CSRF-token');
+
+$createResp = httpRequest("{$baseUrl}/manage.php", 'POST', array(
+    'csrf_token' => $manageCsrfToken,
+    'groupIdNew' => $groupId,
+    'groupButton' => 'create',
+), $manageCookies);
 assertTrue($createResp['status'] === 200, 'manage create returnerar 200');
 assertNoPhpFatal($createResp['body'], 'manage create');
 assertTrue(
@@ -315,13 +339,14 @@ assertTrue($createEdit !== null && $createEdit['action'] === 'create', 'manage c
 
 // 5. Update 1 & Update 2
 $update1 = httpRequest("{$baseUrl}/manage.php", 'POST', array(
+    'csrf_token' => $manageCsrfToken,
     'groupId' => $groupId,
     'groupButton' => 'update',
     'updateGroup_id' => $groupId,
     'updateTitle' => 'Smoke Titel 1',
     'updateExpanded' => 'f',
     'updateAbstract' => "Rad 1\nRad 2",
-));
+), $manageCookies);
 assertTrue($update1['status'] === 200, 'manage update 1 returnerar 200');
 assertNoPhpFatal($update1['body'], 'manage update 1');
 
@@ -332,13 +357,14 @@ assertTrue(
 );
 
 $update2 = httpRequest("{$baseUrl}/manage.php", 'POST', array(
+    'csrf_token' => $manageCsrfToken,
     'groupId' => $groupId,
     'groupButton' => 'update',
     'updateGroup_id' => $groupId,
     'updateTitle' => 'Smoke Titel 2',
     'updateExpanded' => 't',
     'updateAbstract' => 'Uppdaterad text',
-));
+), $manageCookies);
 assertTrue($update2['status'] === 200, 'manage update 2 returnerar 200');
 assertNoPhpFatal($update2['body'], 'manage update 2');
 
@@ -350,12 +376,13 @@ assertTrue(
 
 // 6. Ångra (undo) och Gör om (redo)
 $undoResp = httpRequest("{$baseUrl}/manage.php", 'POST', array(
+    'csrf_token' => $manageCsrfToken,
     'groupId' => $groupId,
     'groupButton' => 'undo',
     'target_key' => $targetKey,
     'target_table' => 'groups',
     'target_id' => $groupId,
-));
+), $manageCookies);
 assertTrue($undoResp['status'] === 200, 'manage undo returnerar 200');
 assertNoPhpFatal($undoResp['body'], 'manage undo');
 
@@ -366,12 +393,13 @@ assertTrue(
 );
 
 $redoResp = httpRequest("{$baseUrl}/manage.php", 'POST', array(
+    'csrf_token' => $manageCsrfToken,
     'groupId' => $groupId,
     'groupButton' => 'redo',
     'target_key' => $targetKey,
     'target_table' => 'groups',
     'target_id' => $groupId,
-));
+), $manageCookies);
 assertTrue($redoResp['status'] === 200, 'manage redo returnerar 200');
 assertNoPhpFatal($redoResp['body'], 'manage redo');
 
@@ -383,12 +411,13 @@ assertTrue(
 
 // 7. Kopiera (copy)
 $copyResp = httpRequest("{$baseUrl}/manage.php", 'POST', array(
+    'csrf_token' => $manageCsrfToken,
     'groupId' => $groupId,
     'groupButton' => 'copy',
     'updateGroup_id' => $groupId,
     'updateTitle' => 'Smoke Kopia',
     'updateExpanded' => 'f',
-));
+), $manageCookies);
 assertTrue($copyResp['status'] === 200, 'manage copy returnerar 200');
 assertNoPhpFatal($copyResp['body'], 'manage copy');
 
@@ -397,10 +426,11 @@ assertTrue($copyRow !== null && $copyRow['title'] === 'Smoke Kopia', "manage cop
 
 // 8. Operation: koppla gruppen till importerad karta och koppla bort igen
 $addOpResp = httpRequest("{$baseUrl}/manage.php", 'POST', array(
+    'csrf_token' => $manageCsrfToken,
     'groupId' => $groupId,
     'groupButton' => 'operation',
     'toMapId' => $importedMapId,
-));
+), $manageCookies);
 assertTrue($addOpResp['status'] === 200, 'manage operation add returnerar 200');
 assertNoPhpFatal($addOpResp['body'], 'manage operation add');
 
@@ -415,10 +445,11 @@ assertTrue(
 );
 
 $removeOpResp = httpRequest("{$baseUrl}/manage.php", 'POST', array(
+    'csrf_token' => $manageCsrfToken,
     'groupId' => $groupId,
     'groupButton' => 'operation',
     'fromMapId' => $importedMapId,
-));
+), $manageCookies);
 assertTrue($removeOpResp['status'] === 200, 'manage operation remove returnerar 200');
 assertNoPhpFatal($removeOpResp['body'], 'manage operation remove');
 
@@ -434,10 +465,11 @@ assertTrue(
 
 // 9. Radera (delete) och återställ (restore)
 $deleteResp = httpRequest("{$baseUrl}/manage.php", 'POST', array(
+    'csrf_token' => $manageCsrfToken,
     'groupId' => $groupId,
     'groupIdDel' => $groupId,
     'groupButton' => 'delete',
-));
+), $manageCookies);
 assertTrue($deleteResp['status'] === 200, 'manage delete returnerar 200');
 assertNoPhpFatal($deleteResp['body'], 'manage delete');
 
@@ -452,9 +484,10 @@ $deleteEdit = fetchRow(
 assertTrue($deleteEdit !== null && $deleteEdit['action'] === 'delete', 'manage delete: historikpost (delete) loggades');
 
 $restoreResp = httpRequest("{$baseUrl}/manage.php", 'POST', array(
+    'csrf_token' => $manageCsrfToken,
     'editButton' => 'restore',
     'restoreEditId' => (string) $deleteEdit['edit_id'],
-));
+), $manageCookies);
 assertTrue($restoreResp['status'] === 200, 'manage restore returnerar 200');
 assertNoPhpFatal($restoreResp['body'], 'manage restore');
 

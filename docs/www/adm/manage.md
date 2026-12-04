@@ -39,10 +39,15 @@ Efter lyckade ändringar i `layers`, `sources` eller `services` bygger `manage.p
 undo/redo och restore. JSON- och SQL-import uppdaterar inte den cachen; använd
 knappen **Bygg om restricted-cache** i Verktyg efter import.
 
-Formulärens renderingsstate skickas explicit genom `inheritPosts`-contexten.
-Privata nycklar som `_viewDepth` och `_formChanged` används internt och
-filtreras bort av `printHiddenInputs()`, så formulärhelpers behöver inte läsa
-globala PHP-variabler för raderings- eller ändringsstatus.
+Formulärens renderingsstate skickas explicit genom `inheritPosts`-contexten,
+inklusive sessionens `csrf_token` för skrivande kommandon (`create`, `copy`,
+`update`, `delete`, `operation`, `undo`, `redo`, `restore`). Vid ogiltig eller
+saknad `csrf_token` avvisar `manage.php` det skrivande kommandot med HTTP 400
+och en fel-alert utan att utföra någon databasskrivning; läsande POST-anrop
+(`get` och dropdown-navigering) kräver inte token. Privata nycklar som
+`_viewDepth` och `_formChanged` används internt och filtreras bort av
+`printHiddenInputs()`, så formulärhelpers behöver inte läsa globala
+PHP-variabler för raderings- eller ändringsstatus.
 
 ## Datastrukturen "target"
 

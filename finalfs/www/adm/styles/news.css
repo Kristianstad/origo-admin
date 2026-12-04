@@ -7,3 +7,6 @@
         a:active	{ color:yellow;background-color:transparent; }
         button:hover{ background-color:#72bf44; }
         button		{ cursor:pointer;background:#eee;border-radius:1rem;border:#eee;width:auto;text-align:center;white-space:nowrap;padding: 0.5rem 0.75rem;font:14px Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif; }
+        .newsDeleteForm { display:inline;margin:0; }
+        .newsDeleteButton { display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border-radius:50%;background:#eee;border:1px solid #d0d0d0;color:#8b0000;font-size:16px;font-weight:700;line-height:1; }
+        .newsDeleteButton:hover { background:#e2e2e2;color:#b22222; }

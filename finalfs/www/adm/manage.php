@@ -124,32 +124,42 @@ foreach ($categoryConfigs as $table => $config) {
     $categoriesByTable[$table] = categories($config, $catParam);
 }
 
-// If a form has been submitted, dispatch command and execute database changes
+// If a form has been submitted, validate CSRF token for write commands, dispatch command and execute database changes
+$csrfToken = generateCsrfToken();
 $errorAlert = '';
 $failedUpdate = null;
 $postButton = postButton($post);
+$writeCommands = array('create', 'copy', 'update', 'delete', 'operation', 'undo', 'redo', 'restore');
 if (isset($postButton)) {
-    $commandResult = dispatchManageCommand($dbh, $postButton, $post, $configTables);
-    $transactionResult = executeManageTransaction(
-        $dbh,
-        $commandResult,
-        $post,
-        $idPosts,
-        $groupIdsArray,
-        $infogroupIdsArray,
-        $configTables,
-        $keywordCategorized,
-        $categoriesByTable
-    );
-    $errorAlert = $transactionResult['errorAlert'];
-    $failedUpdate = $transactionResult['failedUpdate'];
-    unset($commandResult, $transactionResult);
+    $command = (string) ($post[$postButton] ?? '');
+    if (in_array($command, $writeCommands, true) && !validateCsrfToken(isset($post['csrf_token']) ? (string) $post['csrf_token'] : null)) {
+        http_response_code(400);
+        $errorAlert = buildErrorAlertJs('Ogiltig eller saknad säkerhetstoken. Ladda om sidan och försök igen.');
+    } else {
+        $commandResult = dispatchManageCommand($dbh, $postButton, $post, $configTables);
+        $transactionResult = executeManageTransaction(
+            $dbh,
+            $commandResult,
+            $post,
+            $idPosts,
+            $groupIdsArray,
+            $infogroupIdsArray,
+            $configTables,
+            $keywordCategorized,
+            $categoriesByTable
+        );
+        $errorAlert = $transactionResult['errorAlert'];
+        $failedUpdate = $transactionResult['failedUpdate'];
+        unset($commandResult, $transactionResult);
+    }
 }
+session_write_close();
 pg_close($dbh);
 
 // Some common information needs to be passed on every time a form is posted, this info is aggregated in $inheritPosts (array)
-// $inheritPosts is set to include $idPosts, $sizePosts, $post['groupIds'] and $categoryPosts
+// $inheritPosts is set to include $idPosts, $sizePosts, $post['groupIds'], $categoryPosts and csrf_token
 $inheritPosts = array_merge($idPosts, $sizePosts);
+$inheritPosts['csrf_token'] = $csrfToken;
 $inheritPosts['_viewDepth'] = 0;
 $inheritPosts['_formChanged'] = false;
 if (isset($post['groupIds'])) {

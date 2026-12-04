@@ -10,10 +10,6 @@ Planen samlar framtida arbete för att förenkla, förtydliga och minska redunda
 - Faserna står i tänkt körordning. Varje fas gås igenom i detalj med ägaren innan implementationen börjar, så upplägget kan ändras.
 - Nya och ändrade funktioner bör få parameter- och returtyper i vanligt läge (ingen bred omskrivning), men typning är en riktlinje och får vika om den försvårar förenkling eller generalisering av koden. Använd nullbara typer (`?string`) eller `mixed` där databasen kan ge `NULL`, och unionstyper som `array|false` där en funktion kan returnera `false`.
 
-## Fas 4. CSRF
-
-- [ ] CSRF-token för skrivande flöden i `manage.php` och `news.php`. `read_json.php` och `sql_import.php` använder redan `generateCsrfToken()` och `validateCsrfToken()`. Ändrar POST-kontraktet (nytt dolt fält), så designen gås igenom innan implementation.
-
 ## Modulbacklog
 
 Åtgärder som tidigare stod i modulreferenserna. Risker och begränsningar beskrivs fortfarande där.

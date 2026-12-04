@@ -9,7 +9,9 @@
         {
             if ($idKey != 'layerCategory' && !str_starts_with($idKey, '_'))
             {
-                $hiddenInputs=$hiddenInputs.'<input type="hidden" name="'.$idKey.'" value="'.$idValue.'">';
+                $safeKey = escapeHtml((string) $idKey);
+                $safeValue = escapeHtml((string) $idValue);
+                $hiddenInputs=$hiddenInputs.'<input type="hidden" name="'.$safeKey.'" value="'.$safeValue.'">';
             }
         }
         if (!empty($hiddenInputs))

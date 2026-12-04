@@ -10,22 +10,24 @@ Varje användare kan se en lista över nyheter, läsa en nyhet (markeras då som
 läst), radera en nyhet ur sin egen vy (raderar inte för andra användare),
 och kolla om det finns olästa nyheter.
 
-Anropas via GET med parametern `action`. Nyhetslistan bäddas in som iframe
-i inloggnings- och utloggningsvyerna i authorization-modulen (`news.php`
-eller `news-loader.php`). Flera actions returnerar rått JSON eller
-HTML-fragment utan layout.
+Anropas via GET för läsande actions (`list`, `subjects`, `load`, `unread`) och
+via POST med `csrf_token` för skrivande actions (`delete`, `read`). Nyhetslistan
+bäddas in som iframe i inloggnings- och utloggningsvyerna i
+authorization-modulen (`news.php` eller `news-loader.php`). Flera actions
+returnerar rått JSON eller HTML-fragment utan layout.
 
 ## Anropas med
-`news.php?action=<action>&newId=<id>&return=<fält>`
+`news.php?action=<action>&newId=<id>&return=<fält>` (GET) respektive POST med
+`action`, `newId` och `csrf_token`.
 
-| action     | Kräver newId | Beskrivning | Svarsformat |
-|---|---|---|---|
-| `list`     | Nej | Lista med new_id för alla nyheter användaren inte raderat, sorterade nyast först | JSON-array |
-| `subjects` | Nej | HTML-tabell: rubrik (abstract) + raderaknapp per nyhet, oläst fetstilad | HTML-fragment |
-| `load`     | Ja | Visar/returnerar en specifik nyhet | HTML eller JSON, styrs av `return` |
-| `read`     | Ja | Markerar nyheten som läst av användaren | Ingen output (redirect sker ej) |
-| `delete`   | Ja | Markerar nyheten som raderad av användaren | Redirect till `?action=subjects` |
-| `unread`   | Nej | Finns olästa nyheter för användaren? | `"true"` / `"false"` som text |
+| action     | Metod | Kräver newId | Beskrivning | Svarsformat |
+|---|---|---|---|---|
+| `list`     | GET | Nej | Lista med new_id för alla nyheter användaren inte raderat, sorterade nyast först | JSON-array |
+| `subjects` | GET | Nej | HTML-tabell: rubrik (abstract) + POST-raderaknapp med `csrf_token` per nyhet, oläst fetstilad | HTML-fragment |
+| `load`     | GET | Ja | Visar/returnerar en specifik nyhet (`return=text` markerar den som läst) | HTML eller JSON, styrs av `return` |
+| `read`     | POST (`csrf_token`) | Ja | Markerar nyheten som läst av användaren (400 vid fel metod eller ogiltig token) | Tom 200 |
+| `delete`   | POST (`csrf_token`) | Ja | Markerar nyheten som raderad av användaren (400 vid fel metod eller ogiltig token) | Redirect till `?action=subjects` |
+| `unread`   | GET | Nej | Finns olästa nyheter för användaren? | `"true"` / `"false"` som text |
 
 `return`-parametern (kommaseparerad) styr vilka fält `load` skall svara med,
 t.ex. `return=text` ger en färdig HTML-sida med nyhetstexten, medan
@@ -41,6 +43,8 @@ adress när formulärets action är `authorization-loader.php`.
 ## Beror på
 **Common-funktioner** (`adm/functions/common/`):
 - `readAndCloseSession()` – läser in sessionen
+- `generateCsrfToken()` och `validateCsrfToken()` – genererar och validerar CSRF-token för skrivande POST (`delete`/`read`)
+- `escapeHtml()` – escapear attribut i `printNewsSubjects()`
 - `dbh()` – öppnar databasanslutning
 - `initUserLdap()` – (endast om `authMethod === 'ldap'`)
 - `pgArrayToPhp()` – konverterar Postgres arraysyntax (`{a,b,c}`) till PHP-array, används av `userNews()`
@@ -66,7 +70,7 @@ i auktoriseringsmodulen, se `authorization.php`).
 | `pgNewsArray.php` | `pgNewsArray(&$dbh)` | Hämtar **alla** nyheter från databasen, oavsett användare |
 | `printNews.php` | `printNews($username, $selectedNew, $return)` | Skriver ut en enskild nyhet (HTML eller JSON), markerar den som läst vid textvisning |
 | `printNewsList.php` | `printNewsList($userNews)` | Skriver ut JSON-array med `new_id` för alla nyheter, nyast först |
-| `printNewsSubjects.php` | `printNewsSubjects($username, $userNews)` | Skriver ut HTML-tabell med rubriker + raderaknapp |
+| `printNewsSubjects.php` | `printNewsSubjects($dbh, $username, $userNews, string $csrfToken = '')` | Skriver ut HTML-tabell med rubriker + POST-formulär med `csrf_token` för radering |
 | `readDelete.php` | `readDelete($dbh, $username, $selectedNew, $action)` | Parametriserat: lägger till användaren i `reads`- eller `deletes`-arrayen i databasen; accepterar bara action `read` eller `delete` |
 | `selectNew.php` | `selectNew($userNews, $newId)` | Plockar ut en enskild nyhet från listan via `new_id` |
 | `testUnread.php` | `testUnread($username, $userNews)` | Returnerar `"true"`/`"false"` om det finns olästa nyheter |

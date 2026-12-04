@@ -26,7 +26,7 @@
 | `ensureSessionWritable()` | `ensureSessionWritable.php` | Säkerställer att sessionen är öppen/skrivbar | authorization, forwardauth |
 | `findAllParents($dbh, $child)` | `findAllParents.php` | Rekursivt: alla objekt som refererar till ett givet objekt | info, manage |
 | `findParents($tableToRemoveFrom, $target)` | `findParents.php` | Icke-rekursiv variant: hittar direkta föräldrar | manage (printRemoveOperation) |
-| `generateCsrfToken(): string` | `generateCsrfToken.php` | Säkerställer en skrivbar session och skapar eller återanvänder dess CSRF-token | read_json, sql_import |
+| `generateCsrfToken(): string` | `generateCsrfToken.php` | Säkerställer en skrivbar session och skapar eller återanvänder dess CSRF-token | manage, news, read_json, sql_import |
 | `getCookieOptions($expiryTimestamp)` | `getCookieOptions.php` | Bygger cookie-inställningar (path/domain/secure/httponly/samesite) | authorization |
 | `initUserLdap($dbh)` | `initUserLdap.php` | Initierar användarinfo via LDAP (`$authMethod==='ldap'`). **Bieffekt:** skriver och stänger sessionen | news, authorization, export, restrictedLayer |
 | `insertIdSql($id, $tableName)` | `insertIdSql.php` | Bygger en parameteriserad `INSERT`-sats som skapar en ny rad med angivet id som primärnyckel, övriga kolumner tomma; returnerar SQL och parametrar | manage (postButton-kommandona `create`/`copy`) |
@@ -81,7 +81,7 @@
 | `toPgArrayLiteral(array $items): string` | `toPgArrayLiteral.php` | Escapar strängar till en citerad PostgreSQL-arrayliteral som kan skickas som bunden SQL-parameter | news, read_json |
 | `toSwedish($string)` | `toSwedish.php` | Översätter interna typ-/kolumnnamn till svenska för visning | info, multiselect, printCopyButton, printDeleteButton, printAddOperation, printRemoveOperation, printHeadForm/Forms, validateUpdate |
 | `usedInMaps($dbh, $target, $checkedTargets=[], $usedInMaps=[])` | `usedInMaps.php` | Rekursivt: hittar alla kartor (`map`-target) som ett givet target ytterst ingår i, via `findAllParents()`. Håller reda på redan besökta targets för att undvika oändlig rekursion vid cirkulära referenser | manage (avgör vilka kartor som ska markeras `changed` vid en ändring) |
-| `validateCsrfToken(?string $token): bool` | `validateCsrfToken.php` | Säkerställer en skrivbar session och jämför token mot sessionens värde med `hash_equals()` | read_json, sql_import |
+| `validateCsrfToken(?string $token): bool` | `validateCsrfToken.php` | Säkerställer en skrivbar session och jämför token mot sessionens värde med `hash_equals()` | manage, news, read_json, sql_import |
 | `includeDirectory($path)` | *(i `adm/functions/`, ej i `common/` — placerad sist, utanför den alfabetiska listan, eftersom den fysiskt hör hemma på en annan plats)* | Laddar alla `.php`-filer i angiven mapp med `require_once` | samtliga moduler |
 
 > `updatedFromTable()` ligger i `functions/manage/`; se manage.md.
