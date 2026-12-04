@@ -7,17 +7,8 @@ Planen samlar framtida arbete för att förenkla, förtydliga och minska redunda
 - Gör ändringar i små, verifierbara steg. Uppdatera kod och berörd modulreferens i samma ändring.
 - Ändra inte POST-namn, command-värden, hidden fields eller databasschema utan separat beslut.
 - Nya förbättringsidéer läggs i den här filen, inte som önskelistor i modulreferenserna.
-- Faserna står i tänkt körordning (oberoende punkter i fas 3 kan tas före fas 2 vid behov). Varje fas gås igenom i detalj med ägaren innan implementationen börjar, så upplägget kan ändras.
+- Faserna står i tänkt körordning. Varje fas gås igenom i detalj med ägaren innan implementationen börjar, så upplägget kan ändras.
 - Nya och ändrade funktioner bör få parameter- och returtyper i vanligt läge (ingen bred omskrivning), men typning är en riktlinje och får vika om den försvårar förenkling eller generalisering av koden. Använd nullbara typer (`?string`) eller `mixed` där databasen kan ge `NULL`, och unionstyper som `array|false` där en funktion kan returnera `false`.
-
-## Fas 2. `manage.php` delas upp
-
-- [ ] Kommandohandlers för create, copy, delete, restore, undo, redo, update och operation med ett enhetligt resultat (`ok`, `error`, påverkade kartor, historikpost).
-- [ ] Transaktionskoordinator för skrivflödet.
-- [ ] Separata renderare för vald karta, databas, schema, klass, infogrupp, grupp och barnobjekt.
-- [ ] Gemensam builder för metadata-urval (contacts, origins, updates) som i dag upprepas för schema, lager och tabell (källor använder bara contacts).
-- [ ] Flytta sidskalet, nyckelordskategori-JavaScript och `onresize`-hanteraren på `<body>` till egna funktioner respektive `js-functions/manage/`.
-- [ ] Förtydliga meddelandet när ett databasfel visas i `manage.php`; felets detaljer visas fortfarande för administratören. Bygg alert-strängen med `jsonForInlineJs()` i stället för `str_replace()`.
 
 ## Fas 3. Övriga förbättringar
 

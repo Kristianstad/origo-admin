@@ -1,9 +1,8 @@
 # Manage-modul (manage)
 
-**Entry point:** `adm/manage.php` (32K, den enskilt största och mest
-centrala filen i systemet)
+**Entry point:** `adm/manage.php` (koordinator för request-tolkning, kommandohantering och sidrendering)
 **Funktionsfiler:** `adm/functions/manage/*.php` (target-primitiverna ligger i `adm/functions/common/`)
-**JS-filer:** `adm/js-functions/manage/*.js` (8 filer)
+**JS-filer:** `adm/js-functions/manage/*.js` (9 filer)
 **Stilmallar:** `adm/styles/manage.css` och `adm/styles/common.css`
 
 ## Syfte
@@ -338,18 +337,30 @@ betydande typspecifik villkorslogik:
 |---|---|---|
 | `appendUpdatedColumnsToSql.php` | `appendUpdatedColumnsToSql($dbColumns, $sql, $params=[]): array` | Bygger vidare på en SQL-sträng med parameteriserade `"kolumn" = $N`-par för en `UPDATE`-sats. Kolumnnamnen valideras (`[A-Za-z_][A-Za-z0-9_]*`, annars `invalidTarget()`) och citeras, så att reserverade ord som `limit` kan vara kolumnnamn. Tomma värden (inkl. `'{}'`/`'{{}}'`, tomma Postgres-arrayer) blir `NULL`; returnerar SQL och parametrar |
 | `applyHistoryNavigation.php` | `applyHistoryNavigation($dbh, $targetKey, $direction): array` | Flyttar `edit_cursor` ett steg `undo`/`redo` för given `$targetKey` och skriver tillbaka rätt snapshot (`before_data`/`after_data`) till objektets tabell. Returnerar `['ok', 'target_table', 'target_id', 'renames', 'error']` (`renames` från `idRenames()` när snapshotet byter id; `target_id` är det id objektet har efteråt). Se "Historik: Ångra/Gör om" ovan |
+| `buildErrorAlertJs.php` | `buildErrorAlertJs(string $message): string` | Bygger `window.onload`-alertskript med `jsonForInlineJs()` för fel- och bekräftelsemeddelanden i `manage.php` |
 | `categories.php` | `categories($config, $catParam): array` | Bygger en nyckelordskategorisering: går igenom en hel tabellkonfiguration och grupperar rad-id:n (`$catParam`, primärnyckelkolumnen) efter deras `keywords`-fält. Lägger alltid till en `"Alla"`-kategori med samtliga id:n överst |
 | `categoryPosts.php` | `categoryPosts($post): array` | Filtrerar `$post` till fält vars namn slutar på `Category` |
 | `deleteIdSql.php` | `deleteIdSql($id, $tableName): array` | Bygger parameteriserad `DELETE`-sats för given tabell och id; returnerar SQL och parametrar |
+| `dispatchManageCommand.php` | `dispatchManageCommand($dbh, string $postButton, array $post, array $configTables): array` | Routar formulärkommandon (`create`, `copy`, `update`, `delete`, `operation`, `undo`, `redo`, `restore`) till respektive `handle*Command()` och returnerar en enhetlig resultatstruktur |
+| `executeManageTransaction.php` | `executeManageTransaction($dbh, array $commandResult, array &$post, array &$idPosts, array &$groupIdsArray, array &$infogroupIdsArray, array &$configTables, array $keywordCategorized, array &$categoriesByTable): array` | Transaktionskoordinator för skrivflödet: kör `BEGIN`/`COMMIT`/`ROLLBACK` för `statements`, formaterar tydliga databasfel med `buildErrorAlertJs()`, laddar om `$configTables`, uppdaterar sök-/restricted-cacher, applicerar id-byten, markerar påverkade kartor via `markMapsChanged()` och loggar historik |
 | `focusTable.php` | `focusTable($idPosts): string\|null` | Avgör vilken tabell som är "i fokus" utifrån vilka `*Id`-fält som postats – prioriterar map/database/schema/group före övriga typer, annars härleds tabellen från det första postade id-fältets namn |
+| `handleCopyCommand.php` | `handleCopyCommand(string $type, string $typeTableName, string $typeTablePkColumn, array $post, array $configTables): array` | Hanterar `copy`: validerar uppdateringsfält, genererar unikt `-kopia`-id och returnerar `insertIdSql` + `sqlForUpdate` |
+| `handleCreateCommand.php` | `handleCreateCommand(string $type, string $typeTableName, string $typeTablePkColumn, array $post, array $configTables): array` | Hanterar `create`: kontrollerar unikhet och returnerar `insertIdSql` samt baslinjehistorik |
+| `handleDeleteCommand.php` | `handleDeleteCommand($dbh, string $type, string $typeTableName, string $typeTablePkColumn, array $post, array $configTables): array` | Hanterar `delete`: kontrollerar referenser via `findAllParents()`, samlar före-snapshot och returnerar `deleteIdSql` eller felmeddelande |
+| `handleHistoryCommand.php` | `handleHistoryCommand($dbh, string $command, string $type, string $typeTableName, string $typeTablePkColumn, array $post): array` | Hanterar `undo`/`redo` via `applyHistoryNavigation()` samt beräknar påverkade kartor före/efter |
+| `handleOperationCommand.php` | `handleOperationCommand(string $type, string $typeTableName, string $typeTablePkColumn, array $post, array $configTables): array` | Hanterar `operation` (`add`/`remove` mot `map`/`group`/`classe`/`infogroup`) via `sqlForOperation()` |
+| `handleRestoreCommand.php` | `handleRestoreCommand($dbh, string $type, string $typeTableName, string $typeTablePkColumn, array $post): array` | Hanterar `restore` för raderade `edits`-poster via `restoreDeletedEdit()` |
+| `handleUpdateCommand.php` | `handleUpdateCommand(string $type, string $typeTableName, string $typeTablePkColumn, array $post, array $configTables): array` | Hanterar `update`: förbereder och validerar uppdateringsfält, bygger `sqlForUpdate()` samt `sqlForIdChange()` vid id-byte |
 | `hasStringKeys.php` | `hasStringKeys(array $array): bool` | Kontrollerar om en array har minst en textnyckel (dvs. är associativ snarare än numeriskt indexerad). Används av `printSelectOptions()` |
 | `historyStateForTarget.php` | `historyStateForTarget($dbh, $target): array` | Läser `edit_cursor`/`edits` för given target och räknar från grunden ut `['undo', 'redo', 'current_edit_id', 'edits', 'index']`. Används av `printHistoryButtons()` för att avgöra vilka knappar som ska visas |
 | `idPosts.php` | `idPosts($post): array` | Filtrerar `$post` till fält vars namn slutar på `Id`, med undantag för operationernas `from/to`-fält för map, group, classe och infogroup |
 | `idReferencedTable.php` | `idReferencedTable($table, $column, $configTables): string\|null` | Returnerar tabellen vars id:n kolumnen innehåller, eller `null`. Härleds ur namnkonventionerna och `constants/idReferenceOverrides.php`; se "Ändra id på ett objekt" |
 | `idRenames.php` | `idRenames($table, $oldId, $newId, $configTables): array` | Listar `[tabell, gammalt id, nytt id]` för objektet och för rader vars id byggs av dess id (`constants/idPrefixChildren.php`) |
 | `isArrayColumn.php` | `isArrayColumn($column): bool` | Kontrollerar om en given kolumn är en Postgres-array-kolumn, genom att slå upp den mot listan i `constants/arrayColumns.php`. Avslutar programmet (`die()`) om `$column` inte är en icke-tom sträng |
-| `markMapsChanged.php` | `markMapsChanged(&$dbh, $mapIds): void` | Sätter `maps.changed = 't'` för samtliga angivna kartor i en enda batch-SQL (flera `UPDATE`-satser konkatenerade med `; `). Detta är motparten till `markMapUnchanged()` i writeConfig-modulen – manage-modulen flaggar en karta som "ändrad, behöver publiceras om" varje gång något som påverkar den redigeras, och writeConfig-modulen nollställer flaggan efter lyckad publicering |
+| `markMapsChanged.php` | `markMapsChanged(&$dbh, $mapIds): void` | Sätter `maps.changed = 't'` för samtliga angivna kartor med parameteriserad `WHERE map_id IN (...)`. Detta är motparten till `markMapUnchanged()` i writeConfig-modulen |
+| `metadataSelectables.php` | `metadataSelectables(array $configTables, bool $includeOriginsAndUpdates = true): array` | Bygger gemensamma valbara metadatalistor (`contacts`, samt `origins` och `updates` när `$includeOriginsAndUpdates` är `true`) för schema-, lager-, tabell- och källformulär |
 | `objectHistoryKey.php` | `objectHistoryKey($target): string` | Bygger den stabila historiknyckeln `<typ>:<id>` (`target_key`) för ett objekt, utifrån `targetType()`/`targetId()`. Se "Historik: Ångra/Gör om" ovan |
+| `prepareUpdatePosts.php` | `prepareUpdatePosts(string $type, string $id, array $post, array $config, array $configTables): array` | Förbereder postade `update*`-fält för `update` och `copy`: konverterar radbrytningar i `abstract` för lager/grupper samt berikar `layer`/`source` med metadata från QGIS `.qgs`-fil |
 | `postButton.php` | `postButton($post): string\|null` | Hittar namnet på den POST-parameter vars namn slutar på `Button` – det är detta namn (`<typ>Button`) som `manage.php` sedan bryter isär för att få fram `$type` |
 | `postedIdList.php` | `postedIdList($post, $key): array` | Läser en kommaseparerad id-kedja (t.ex. `groupIds`) ur `$post` som array |
 | `postWithRenamedIds.php` | `postWithRenamedIds($post, $renames): array` | Byter ut omdöpta id:n bland de valda id:na i `$post` (`<typ>Id` och `<typ>Ids`) |
@@ -370,6 +381,9 @@ betydande typspecifik villkorslogik:
 | `printHiddenInputs.php` | `printHiddenInputs($inheritPosts)` | Skriver ut ett dolt `<input>` per nyckel/värde i `$inheritPosts`, för att bevara navigeringskontext genom formulärinskick |
 | `printHistoryButtons.php` | `printHistoryButtons($target, $dbh=null, $inheritPosts=array())` | Skriver ut "Backa"/"Gör om"-knapparna för given target, efter att ha frågat `historyStateForTarget()` om vilka som är tillgängliga. Öppnar/stänger en egen databaskoppling om ingen skickas in. Se "Historik: Ångra/Gör om" ovan |
 | `printInfoButton.php` | `printInfoButton($basicTarget)` | Typknapp som öppnar `info.php` i `topFrame` för given target via `manageActions.js`, utan eget formulär |
+| `printKeywordCategoryScripts.php` | `printKeywordCategoryScripts(array $keywordCategorized, array $categoriesByTable): string` | Skriver ut JS-variablerna för nyckelordskategorier med `jsonForInlineJs()` och returnerar anropen till `updateSelect()` |
+| `printManagePageEnd.php` | `printManagePageEnd(): void` | Skriver ut avslutande JS-bootstrap (`formChangeButton()`, `manageActions()`, `textareaState()`, `initMessageListener()`, `initResizeImages()`) samt `</body></html>` |
+| `printManagePageStart.php` | `printManagePageStart(?string $view, array $configTables, ?string $focusTable, array $inheritPosts, array $currentSkin, array $keywordCategorized, array $categoriesByTable, array $categoryPosts, array $idPosts, string $errorAlert = ''): void` | Skriver ut sidskalet för `manage.php`: `<head>`, JS, skin och stilmallar, toppknappar, vyväxlare, iframes, `printHeadForms()` samt initialt skriptblock med fel-alert och nyckelordskategorier |
 | `printMultiselectButton.php` | `printMultiselectButton($configParam, $value=null, $textareaId, $buttonText='+', $buttonClass='smallMultiselectButton')` | Knapp som öppnar multiselect-verktyget i topFrame för ett givet fält, via samma `<textareaId>::<tabell>:<värden>`-kodning som beskrivs i `multiselect.md` |
 | `printReadDbSchemasButton.php` | `printReadDbSchemasButton($databaseId)` | Typknapp som efter bekräftelse anropar `read_db_schemas.php` i `hiddenFrame` och skickar om databasurvalet efter 1 sekund; hanteras av `manageActions.js`. Avbryt stoppar båda åtgärderna; inget nästlat formulär |
 | `printReadSchemaTablesButton.php` | `printReadSchemaTablesButton($schemaId)` | Motsvarande för `read_schema_tables.php`, hanterad av `manageActions.js`; Avbryt stoppar anrop och formulärresubmit |
@@ -378,6 +392,14 @@ betydande typspecifik villkorslogik:
 | `printRestoreEditButton.php` | `printRestoreEditButton($editId, $targetId)` | Skriver ut Återställ-knappen för en delete-edit; postar edit-id:t och ber om bekräftelse |
 | `printSelectOptions.php` | `printSelectOptions($optionValues, $selectedValue=null, $preserveOrder=false)` | Skriver ut `<option>`-element för en `<select>`. Sorterar alfabetiskt om arrayen är associativ (id→namn), om inte `$preserveOrder` är satt (används av `edit`-dropdownen för att bevara kronologisk ordning trots att etiketten är `target_key`, inte datumet). **Visar texten efter sista kommatecknet i etiketten**, se begränsningar |
 | `printTextarea.php` | `printTextarea($fullTarget, $configParam, $class, $label, $help=false, $sizePosts=array(), $readonly=false)` | Skriver ut ett redigerbart `<textarea>`, avkodar arraykolumner med `pgArrayToPhp()` till kommaseparerad text, bevarar storlek/scrollposition via `$sizePosts` och dolda fält, visar hjälp och eventuell multiselect-knapp. `textareaState.js` hanterar dimensionering, Tab-inmatning och scrollposition utan inline-händelsekod |
+| `renderSelectedChild.php` | `renderSelectedChild(array $idPosts, array $configTables, array &$inheritPosts, array $helps, ?array $failedUpdate): void` | Renderar formuläret för valt barnobjekt (`layer`, `source`, `table`, `searchtable`, `control`, `plugin` eller generisk `print<Typ>Form()`) |
+| `renderSelectedClasse.php` | `renderSelectedClasse(string $classeId, array $configTables, array &$inheritPosts, array $helps, ?array $failedUpdate): void` | Renderar vald klass med `printClasseForm()` och barnväljare för informationsgrupper, lager och tabeller |
+| `renderSelectedDatabase.php` | `renderSelectedDatabase(string $databaseId, array $configTables, array &$inheritPosts, array $helps, ?array $failedUpdate): void` | Renderar vald databas med `printDatabaseForm()` och prefix-filtrerad barnväljare för scheman |
+| `renderSelectedGroups.php` | `renderSelectedGroups(array $groupIdsArray, array $configTables, array &$inheritPosts, array $helps, ?array $failedUpdate): void` | Renderar kedjan av nästlade lagergrupper med `printGroupForm()` och barnväljare per nivå |
+| `renderSelectedInfogroups.php` | `renderSelectedInfogroups(array $infogroupIdsArray, array $configTables, array &$inheritPosts, array $helps, ?array $failedUpdate): void` | Renderar kedjan av nästlade informationsgrupper med `printInfogroupForm()` och barnväljare per nivå |
+| `renderSelectedMap.php` | `renderSelectedMap(string $mapId, array $configTables, array $groupIdsArray, array &$inheritPosts, array $helps, ?array $failedUpdate): void` | Renderar vald karta med `printMapForm()` och barnväljare för grupper, lager och kontroller |
+| `renderSelectedSchema.php` | `renderSelectedSchema(string $schemaId, array $configTables, array &$inheritPosts, array $helps, ?array $failedUpdate): void` | Renderar valt schema med `printSchemaForm()` (via `metadataSelectables()`) och prefix-filtrerad barnväljare för tabeller |
+| `resolveSelectedTarget.php` | `resolveSelectedTarget(string $type, string $id, array $configTables, ?array $failedUpdate, bool &$formChanged): array` | Hämtar valt objekt som full target, antingen med osparade värden från `$failedUpdate` (och sätter `$formChanged`) eller ur `$configTables` |
 | `sizePosts.php` | `sizePosts($post): array` | Filtrerar `$post` till bredd-/höjd-/scrollrelaterade fält, och normaliserar `new*`-prefixade nycklar (från senaste formulärinskicket) till samma nyckelformat som de ursprungliga (`width*`/`height*`/`scroll*`) – nyare värden skriver över äldre i sammanslagningen |
 | `sqlForIdChange.php` | `sqlForIdChange($renames, $configTables): array` | Bygger satserna som slutför ett id-byte: omdöpta härledda rader med historikidentitet och alla kolumner som refererar till ett omdöpt id. Objektets egen rad uppdateras av `sqlForUpdate()`. Se "Ändra id på ett objekt" |
 | `sqlForOperation.php` | `sqlForOperation($operation, $child, $parent): array` | Bygger en parameteriserad UPDATE-sats som lägger till/tar bort ett barn-id ur förälderns array-kolumn; returnerar SQL och parametrar |
@@ -408,6 +430,7 @@ konfigurationstabeller (via `configTables()` och dynamiskt genererad SQL).
 |---|---|---|
 | `formChangeButton.js` | `formChangeButton()` | Lägger till en CSS-klass (`change`) på ett formulärs "Uppdatera"-knapp så fort något fält i formuläret ändras (utom dolda fält), för att visuellt signalera osparade ändringar |
 | `initMessageListener.js` | `initMessageListener()` | Sätter upp en global `postMessage`-lyssnare för hela sidan. Validerar avsändarens origin (måste matcha `window.location.origin`) och att datan har rätt form innan den hanteras. Hanterar tre fall: `action:'close'` utan `targetId` (stäng topFrame, t.ex. från help.php), `action:'resize'` (justera topFrame-höjd; `read_json` och `sql_import` kan även krympa), och `targetId`+`value` (fyll i ett textarea-fält med värde från multiselect-verktyget, samt uppdatera den tillhörande multiselect-knappens `value`-attribut så nästa öppning av multiselect visar rätt förval) |
+| `initResizeImages.js` | `initResizeImages()` | Registrerar en `resize`-lyssnare på `window` som anropar `onerror()` på eventuella `.resizeimg`-element (ersätter tidigare inline-`onresize` på `<body>`) |
 | `manageActions.js` | `manageActions()` | Registrerar en delegerad klickhanterare för `data-manage-action`-knappar: skinbyte, informationspanelen, schema-/tabellimport, publicering, rensning av sökcachen och ombyggnad av restricted-cachen. Bekräftelser och id:n skickas som escapade data-attribut |
 | `preservePageScroll.js` | `preservePageScroll()` | Initieras i `<head>` och sparar scrollpositionen vid formulärinskick via en delegerad `submit`-lyssnare. Om en positiv position väntar döljs dokumentet tills `DOMContentLoaded`, då sidan scrollas till positionen och visas; formulär riktade mot en annan browsing context sparar inte positionen |
 | `resizeIframe.js` | `resizeIframe(iframe, autoResize=false)` | Anpassar iframens höjd efter innehållet. Standardläget växer bara och behåller det manuella resize-handtaget; `autoResize=true` följer både ökning och minskning och döljer handtaget |
@@ -459,10 +482,7 @@ utan att behöva läsa alla 78 filer i `functions/manage/` i detalj:
 
 ## Begränsningar och risker
 
-- `manage.php` hanterar fem slags valda objekt (map, database, schema,
-  group-kedja, övrigt) i sekvens i samma fil, med `unset()` mellan
-  sektionerna så att variabler inte läcker mellan grenarna. Varje sektion har
-  en förklarande kommentar.
+- `manage.php` delegerar kommandohantering och sidrendering till separata funktioner i `functions/manage/` (`dispatchManageCommand()`, `executeManageTransaction()`, `printManagePageStart()`, `renderSelected*()`, `printManagePageEnd()`).
 - `unset($_POST, $_GET)` står överst i `manage.php`.
 - `array_filter($_POST, ...)` behåller alla fält vars namn börjar med
   `update`, även tomma värden. Postade tomma konfigurationsfält rensas till
@@ -475,10 +495,9 @@ utan att behöva läsa alla 78 filer i `functions/manage/` i detalj:
 - Den QGIS-baserade autoifyllnaden vid update läser `.qgs`-filer, liksom
   `writeTablesForAllLayers.php` och `info.php`. Ett ändrat QGIS-format
   kräver därför ändring på tre ställen.
-- Vid `pg_query()`-fel byggs ett JS `alert()` med rått
-  `pg_last_error()`-innehåll (escapat för JS-strängen, men inte
-  HTML-escapat) som visas för administratören. Det exponerar interna
-  databasfelmeddelanden (tabell-/kolumnnamn, SQL-fragment) för den
+- Vid databasfel i `executeManageTransaction()` byggs ett JS `alert()` via
+  `buildErrorAlertJs()` (`jsonForInlineJs()`) som anger vilken åtgärd och
+  objekttyp som misslyckades samt visar `pg_last_error()`-detaljer för den
   inloggade administratören.
 - `initMessageListener.js` saknar null-kontroll på `multiselectButton`
   (`document.getElementById(targetId + ":multiselect")`). Saknas elementet

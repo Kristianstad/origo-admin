@@ -286,7 +286,7 @@ $createResp = httpRequest("{$baseUrl}/manage.php", 'POST', array(
 assertTrue($createResp['status'] === 200, 'manage create returnerar 200');
 assertNoPhpFatal($createResp['body'], 'manage create');
 assertTrue(
-    strpos($createResp['body'], 'Misslyckades att skriva till databas') === false,
+    strpos($createResp['body'], 'Kunde inte ') === false && strpos($createResp['body'], 'Databasfel:') === false,
     'manage create ger inget databasfel'
 );
 

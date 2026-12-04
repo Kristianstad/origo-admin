@@ -61,30 +61,6 @@ parameters:
 			path: finalfs/www/adm/functions/writeConfig/addLayersToJson.php
 
 		-
-			message: '#^Variable \$copyId might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: finalfs/www/adm/manage.php
-
-		-
-			message: '#^Variable \$id might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: finalfs/www/adm/manage.php
-
-		-
-			message: '#^Variable \$layerServiceFormats might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: finalfs/www/adm/manage.php
-
-		-
-			message: '#^Variable \$parentPkColumnValue might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: finalfs/www/adm/manage.php
-
-		-
 			message: '#^Variable \$contacts might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
