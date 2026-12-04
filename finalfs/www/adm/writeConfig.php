@@ -5,7 +5,7 @@ writeConfig.php
  ├─ includeDirectory("./functions/common")
  ├─ includeDirectory("./functions/writeConfig")
  ├─ tolkar $_GET['map'] (mapId, ev. med "\"-separerad extra data – "swiper"-workaround)
- ├─ configTables($dbh)                       [common] → hämtar ALLA konfigtabeller på en gång, extract() till lokala variabler
+ ├─ configTables($dbh)                       [common] → hämtar ALLA konfigtabeller på en gång
  ├─ bygger upp $configJson som en PHP-array:
  │    ├─ addControlsToJson()      [writeConfig] → kartkontroller (zoom, mätverktyg etc.)
  │    ├─ pageSettings (footer, mapGrid, embedded)
@@ -16,7 +16,7 @@ writeConfig.php
  │    ├─ addGroupsToJson()        [writeConfig] → grupphierarki
  │    └─ addLayersToJson()        [writeConfig] → lagerlistan + metadata som PHP-array
  ├─ serialiserar och validerar konfigurationen med json_encode()/json_decode()
- ├─ formaterar den snyggt med jsonFormat()  [writeConfig]
+ ├─ formaterar den läsbart med json_encode(..., JSON_PRETTY_PRINT)
  └─ två huvudlägen beroende på $_GET['getJson']/$_GET['getHtml']:
       ├─ getJson=y  → returnera bara JSON-konfigurationen (nedladdningsbar)
       └─ annars     → generera fullständig HTML-sida:
@@ -70,24 +70,26 @@ if (!is_dir($configDir)) {
 ignore_user_abort(true);
 $dbh = dbh();
 $configTables = configTables($dbh);
-extract($configTables);
 
-$map = arrayColumnSearch($mapId, 'map_id', $maps);
+$map = arrayColumnSearch($mapId, 'map_id', $configTables['maps']);
+$mapLayers = array();
+$mapStyles = array();
+$mapSources = array();
 $writeConfigContext = array(
     'map' => &$map,
-    'controls' => &$controls,
-    'groups' => &$groups,
-    'layers' => &$layers,
+    'controls' => &$configTables['controls'],
+    'groups' => &$configTables['groups'],
+    'layers' => &$configTables['layers'],
     'mapLayers' => &$mapLayers,
     'mapStyles' => &$mapStyles,
     'mapSources' => &$mapSources,
-    'sources' => &$sources,
-    'services' => &$services,
-    'contacts' => &$contacts,
-    'origins' => &$origins,
-    'tables' => &$tables,
-    'plugins' => &$plugins,
-    'tilegrids' => &$tilegrids,
+    'sources' => &$configTables['sources'],
+    'services' => &$configTables['services'],
+    'contacts' => &$configTables['contacts'],
+    'origins' => &$configTables['origins'],
+    'tables' => &$configTables['tables'],
+    'plugins' => &$configTables['plugins'],
+    'tilegrids' => &$configTables['tilegrids'],
 );
 $configJson = array();
 
@@ -114,7 +116,7 @@ if (!empty($map['controls'])) {
 
 $pageSettings = array();
 if (!empty($map['footer'])) {
-    $footer = arrayColumnSearch($map['footer'], 'footer_id', $footers);
+    $footer = arrayColumnSearch($map['footer'], 'footer_id', $configTables['footers']);
     $footerJson = array(
         'img' => $footer['img'],
         'url' => $footer['url']
@@ -145,8 +147,8 @@ $mapJson = array(
     'constrainResolution' => $map['constrainresolution'] === 't',
     'resolutions' => array_map($toJsonNumber, pgArrayToPhp($map['resolutions']))
 );
-if (!empty(arrayColumnSearch($map['projectioncode'], 'code', $proj4defs)['projectionextent'])) {
-    $mapProjectionExtent = pgBoxToText(arrayColumnSearch($map['projectioncode'], 'code', $proj4defs)['projectionextent']);
+if (!empty(arrayColumnSearch($map['projectioncode'], 'code', $configTables['proj4defs'])['projectionextent'])) {
+    $mapProjectionExtent = pgBoxToText(arrayColumnSearch($map['projectioncode'], 'code', $configTables['proj4defs'])['projectionextent']);
     $mapJson['projectionExtent'] = array_map($toJsonNumber, explode(',', $mapProjectionExtent));
 } else {
     if ($map['projectioncode'] != 'EPSG:3857' && $map['projectioncode'] != 'EPSG:4326') {
@@ -162,7 +164,7 @@ if (!empty($map['palette'])) {
     $mapJson['palette'] = json_decode($map['palette'], true);
 }
 if (!empty($map['tilegrid'])) {
-    $tilegrid = arrayColumnSearch($map['tilegrid'], 'tilegrid_id', $tilegrids);
+    $tilegrid = arrayColumnSearch($map['tilegrid'], 'tilegrid_id', $configTables['tilegrids']);
     $mapJson['tileGridOptions'] = array('tileSize' => $toJsonNumber($tilegrid['tilesize']));
 }
 $configJson = array_merge($configJson, $mapJson);
@@ -172,7 +174,7 @@ unset($mapJson, $toJsonNumber);
 $mapProj4defs = pgArrayToPhp($map['proj4defs']);
 $proj4DefsJson = array();
 foreach ($mapProj4defs as $proj4def) {
-    $proj4def = arrayColumnSearch($proj4def, 'code', $proj4defs);
+    $proj4def = arrayColumnSearch($proj4def, 'code', $configTables['proj4defs']);
     $proj4defJson = array(
         'code' => $proj4def['code'],
         'projection' => $proj4def['projection']
@@ -230,15 +232,17 @@ if (isset($_GET['badJson'])) {
     exit;
 }
 
-if (json_decode($json) === null) {
+$decodedJson = json_decode($json);
+if ($decodedJson === null) {
     require("./constants/proxyRoot.php");
     echo '<script>alert("Fel i Json! Ingen konfiguration skriven."); window.location.href="' . $proxyRoot . $_SERVER["REQUEST_URI"] . '&badJson=y";</script>';
     pg_close($dbh);
     exit;
 }
 
-$json = json_encode(json_decode($json), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-$jsonPretty = jsonFormat($json);
+$json = json_encode($decodedJson, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+$jsonPretty = json_encode($decodedJson, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+unset($decodedJson);
 
 if (isset($_GET['getJson']) && $_GET['getJson'] == 'y') {
     if (isset($_GET['download']) && $_GET['download'] == 'y') {
@@ -436,7 +440,7 @@ HERE;
 		</script>
 
 HERE;
-            $structuredDataJson = jsonFormat($structuredDataJson);
+            $structuredDataJson = json_encode($structuredData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             $structuredDataFile = "$configDir/structured-data$mapNumber.json";
             file_put_contents($structuredDataFile, $structuredDataJson);
 

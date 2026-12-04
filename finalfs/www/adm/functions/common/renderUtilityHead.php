@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 function renderUtilityHead(array $skin, string $styleName): void
 {
@@ -19,6 +20,6 @@ function renderUtilityHead(array $skin, string $styleName): void
     require $stylePaths[$styleName];
     echo "</style>\n<script>";
     includeDirectory('./js-functions/common');
-    echo 'resizeParentFrame();';
+    echo 'resizeParentFrame(); initHelpTooltips();';
     echo '</script>';
 }

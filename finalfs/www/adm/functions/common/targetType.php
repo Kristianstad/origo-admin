@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
     // Takes a target array and returns its type (string)
     function targetType($target)

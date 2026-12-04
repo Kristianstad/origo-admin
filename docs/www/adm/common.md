@@ -19,7 +19,7 @@
 | `cacheWriteFile($path, $contents)` | `cacheWriteFile.php` | Skriver via temporär fil och `rename()` så läsare aldrig ser en halvskriven cachefil | search, restrictedLayer |
 | `clearAuthSession()` | `clearAuthSession.php` | Nollställer `$_SESSION['user']`, sätter en ny `login_time_stamp` och stänger sessionen. Anropas av `initUserLdap()` när ingen giltig användare kan slås upp | authorization (indirekt via initUserLdap) |
 | `configTableNames($dbh)` | `configTableNames.php` | Cacherar bastabeller i konfigurationsschemat som har förväntad id-kolumn; utesluter `object_identity` och `edit_cursor` | allFromTable, configTables, info, multiselect, updated |
-| `configTables($dbh)` | `configTables.php` | Hämtar konfigurationen från tillåtna objekttabeller i ett svep, avsedd att packas upp med `extract()` | writeConfig, manage, read_json |
+| `configTables($dbh)` | `configTables.php` | Hämtar konfigurationen från tillåtna objekttabeller i ett svep och returnerar en associativ array med tabellnamn som nycklar | writeConfig, manage, read_json |
 | `currentSkin(array $skins): array` | `currentSkin.php` | Väljer skin från cookien `origo_admin_skin` om id:t finns bland tillgängliga skins; annars returneras en tom array | help, info, manage, multiselect, read_json, sql_import |
 | `dbh($connectionString=null)` | `dbh.php` | Öppnar PostgreSQL-anslutning. Utan argument: standarddatabasen. Med anslutningssträng: godtycklig extern databas | news, mapstate, info, authorization, read_db_schemas, export, writeConfig, manage, read_schema_tables, updated, help, writeTablesForAllLayers |
 | `escapeHtml(string $value): string` | `escapeHtml.php` | Escapar text för HTML-text eller attribut med UTF-8 och citerade attributtecken | gemensamma renderers, manage |
@@ -33,8 +33,9 @@
 | `invalidTarget($functionName): never` | `invalidTarget.php` | Avslutar med ett gemensamt felmeddelande när target-form eller target-id är ogiltigt | target-hjälpare, manage |
 | `isBasicTarget($target)` | `isBasicTarget.php` | Kontrollerar om en target är "basic" (värdet är en sträng/id) snarare än "full" (värdet är en config-array). Bygger på `isTarget()` | manage (target-infrastruktur) |
 | `isFullTarget($target)` | `isFullTarget.php` | Kontrollerar om en target är "full" (värdet är en config-array) snarare än "basic" | manage, target-infrastruktur |
-| `isHostInDomain(string $host, string $domain): bool` | `isHostInDomain.php` | Kontrollerar att ett värdnamn är domänen själv eller en underdomän till den (skiftlägesokänsligt). En tom domän ger alltid `false` | forwardauth (`isSafeReturnTo`), export |
+| `isHostInDomain(string $host, string $domain): bool` | `isHostInDomain.php` | Kontrollerar att ett värdnamn är domänen själv eller en underdomän till den (skiftlägesokänsligt). En tom domän ger alltid `false` | forwardauth (`isSafeReturnTo`), export, common (`isOriginAllowed`) |
 | `isIdUniqueInTable($id, $tablePkColumn, $table)` | `isIdUniqueInTable.php` | Kontrollerar att ett id inte redan finns bland värdena i tabellens primärnyckelkolumn | manage (validering vid skapande) |
+| `isOriginAllowed(string $origin, array $allowedOrigins): bool` | `isOriginAllowed.php` | Matchar ett `Origin`-värde mot `allowedOrigins` (`'*'`, exakt ursprung, `'https://*.domän'` eller `'*.domän'`) med hjälp av `isHostInDomain()` | common (`sendCorsHeaders`) |
 | `isTarget($target)` | `isTarget.php` | Kontrollerar att target är en array med exakt en icke-tom strängnyckel (se manage.md) | manage |
 | `jsonForInlineJs(mixed $value): string` | `jsonForInlineJs.php` | JSON-kodar ett värde för säker inbäddning i JavaScript, med HTML-känsliga tecken hex-kodade | manage och verktygssidor |
 | `makeBasicTarget($type, $id)` | `makeBasicTarget.php` | Skapar en basic target `[$type => $id]` från icke-tomma strängar; id-värdet `'0'` är tillåtet | info, manage, target-infrastruktur |
@@ -60,6 +61,7 @@
 | `searchConfigTableChanged($dbh, $table, $renames=[])` | `searchConfigTableChanged.php` | Markerar och bygger om konfigurationscachen om `$table` är `searchmodels`, `searchtables` eller `databases`, eller om `$renames` (från `idRenames()`) innehåller ett tabell-id-byte | manage |
 | `searchConfigToken($name)` | `searchConfigToken.php` | Läser versionstoken (`desired` eller `current`) för konfigurationscachen; ogiltiga värden ger `null` | search (konfigurationscachen) |
 | `searchTableConfig($searchtable, $databases, $modelLimit, $liveRows)` | `searchTableConfig.php` | Normaliserar en `searchtables`-rad (databas, schema och tabellnamn härleds ur `table`-id:t; anslutning från `databases`) till sökmodulens inställningar; `null` och loggning om raden är oanvändbar | search (konfigurationscachen) |
+| `sendCorsHeaders(string $methods='GET, POST, OPTIONS', string $headers='Content-Type'): bool` | `sendCorsHeaders.php` | Skickar `Access-Control-Allow-Origin` och vid begränsad lista `Vary: Origin` enligt `constants/allowedOrigins.php`; returnerar `false` om `Origin` inte är tillåtet | mapstate |
 | `setTargetConfigParam(&$fullTarget, $configParam, $value)` | `setTargetConfigParam.php` | Ändrar ett konfigurationsvärde i en full target in-memory | manage, target-infrastruktur |
 | `sqlQueryError($dbh)` | `sqlQueryError.php` | Avslutar vid SQL-fel med PostgreSQLs felmeddelande | allFromTable, configTableNames, markMapsChanged, markMapUnchanged, schemaNamesFromDb, tableNamesFromSchema, updated-funktioner |
 | `tableConfigs($table, $configTablesOrDbh)` | `tableConfigs.php` | Hämtar rader för en konfigurationstabell ur en databaskoppling eller en redan laddad tabellarray | manage (target-uppslag) |
@@ -75,7 +77,7 @@
 | `typeTableName($type)` | `typeTableName.php` | Returnerar tabellnamnet för en typ genom att lägga till `s` | manage, target-infrastruktur |
 | `toBasicTarget($target)` | `toBasicTarget.php` | Konverterar en full target till en basic target | manage, parent-traversering |
 | `toFullTarget($target, $configTablesOrDbh)` | `toFullTarget.php` | Konverterar en basic target till en full target genom att slå upp dess konfigurationsrad; en redan full target behålls | manage |
-| `topFormHelpButton(string $helpId): string` | `topFormHelpButton.php` | Renderar en hjälpknapp för importformulär och lägger till tooltip-JS en gång per request | read_json, sql_import |
+| `topFormHelpButton(string $helpId): string` | `topFormHelpButton.php` | Renderar en hjälpknapp för importformulär; tooltip-beteendet hanteras av `initHelpTooltips.js`, `toggleImportTooltip.js` och `positionImportTooltip.js` i `js-functions/common/` via `renderUtilityHead()` | read_json, sql_import |
 | `toPgArrayLiteral(array $items): string` | `toPgArrayLiteral.php` | Escapar strängar till en citerad PostgreSQL-arrayliteral som kan skickas som bunden SQL-parameter | news, read_json |
 | `toSwedish($string)` | `toSwedish.php` | Översätter interna typ-/kolumnnamn till svenska för visning | info, multiselect, printCopyButton, printDeleteButton, printAddOperation, printRemoveOperation, printHeadForm/Forms, validateUpdate |
 | `usedInMaps($dbh, $target, $checkedTargets=[], $usedInMaps=[])` | `usedInMaps.php` | Rekursivt: hittar alla kartor (`map`-target) som ett givet target ytterst ingår i, via `findAllParents()`. Håller reda på redan besökta targets för att undvika oändlig rekursion vid cirkulära referenser | manage (avgör vilka kartor som ska markeras `changed` vid en ändring) |
@@ -88,5 +90,7 @@
 bakgrundsbas för `body`, scrollbarernas utseende samt textmarkering. Den laddas
 före sidans egen stilmall av `renderUtilityHead()` och före
 `manage.css` i `manage.php`. `renderUtilityHead()` laddar också
-`js-functions/common/` och anropar `resizeParentFrame()` för att registrera
-iframe-aviseringen; `closeTopFrame()` anropas av Stäng-knappen.
+`js-functions/common/` och anropar `resizeParentFrame()` och
+`initHelpTooltips()` för att registrera iframe-aviseringen respektive
+tooltip-lyssnare för `.smallHelpButton`; `closeTopFrame()` anropas av
+Stäng-knappen.

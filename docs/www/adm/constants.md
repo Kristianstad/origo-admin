@@ -13,9 +13,11 @@
 | `$adDomain` | `adDomain.php` | AD-domännamn för LDAP-autentisering | authorization |
 | `$adGroupFilter` | `adGroupFilter.php` | Lista över AD-grupper som ska filtreras bort ur vyn i manage-verktyget (tom array som standard) | manage |
 | `$adldapConfig` | `adldapConfig.php` | LDAP-anslutningsinställningar (adldap2) | authorization |
+| `$allowedOrigins` | `allowedOrigins.php` | Tillåtna CORS-ursprung (array av strängar): `'*'` (standard), exakta ursprung (`'https://kartor.example.com'`), wildcard med protokoll (`'https://*.example.com'`) eller utan protokoll (`'*.example.com'`) | common (`sendCorsHeaders`), mapstate |
 | `$arrayColumns` | `arrayColumns.php` | Lista över kolumner som är Postgres-arrayer | manage (isArrayColumn) |
 | `$authMethod` | `authMethod.php` | Styr autentiseringsmetod (`'ldap'` eller annat) | news, restrictedLayer, export, authorization, forwardauth (indirekt) |
 | `$azureConfig` | `azureConfig.php` | Azure AD-appregistrering: clientId, clientSecret, redirectUri, tenant, scopes | forwardauth |
+| `$azureFallbackUrl` | `azureFallbackUrl.php` | Fallback-URL för `azure-callback.php` när ingen giltig `return_to`-adress finns i sessionen (standard `'/'`) | forwardauth (`azure-callback`) |
 | `$configSchema` | `configSchema.php` | Postgres-schemanamn för appens tabeller | news, mapstate, info, read_db_schemas, export, manage (flera filer), read_schema_tables |
 | `$cookieConfig` | `cookieConfig.php` | Cookieinställningar: namn, krypteringsnyckel, livslängd | authorization |
 | `$dbhConnectionString` | `dbhConnectionString.php` | Anslutningssträng (`pg_connect`-format) till Origos konfigurationsdatabas — standardanslutningen som `dbh()` faller tillbaka på utan argument | samtliga moduler (indirekt via `dbh()`) |

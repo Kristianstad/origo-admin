@@ -116,9 +116,9 @@ för att `forwardauth.php` ska kunna återskapa ursprunglig URL.
 - **`$trustedDomain` är tom som standard**, vilket betyder att
   `isSafeReturnTo()` godtar alla hostar och inloggningen kan skicka vidare
   till vilken adress som helst (open redirect). Sätt `$trustedDomain` till
-  organisationens domän i produktion.
-- **Hårdkodad fallback-URL** `https://kartor.kristianstad.se` i
-  `azure-callback.php`. Andra miljöer med annan domän kräver kodändring.
+  organisationens domän i produktion. Fallback-URL när ingen giltig
+  `return_to` finns i sessionen läses från `constants/azureFallbackUrl.php`
+  (standard `'/'`).
 - `isSafeReturnUrl()` (authorization-modulen) matchar mot `HTTP_HOST`,
   medan `isSafeReturnTo()` (denna modul) matchar mot `$trustedDomain`. De har
   olika skyddsnivå och är inte utbytbara.

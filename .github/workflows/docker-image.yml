@@ -41,10 +41,14 @@ jobs:
         id: version
         run: |
           ALPINE_VER=${{ inputs.alpine_version }}
-          APP_VER=${{ inputs.app_version || github.ref_name }}
+          DEFAULT_ORIGO_VER=$(sed -n 's/^ARG ORIGO_VERSION=${ORIGO_VERSION:-\([^}]*\)}$/\1/p' Dockerfile)
+          ORIGO_VER=${{ inputs.app_version }}
+          if [ -z "$ORIGO_VER" ]; then
+            ORIGO_VER="$DEFAULT_ORIGO_VER"
+          fi
           echo "alpine_version=${ALPINE_VER}" >> $GITHUB_OUTPUT
-          echo "app_version=${APP_VER}" >> $GITHUB_OUTPUT
-          echo "Building origo ${APP_VER} on Alpine ${ALPINE_VER}"
+          echo "origo_version=${ORIGO_VER}" >> $GITHUB_OUTPUT
+          echo "Building origo ${ORIGO_VER} on Alpine ${ALPINE_VER}"
 
       - name: Extract metadata (tags, labels)
         id: meta
@@ -52,7 +56,7 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ inputs.image_name }}
           tags: |
-            type=raw,value=${{ steps.version.outputs.app_version }}
+            type=raw,value=${{ steps.version.outputs.origo_version }}
             type=raw,value=latest,enable={{ is_default_branch }}
 
       - name: Set up Docker Buildx
@@ -71,6 +75,6 @@ jobs:
           build-args: |
             SaM_REPO=${{ env.REGISTRY }}/${{ env.OWNER }}/secure_and_minimal
             ALPINE_VERSION=${{ steps.version.outputs.alpine_version }}
-            APP_VERSION=${{ steps.version.outputs.app_version }}
+            ORIGO_VERSION=${{ steps.version.outputs.origo_version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

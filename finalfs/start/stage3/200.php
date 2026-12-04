@@ -15,7 +15,7 @@ then
    then
       setPhpIni
    fi
-   if [ ! -s "/etc/ldap/ldap.conf" ]
+   if [ ! -s "/etc/openldap/ldap.conf" ]
    then
       createLdapConf
    fi

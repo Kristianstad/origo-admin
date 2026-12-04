@@ -463,6 +463,16 @@ konstantfiler finns i [docs/www/adm/constants.md](docs/www/adm/constants.md).
   (standard) godtar alla adresser; det fungerar överallt men gör att
   inloggningen kan skicka vidare till vilken adress som helst. Cookiedomänen i
   `cookieConfig.php` bör vara samma som eller smalare än denna domän.
+- `azureFallbackUrl.php` anger fallback-URL för `azure-callback.php` när ingen
+  giltig `return_to`-adress finns sparad i sessionen (standard `'/'`).
+- `allowedOrigins.php` anger tillåtna CORS-ursprung (array av strängar) för
+  endpoints som använder `sendCorsHeaders()`, till exempel `mapstate.php`.
+  Standardvärdet `['*']` tillåter alla ursprung. Begränsa listan till
+  organisationens Origo-ursprung i produktion som exakta ursprung
+  (`['https://kartor.example.com']`), domänwildcard med protokoll
+  (`['https://*.example.com']`) eller domänwildcard utan protokoll
+  (`['*.example.com']`, matchar både `http` och `https`); då svarar
+  `mapstate.php` med `403` på `POST` från andra ursprung.
 
 #### Adminvyer och tabellbeteende
 
@@ -498,10 +508,11 @@ alltid att namnen motsvarar tabeller och kolumner i `060.origo.sql`.
   som används vid sökmotorindexering.
 - `swedishDic.php` innehåller svensk terminologi som används av verktyget.
 
-Filer som `dbhConnectionString.php`, `azureConfig.php`, `adldapConfig.php`,
-`cookieConfig.php`, `webRoot.php`, `proxyRoot.php`, `trustedDomain.php` och
-`restrictedServiceUrl.php` är normalt miljöspecifika. De bör därför hanteras
-som lokal konfiguration och inte ersättas slentrianmässigt vid en uppgradering.
+Filer som `dbhConnectionString.php`, `azureConfig.php`, `azureFallbackUrl.php`,
+`adldapConfig.php`, `cookieConfig.php`, `webRoot.php`, `proxyRoot.php`,
+`trustedDomain.php`, `allowedOrigins.php` och `restrictedServiceUrl.php` är
+normalt miljöspecifika. De bör därför hanteras som lokal konfiguration och inte
+ersättas slentrianmässigt vid en uppgradering.
 
 ## Backup och uppgradering
 
@@ -610,7 +621,8 @@ Kontrollera lagringskatalogens rättigheter, `docker logs` och att `/pgdata` int
 - Byt standardlösenordet.
 - Använd HTTPS.
 - Begränsa åtkomsten till `/adm/`.
-- Använder du inloggning med Microsoft Entra ID: sätt `trustedDomain.php` till din domän.
+- Använder du inloggning med Microsoft Entra ID: sätt `trustedDomain.php` till din domän (och `azureFallbackUrl.php` vid behov).
+- Begränsa `allowedOrigins.php` till organisationens Origo-ursprung i stället för `['*']`.
 - Publicera inte PostgreSQL-porten 5432 om den inte behövs.
 - Ordna med regelbundna backuper.
 - Tidigare dokumentation anger att avbilden kan köras med alla Linux-capabilities borttagna utom `CHOWN`, `SETPCAP`, `SETGID` och `SETUID`. Det har inte verifierats för administrationsavbilden; testa i så fall `--cap-drop ALL` med dessa `--cap-add` innan du använder det i drift.

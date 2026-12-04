@@ -1,7 +1,9 @@
 <?php
+declare(strict_types=1);
 
     function pgBoxToText($pgBox)
     {
+        $pgBox = (string) ($pgBox ?? '');
         $arr = explode('),(', trim($pgBox, '()'));
         $c1 = explode(',', $arr[0]);
         $c2 = explode(',', $arr[1]);

@@ -33,12 +33,12 @@ point som behöver den nya mappen.
 
 ## Strukturregler
 
-1. **En funktion per fil.** PHP-hjälpfunktioner namnges i camelCase och
-  ligger var och en i en egen fil med samma namn som funktionen
-  (`printHeadForm()` i `printHeadForm.php`),
-   i `functions/<huvudfil>/` eller i `functions/common/` om flera
-   huvudfiler använder den. Filen definierar bara den funktionen; en
-   hjälpfunktion definieras inte inuti en annan funktion.
+1. **En funktion per fil.** PHP- och JavaScript-hjälpfunktioner namnges i
+   camelCase och ligger var och en i en egen fil med samma namn som funktionen
+   (`printHeadForm()` i `printHeadForm.php`, `closeTopFrame()` i
+   `closeTopFrame.js`), i `functions/<huvudfil>/` eller `js-functions/<huvudfil>/`
+   respektive `common/` om flera huvudfiler använder den. Filen definierar bara
+   den funktionen; en hjälpfunktion definieras inte inuti en annan funktion.
 2. **Begränsade beroenden.** En huvudfil får bara använda hjälpfiler från
    sin egen mapp och från `common/`, samt Composer-tillägg på servern
    (`../../composer/`). Detsamma gäller funktionerna i mappen: de får

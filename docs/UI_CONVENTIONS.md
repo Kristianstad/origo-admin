@@ -10,7 +10,7 @@ Gäller vid ändringar av knappar, formulär, stilmallar och JavaScript i `final
 ## JavaScript
 
 - Lägg inte längre eller återanvändbar JavaScript-logik i PHP-strängar, heredocs eller HTML-attribut. Placera den i `js-functions/<modul>/` och ladda den via modulens etablerade `includeDirectory()`-flöde; håll eventuella inline-anrop korta.
-- Filer i `js-functions/<modul>/` ska i första hand deklarera namngivna JavaScript-funktioner, normalt en per fil med samma namn som filen. Lägg inte eventregistrering eller annan körbar initiering på toppnivå; anropa initieringsfunktioner uttryckligen från modulens bootstrap efter att katalogen inkluderats.
+- Varje fil i `js-functions/<modul>/` och `js-functions/common/` deklarerar en namngiven JavaScript-funktion med samma namn som filen. Lägg inte eventregistrering eller annan körbar initiering på toppnivå; anropa initieringsfunktioner uttryckligen från modulens bootstrap efter att katalogen inkluderats.
 
 ## iframe-flöden (`topFrame`)
 

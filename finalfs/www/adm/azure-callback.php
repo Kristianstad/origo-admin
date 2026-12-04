@@ -20,6 +20,7 @@ includeDirectory("./functions/common");
 includeDirectory("./functions/forwardauth");
 
 ensureSessionWritable();
+require('./constants/azureFallbackUrl.php');
 
 /*
 error_log(sprintf(
@@ -53,8 +54,8 @@ if (!isset($_GET['code']) || !isset($_SESSION['oauth2state']) || !isset($_GET['s
     header("Expires: 0");
     
     $safe_return = ($return_to && isSafeReturnTo($return_to))
-        ? htmlspecialchars($return_to)
-        : 'https://kartor.kristianstad.se';
+        ? htmlspecialchars($return_to, ENT_QUOTES, 'UTF-8')
+        : htmlspecialchars($azureFallbackUrl, ENT_QUOTES, 'UTF-8');
     
     $msg = $had_session
         ? "Din session har gått ut."
@@ -78,7 +79,7 @@ try {
     $baseLifetime = $forwardauthSessionConfig['baseLifetime'] ?? 60*60*10; // 10 timmar
 
     // Redirect tillbaka till ursprunglig sida
-    $return_to = $_SESSION['return_to'] ?? 'https://kartor.kristianstad.se';
+    $return_to = $_SESSION['return_to'] ?? $azureFallbackUrl;
     
     $was_post = $_SESSION['return_to_was_post'] ?? false;
     session_unset();

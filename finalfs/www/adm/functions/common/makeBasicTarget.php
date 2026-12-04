@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
     // Takes a type string and an id string and combine them into a basic target array.
     // The basic target array has the type as only key and the id as value

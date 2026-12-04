@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
     // Takes a search (string, array), a column (string), an array, and optionally a return key (string) as parameters.
     // Searches the specified column of the array for the given search. Returns an empty array if no match is found.

@@ -33,8 +33,6 @@ Anropas av knappen `printWriteConfigButton()` i `manage.php`.
 - `dbh()`, `configTables($dbh)` – hämtar samtliga konfigtabeller (`maps`,
   `groups`, `layers`, `sources`, `services`, `styles`, `plugins`,
   `controls`, `proj4defs`, `tilegrids`, `footers`, m.fl.) i ett svep.
-  `writeConfig.php` extraherar dem sedan till lokala variabler med
-  `extract()`.
 - `pgArrayToPhp()`, `arrayColumnSearch()`
 
 **Konstanter:**
@@ -74,7 +72,6 @@ skriver `maps.changed = 'f'` (via `markMapUnchanged`).
 | `getArrayValuesRecursively.php` | `getArrayValuesRecursively(array $array): array` | Plattar ut en nästlad array till en enkel lista med alla "löv"-värden |
 | `groupDepth.php` | `groupDepth($groupIds, $layerIds=array(), array &$context=array())` | Rekursivt: bygger en nästlad struktur över lager och undergrupper, med lagernamn prefixade av gruppsökvägen (`grupp>lager`); använder kontextarrayen för delat konfigurationstillstånd |
 | `indexweightedLayersList.php` | `indexweightedLayersList($layersList, array &$context)` | Sorterar lagerlistan efter `indexweight` och använder kontextarrayen för delat konfigurationstillstånd |
-| `jsonFormat.php` | `jsonFormat($json): string` | Formaterar en JSON-sträng med indrag för läsbarhet (egen handskriven parser, äldre ursprung enligt kodkommentar – "Nicejson", 2008) |
 | `markMapUnchanged.php` | `markMapUnchanged(&$dbh, $mapId)` | Sätter `maps.changed = 'f'` efter lyckad publicering |
 | `pgArrayToText.php` | `pgArrayToText($pgArray): string` | Konverterar Postgres arraysyntax (`{a,b,c}`) till kommaseparerad text utan klamrar – enklare variant av `pgArrayToPhp()` som ger en sträng istället för en PHP-array |
 | `pgBoolToText.php` | `pgBoolToText($pgBool)` | Konverterar Postgres bool-representation (`'t'`/`'f'`) till JS-litteralerna `"true"`/`"false"`. Returnerar värdet oförändrat om det inte är `'t'`/`'f'` |
@@ -124,21 +121,15 @@ inte verifieras i det här repot.
   serialiseras separat. CSS-, JS- och onload-bihang hanteras fortfarande
   via befintliga referensparametrar. Sitemap-filen är XML och byggs därför
   fortsatt som XML-text.
-- `writeConfig.php` hämtar tabeller via `configTables()` och använder
-  `extract($configTables)` för att skapa lokala variabler. Därefter
-  samlas delat tillstånd i `$writeConfigContext`, som skickas explicit
-  till de helpers som behöver det. Vid ändring av kontextens innehåll,
-  följ både initieringen i entry pointen och helper-anropen.
+- `writeConfig.php` hämtar tabeller via `configTables()` och läser dem direkt
+  ur `$configTables`, samt samlar delat tillstånd i `$writeConfigContext` som
+  skickas explicit till de helpers som behöver det. Vid ändring av kontextens
+  innehåll, följ både initieringen i entry pointen och helper-anropen.
 - `fixDuplicateDeclarations()` är en radbaserad JavaScript-parser med enkel
   spårning av sträng- och scope-djup via räkning av `{`/`}`. Den hanterar
   inte flerradiga deklarationer, kommentarer som innehåller `{`/`}`,
   template literals eller andra syntaxfall fullt ut. Värdelistor delas av
   `splitValues()`.
-- `jsonFormat()` är en handskriven JSON-formaterare från 2008 (enligt
-  kodkommentar). Genvägen `json_encode($json, JSON_PRETTY_PRINT)` används
-  bara om indata inte redan är en sträng; `writeConfig.php` skickar en
-  färdig JSON-sträng, så den manuella tecken-för-tecken-parsningen körs
-  alltid.
 - `markMapUnchanged.php` bygger in `$mapId` direkt i SQL-strängen utan
   escaping. `$mapId` kommer från `$_GET['map']` (efter flera
   `explode()`-steg).

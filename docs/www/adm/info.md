@@ -75,8 +75,9 @@ utanför webbroten (för `source`-typer med QGIS-tjänst).
 
 | Fil | Funktion | Beskrivning |
 |---|---|---|
+| `countLoginsSince.php` | `countLoginsSince(array $loginDayTimestamps, int $fromTimestamp, int $toTimestamp): int` | Räknar antal inloggningsdagar inom ett givet tidsintervall |
 | `printParents.php` | `printParents($allParents)` | Skriver ut en länkad, grupperad lista över objekt som refererar till det aktuella objektet. Grupperas per tabell och "relationstyp" (kolumn). Länkar rekursivt till `info.php` för varje förälder |
-| `printUniqueLogins.php` | `printUniqueLogins($lastlogins)` | Beräknar och skriver ut antal unika AD-inloggningar idag/denna vecka/månad/år samt senaste vecka/månad/år, baserat på en lista av `lastlogin`-tidsstämplar |
+| `printUniqueLogins.php` | `printUniqueLogins(array $lastlogins): void` | Beräknar och skriver ut antal unika AD-inloggningar idag/denna vecka/månad/år samt senaste vecka/månad/år med `countLoginsSince()` och svensk månadslista |
 
 ## Begränsningar och risker
 
@@ -88,8 +89,5 @@ utanför webbroten (för `source`-typer med QGIS-tjänst).
   motsvara en konfigurationstabell med förväntad id-kolumn; okänd typ ger
   404. `allFromTable()` validerar och citerar tabellidentifieraren.
   `.qgs`-sökvägen byggs av `service` från databasen och käll-id:t.
-- `printUniqueLogins.php` använder `strftime()`, som är deprecated sedan
-  PHP 8.1 och borttaget i PHP 9. Samma filtrerings- och räknelogik
-  upprepas sju gånger med olika tidsintervall.
 - `info.php` blandar routing, datahämtning, HTML-generering och
   QGIS-filläsning i samma fil.

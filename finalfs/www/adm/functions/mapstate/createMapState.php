@@ -3,7 +3,21 @@
 
 function createMapState($dbh): never
 {
-    $input = json_decode(file_get_contents('php://input'), true);
+    $maxBodyBytes = 1024 * 1024;
+    if (isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > $maxBodyBytes) {
+        http_response_code(413);
+        echo json_encode(['error' => 'Karttillståndet är för stort']);
+        exit;
+    }
+
+    $rawBody = file_get_contents('php://input', false, null, 0, $maxBodyBytes + 1);
+    if ($rawBody === false || strlen($rawBody) > $maxBodyBytes) {
+        http_response_code(413);
+        echo json_encode(['error' => 'Karttillståndet är för stort']);
+        exit;
+    }
+
+    $input = json_decode($rawBody, true);
 
     if ($input === null && json_last_error() !== JSON_ERROR_NONE) {
         http_response_code(400);
@@ -18,7 +32,7 @@ function createMapState($dbh): never
     }
 
     $stateJson = json_encode($input, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-	
+
     $referer = $_SERVER['HTTP_REFERER'] ?? null;
 
     if ($referer !== null) {
@@ -27,15 +41,11 @@ function createMapState($dbh): never
                    parse_url($referer, PHP_URL_PATH);
     }
 
-    // Generera UUID v4 i PHP – kompatibelt med character varying
-    $new_id = sprintf(
-        '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
-        mt_rand(0, 0xffff), mt_rand(0, 0xffff),
-        mt_rand(0, 0xffff),
-        mt_rand(0, 0x0fff) | 0x4000,
-        mt_rand(0, 0x3fff) | 0x8000,
-        mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0xffff)
-    );
+    // Generera UUID v4 med kryptografiskt säker slump – kompatibelt med character varying
+    $bytes = random_bytes(16);
+    $bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
+    $bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+    $new_id = vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
 
     $table = getMapStatesTable();
 

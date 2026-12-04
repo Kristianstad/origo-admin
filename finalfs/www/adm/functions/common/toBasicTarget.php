@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
     // Takes a target array and returns it as a basic target array.
     function toBasicTarget($target)
