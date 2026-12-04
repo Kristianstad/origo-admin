@@ -166,11 +166,20 @@ function httpRequest(string $url, string $method = 'GET', array $postData = arra
     );
 }
 
-function assertTrue(bool $condition, string $message): void
+function assertTrue(bool $condition, string $message, string $details = ''): void
 {
-    global $passed;
+    global $passed, $serverStderr;
     if (!$condition) {
         fwrite(STDERR, "FAIL: {$message}\n");
+        if ($details !== '') {
+            fwrite(STDERR, "  Detaljer: {$details}\n");
+        }
+        if (is_resource($serverStderr)) {
+            $errOut = trim((string) stream_get_contents($serverStderr));
+            if ($errOut !== '') {
+                fwrite(STDERR, "  PHP-server stderr:\n{$errOut}\n");
+            }
+        }
         exit(1);
     }
     $passed++;
@@ -209,7 +218,11 @@ assertTrue($demoMap !== null, 'initdb: demokarta finns i map_configs.maps');
 
 // 2. Import via read_json.php (GET + CSRF + POST)
 $readJsonGet = httpRequest("{$baseUrl}/read_json.php");
-assertTrue($readJsonGet['status'] === 200, 'read_json GET returnerar 200');
+assertTrue(
+    $readJsonGet['status'] === 200,
+    'read_json GET returnerar 200',
+    "status={$readJsonGet['status']} body=" . substr(trim($readJsonGet['body']), 0, 300)
+);
 assertNoPhpFatal($readJsonGet['body'], 'read_json GET');
 
 $csrfMatch = array();

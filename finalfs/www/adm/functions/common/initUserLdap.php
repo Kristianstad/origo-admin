@@ -1,5 +1,4 @@
 <?php
-require_once('../../composer/adldap2/autoload.php');
 
 function initUserLdap(&$dbh = false)
 {
@@ -65,6 +64,7 @@ function initUserLdap(&$dbh = false)
     $user = strtolower($user);
 
     // === Hämta användarinfo från LDAP ===
+    require_once('../../composer/adldap2/autoload.php');
     try {
         $ad = new Adldap\Adldap();
         $ad->addProvider($adldapConfig);

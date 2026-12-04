@@ -275,9 +275,10 @@ foreach ($jsonSource as $sourceId => $source)
             $tilegridCount++;
 
         }
-        elseif (isset($tilegridId) && in_array($source['tileGrid'], $jsonTilegrids, true))
+        else
         {
-            $sourceTilegridId=array_search($source['tileGrid'], $jsonTilegrids, true);
+            $foundTilegridId=array_search($source['tileGrid'], $jsonTilegrids, true);
+            $sourceTilegridId=$foundTilegridId !== false ? $foundTilegridId : null;
         }
     }
 
