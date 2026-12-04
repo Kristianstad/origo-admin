@@ -1,0 +1,181 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Variable \$headerSize might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: finalfs/www/adm/functions/grouplayerfix/forwardToQgisServer.php
+
+		-
+			message: '#^Variable \$httpCode might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/functions/grouplayerfix/forwardToQgisServer.php
+
+		-
+			message: '#^Variable \$rawResponse might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: finalfs/www/adm/functions/grouplayerfix/forwardToQgisServer.php
+
+		-
+			message: '#^Deprecated in PHP 8\.0\: Required parameter \$textareaId follows optional parameter \$value\.$#'
+			identifier: parameter.requiredAfterOptional
+			count: 1
+			path: finalfs/www/adm/functions/manage/printMultiselectButton.php
+
+		-
+			message: '#^Variable \$json might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/functions/news/printNews.php
+
+		-
+			message: '#^Variable \$newsDate might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/functions/news/printNewsList.php
+
+		-
+			message: '#^Variable \$http_response_header in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: finalfs/www/adm/functions/restrictedLayer/fetchWithStatus.php
+
+		-
+			message: '#^Variable \$source might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/functions/writeConfig/addLayersToJson.php
+
+		-
+			message: '#^Variable \$styleLayer might not be defined\.$#'
+			identifier: variable.undefined
+			count: 6
+			path: finalfs/www/adm/functions/writeConfig/addLayersToJson.php
+
+		-
+			message: '#^Variable \$styleLayerName might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: finalfs/www/adm/functions/writeConfig/addLayersToJson.php
+
+		-
+			message: '#^Variable \$copyId might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: finalfs/www/adm/manage.php
+
+		-
+			message: '#^Variable \$id might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: finalfs/www/adm/manage.php
+
+		-
+			message: '#^Variable \$layerServiceFormats might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/manage.php
+
+		-
+			message: '#^Variable \$parentPkColumnValue might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/manage.php
+
+		-
+			message: '#^Variable \$contacts might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/writeConfig.php
+
+		-
+			message: '#^Variable \$controls might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/writeConfig.php
+
+		-
+			message: '#^Variable \$footers might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/writeConfig.php
+
+		-
+			message: '#^Variable \$groups might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/writeConfig.php
+
+		-
+			message: '#^Variable \$layers might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/writeConfig.php
+
+		-
+			message: '#^Variable \$mapLayers might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/writeConfig.php
+
+		-
+			message: '#^Variable \$mapSources might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/writeConfig.php
+
+		-
+			message: '#^Variable \$mapStyles might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/writeConfig.php
+
+		-
+			message: '#^Variable \$maps might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/writeConfig.php
+
+		-
+			message: '#^Variable \$origins might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/writeConfig.php
+
+		-
+			message: '#^Variable \$plugins might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/writeConfig.php
+
+		-
+			message: '#^Variable \$proj4defs might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: finalfs/www/adm/writeConfig.php
+
+		-
+			message: '#^Variable \$services might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/writeConfig.php
+
+		-
+			message: '#^Variable \$sources might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/writeConfig.php
+
+		-
+			message: '#^Variable \$tables might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: finalfs/www/adm/writeConfig.php
+
+		-
+			message: '#^Variable \$tilegrids might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: finalfs/www/adm/writeConfig.php

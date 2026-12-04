@@ -66,7 +66,7 @@ Lägg inte längre eller återanvändbar JavaScript-logik i PHP-strängar, hered
 
 - Kör relevanta tester och lintning för den ändrade ytan; använd `php -l` för ändrade PHP-filer när PHP finns lokalt och `git diff --check` före avslut.
 - För UI-ändringar, kontrollera det faktiska browserflödet och relevanta stilmallar. För databasspecifikt beteende krävs en miljö som kan verifiera integrationen.
-- Repot har inga automatiska tester. Använd `.agents/skills/test-gap-audit/SKILL.md` för att kartlägga vad som går att testa och vad som kräver databas eller webbläsare.
+- CI-workflowet `.github/workflows/ci.yml` kör `php -l`, PHPStan (`phpstan.neon`, nivå 1 med `phpstan-baseline.neon`) och ett PostgreSQL-smoke-test (`tests/smoke.php`) för import, CRUD samt ångra/gör om. Använd `.agents/skills/test-gap-audit/SKILL.md` för att kartlägga vad som fortfarande saknar tester.
 - Redovisa kontroller som inte gick att köra; editor-diagnostik ersätter inte en saknad runtime-kontroll.
 
 ## Dokumentation att läsa vid behov
