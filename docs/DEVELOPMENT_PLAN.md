@@ -7,37 +7,36 @@ Planen samlar framtida arbete för att förenkla, förtydliga och minska redunda
 - Gör ändringar i små, verifierbara steg. Uppdatera kod och berörd modulreferens i samma ändring.
 - Ändra inte POST-namn, command-värden, hidden fields eller databasschema utan separat beslut.
 - Nya förbättringsidéer läggs i den här filen, inte som önskelistor i modulreferenserna.
-- Återstående faser körs i ordningen 5, 4, 6 och 7. Varje fas gås igenom i detalj med ägaren innan implementationen börjar, så upplägget kan ändras.
+- Faserna står i tänkt körordning (oberoende punkter i fas 3 kan tas före fas 2 vid behov, utom `strict_types` som väntar på smoke-testerna i fas 1). Varje fas gås igenom i detalj med ägaren innan implementationen börjar, så upplägget kan ändras.
 - Nya och ändrade funktioner bör få parameter- och returtyper i vanligt läge (ingen bred omskrivning), men typning är en riktlinje och får vika om den försvårar förenkling eller generalisering av koden. Använd nullbara typer (`?string`) eller `mixed` där databasen kan ge `NULL`, och unionstyper som `array|false` där en funktion kan returnera `false`.
 
-## Fas 4. `manage.php` delas upp
+## Fas 1. Skyddsnät (CI, statisk analys och smoke-test)
+
+- [ ] CI: kör `php -l` över `finalfs/www/adm` och lägg till ett smoke-test mot PostgreSQL för import, CRUD och ångra/gör om.
+- [ ] Statisk analys: kör PHPStan på låg nivå (lokalt eller i CI) för att hitta odefinierade variabler, fel antal argument och `null`-användning utan att köra koden.
+
+## Fas 2. `manage.php` delas upp
 
 - [ ] Kommandohandlers för create, copy, delete, restore, undo, redo, update och operation med ett enhetligt resultat (`ok`, `error`, påverkade kartor, historikpost).
 - [ ] Transaktionskoordinator för skrivflödet.
 - [ ] Separata renderare för vald karta, databas, schema, klass, infogrupp, grupp och barnobjekt.
 - [ ] Gemensam builder för metadata-urval (contacts, origins, updates) som i dag upprepas för schema, lager och tabell (källor använder bara contacts).
-- [ ] Flytta sidskalet och nyckelordskategori-JavaScript till egna funktioner.
+- [ ] Flytta sidskalet, nyckelordskategori-JavaScript och `onresize`-hanteraren på `<body>` till egna funktioner respektive `js-functions/manage/`.
+- [ ] Förtydliga meddelandet när ett databasfel visas i `manage.php`; felets detaljer visas fortfarande för administratören. Bygg alert-strängen med `jsonForInlineJs()` i stället för `str_replace()`.
 
-## Fas 5. Gemensamma UI-hjälpare
+## Fas 3. Övriga förbättringar
 
-- [ ] Flytta återstående längre JavaScript från PHP till `js-functions/<modul>/`: tooltip-skriptet i `topFormHelpButton()` och `onresize`-hanteraren på `<body>` i `manage.php`.
-
-## Fas 6. Övrigt
-
+- [ ] Flytta tooltip-skriptet i `topFormHelpButton()` från PHP till `js-functions/`.
 - [ ] `writeConfig.php`: ta bort `extract($configTables)` och ersätt `jsonFormat` med `json_encode()` med pretty print.
 - [ ] `info`: ersätt `strftime()` (borttagen i PHP 9) och dela upp `printUniqueLogins`.
 - [ ] Läs fallback-URL:en i `azure-callback.php` från en konstant i stället för hårdkodade `https://kartor.kristianstad.se` (två ställen). Domänkontrollen i `isSafeReturnTo()` läser redan `constants/trustedDomain.php`.
-- [ ] CI: kör `php -l` över `finalfs/www/adm` och lägg till ett smoke-test mot PostgreSQL för import, CRUD och ångra/gör om.
-- [ ] Statisk analys: kör PHPStan på låg nivå (lokalt eller i CI) för att hitta odefinierade variabler, fel antal argument och `null`-användning utan att köra koden.
-- [ ] `declare(strict_types=1)` i rena hjälpfiler (target-funktionerna, `pg*ToText`, array-hjälpare) och i nya filer, men först när smoke-testerna ovan finns. Inte i entry points eller filer som blandar HTML och databasdata.
-- [ ] Förtydliga meddelandet när ett databasfel visas i `manage.php`; felets detaljer visas fortfarande för administratören. Bygg alert-strängen med `jsonForInlineJs()` i stället för `str_replace()`.
+- [ ] `declare(strict_types=1)` i rena hjälpfiler (target-funktionerna, `pg*ToText`, array-hjälpare) och i nya filer, när smoke-testerna i fas 1 finns på plats. Inte i entry points eller filer som blandar HTML och databasdata.
 - [ ] CORS: ny konstant `constants/allowedOrigins.php` och en hjälpfunktion i `functions/common` (till exempel `sendCorsHeaders()`) som skickar `Access-Control-Allow-Origin` och `Vary: Origin` för tillåtna ursprung. Den levererade filen innehåller `'*'` så att dagens beteende bevaras; README beskriver hur listan begränsas. `mapstate.php` använder hjälpfunktionen och svarar 403 på POST från ett ursprung som inte är tillåtet. Hjälpfunktionen kan senare användas av `updated.php`, `restrictedLayer.php` och `news.php` om de behöver anropas från en separat Origo.
 - [ ] `mapstate`: begränsa storleken på request-bodyn i `createMapState()` och använd `random_bytes()` för UUID.
 - [ ] Avbildsbygget: `.github/workflows/docker-image.yml` skickar build-argumentet `APP_VERSION`, men `Dockerfile` deklarerar bara `ORIGO_VERSION`. Taggen styrs därför av workflow-inmatningen medan basavbildens version styrs av Dockerfile-standardvärdet. Gör versionen entydig, till exempel genom att låta workflowet skicka `ORIGO_VERSION`.
 - [ ] Startskripten: `finalfs/start/stage3/200.php` kontrollerar `/etc/ldap/ldap.conf`, men `createLdapConf` skriver `/etc/openldap/ldap.conf`. Kontrollera att filerna är samma fil i basavbilden och samordna sökvägarna.
 
-
-## Fas 7. CSRF
+## Fas 4. CSRF
 
 - [ ] CSRF-token för skrivande flöden i `manage.php` och `news.php`. `read_json.php` och `sql_import.php` använder redan `generateCsrfToken()` och `validateCsrfToken()`. Ändrar POST-kontraktet (nytt dolt fält), så designen gås igenom innan implementation.
 
