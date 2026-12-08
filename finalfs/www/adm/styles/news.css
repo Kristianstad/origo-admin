@@ -1,6 +1,6 @@
         *			{ -webkit-font-smoothing:antialiased;-moz-font-smoothing:antialiased;-o-font-smoothing:antialiased;font-smoothing:antialiased;text-rendering:optimizeLegibility; }
         html		{ width:100%;height:100%;overflow:auto }
-        body		{ font:14px Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;text-transform:inherit;overflow:hidden;margin:0 10px 0 0 }
+        body		{ font:14px Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;text-transform:inherit;margin:0 10px 0 0 }
         a:link		{ color:#19486e;background-color:transparent;text-decoration:none; }
         a:visited	{ color:#19486e;background-color:transparent;text-decoration:none; }
         a:hover		{ color:#72bf44;background-color:transparent;text-decoration:none; }
