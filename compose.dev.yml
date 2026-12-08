@@ -1,0 +1,40 @@
+# Lokal utvecklings- och testmiljö för Origo-admin (exkluderad ur produktionsavbilden via .dockerignore).
+#
+# Starta lokal webbserver (http://localhost:8080/adm/manage.php) + isolerad PostgreSQL 18:
+#   docker compose -f compose.dev.yml up --build
+#
+# Kör PostgreSQL smoke-test mot databasen:
+#   docker compose -f compose.dev.yml run --rm php php tests/smoke.php
+#
+# Stoppa och rensa temporär databasvolym:
+#   docker compose -f compose.dev.yml down -v
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: origo
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./finalfs/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d origo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    network_mode: "service:db"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/repo
+    working_dir: /repo
+    command: ["php", "-S", "0.0.0.0:8080", "-t", "finalfs/www"]

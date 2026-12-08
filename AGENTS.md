@@ -75,6 +75,7 @@ Lägg inte längre eller återanvändbar JavaScript-logik i PHP-strängar, hered
 - `docs/UI_CONVENTIONS.md` – konventioner för UI, JavaScript, stilmallar och iframe-flöden.
 - `docs/www/adm/OVERVIEW.md` – modulkarta.
 - `docs/www/adm/ARCHITECTURE.md` – gemensamma arkitekturmönster och target-modell.
+- `docs/www/adm/SCHEMA.md` – tabeller, primärnycklar, array-kolumner och historikrelationer i konfigurationsdatabasen.
 - `docs/www/adm/manage.md` – CRUD-flöden, formulärbyggstenar, POST-kommandon, undo/redo och restore.
 - Övriga `docs/www/adm/*.md` – modulernas detaljer, till exempel `authorization.md`, `read_json.md`, `writeConfig.md` och `multiselect.md`.
 - `docs/DEVELOPMENT_PLAN.md` – planerat förbättringsarbete. Lägg nya förbättringsidéer och uppskjutna åtgärder där, inte som önskelistor i modulreferenserna; ta bort punkter när de är genomförda.

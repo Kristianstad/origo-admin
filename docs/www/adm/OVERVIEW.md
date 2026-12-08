@@ -3,7 +3,8 @@
 Denna fil är en karta över samtliga moduler i `adm/`. Varje modul har
 sin egen `.md`-fil (namn enligt kolumnen "Dokumentation") med fullständig
 detaljbeskrivning. Se `ARCHITECTURE.md` för genomgående mönster (include-
-system, autentisering, m.m.), `common.md`/`constants.md` för delade
+system, autentisering, m.m.), `SCHEMA.md` för tabeller och relationer i
+konfigurationsdatabasen, samt `common.md`/`constants.md` för delade
 funktioner/konstanter.
 
 ## Kärnmoduler (adminfunktionalitet)

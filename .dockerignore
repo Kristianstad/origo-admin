@@ -23,10 +23,12 @@ Origo_admin_tutorial_swedish.pptx
 # Agent skills
 .agents/
 
-# Tests and static analysis
+# Tests, dev environment and static analysis
 tests/
 phpstan.neon
 phpstan-baseline.neon
+compose.dev.yml
+Dockerfile.dev
 
 # Temporary / build files
 *.log

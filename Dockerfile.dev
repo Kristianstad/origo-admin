@@ -1,0 +1,6 @@
+FROM php:8.5-cli-alpine
+
+RUN apk add --no-cache postgresql-dev \
+    && docker-php-ext-install pgsql
+
+WORKDIR /repo

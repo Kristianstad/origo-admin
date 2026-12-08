@@ -62,6 +62,7 @@ En svensk användarguide för administrationsverktyget finns i [Origo_admin_tuto
   - [Uppgradera administrationsverktyget från GitHub](#uppgradera-administrationsverktyget-från-github)
 - [Felsökning](#felsökning)
 - [Säkerhetschecklista före produktion](#säkerhetschecklista-före-produktion)
+- [Utveckling och lokal verifiering](#utveckling-och-lokal-verifiering)
 - [Licens](#licens)
 
 ## Rekommenderad installation
@@ -626,6 +627,51 @@ Kontrollera lagringskatalogens rättigheter, `docker logs` och att `/pgdata` int
 - Publicera inte PostgreSQL-porten 5432 om den inte behövs.
 - Ordna med regelbundna backuper.
 - Tidigare dokumentation anger att avbilden kan köras med alla Linux-capabilities borttagna utom `CHOWN`, `SETPCAP`, `SETGID` och `SETUID`. Det har inte verifierats för administrationsavbilden; testa i så fall `--cap-drop ALL` med dessa `--cap-add` innan du använder det i drift.
+
+## Utveckling och lokal verifiering
+
+För utveckling och felsökning i repot finns följande lokala kontroller som speglar CI (`.github/workflows/ci.yml`):
+
+### Syntax, radslut och kodstil
+
+Kör repots verifieringsskript över ändrade filer (`php -l`, JS-syntax om `node` finns, LF-radslut, slutradbrytning och `git diff --check`):
+
+```bash
+php .agents/skills/verify-changes/scripts/verifyChanges.php
+```
+
+### Statisk analys med PHPStan
+
+Ladda ner `phpstan.phar` (utanför repot, till exempel i en tillfällig katalog) och kör mot repots `phpstan.neon`:
+
+```bash
+curl -fsSL -o /tmp/phpstan.phar https://github.com/phpstan/phpstan/releases/latest/download/phpstan.phar
+php /tmp/phpstan.phar analyse --no-progress
+```
+
+I PowerShell på Windows:
+
+```powershell
+Invoke-WebRequest -Uri https://github.com/phpstan/phpstan/releases/latest/download/phpstan.phar -OutFile "$env:TEMP\phpstan.phar"
+php "$env:TEMP\phpstan.phar" analyse --no-progress
+```
+
+### Lokal utvecklingsmiljö och PostgreSQL smoke-test
+
+`compose.dev.yml` och `Dockerfile.dev` (exkluderade ur produktionsavbilden via `.dockerignore`) startar en isolerad PostgreSQL 18 initierad med `finalfs/initdb/` tillsammans med PHP 8.5 och `pgsql`:
+
+```bash
+# Starta lokal webbserver på http://localhost:8080/adm/manage.php
+docker compose -f compose.dev.yml up --build
+
+# Kör smoke-testet mot databasen
+docker compose -f compose.dev.yml run --rm php php tests/smoke.php
+
+# Stoppa och rensa temporär databasvolym
+docker compose -f compose.dev.yml down -v
+```
+
+Teknisk referens för moduler, arkitektur och databasschema finns i `docs/www/adm/` (`OVERVIEW.md`, `ARCHITECTURE.md` och `SCHEMA.md`).
 
 ## Licens
 

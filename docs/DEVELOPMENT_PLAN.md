@@ -10,14 +10,7 @@ Planen samlar framtida arbete för att förenkla, förtydliga och minska redunda
 - Faserna står i tänkt körordning. Varje fas gås igenom i detalj med ägaren innan implementationen börjar, så upplägget kan ändras.
 - Nya och ändrade funktioner bör få parameter- och returtyper i vanligt läge (ingen bred omskrivning), men typning är en riktlinje och får vika om den försvårar förenkling eller generalisering av koden. Använd nullbara typer (`?string`) eller `mixed` där databasen kan ge `NULL`, och unionstyper som `array|false` där en funktion kan returnera `false`.
 
-## Fas 1. Utvecklarstöd, dokumentation och formatering
-
-- [ ] Engångsnormalisering av indentering och avslutande radbrytning i en separat formateringscommit: kör `normalizeIndent.php --fix`, lägg till saknad avslutande radbrytning och ta bort extra grundindentering efter `<?php` så att toppnivåkod startar i kolumn 1 enligt vanlig PHP-praxis.
-- [ ] Databasschema-översikt: lägg till en kortfattad referens (`docs/www/adm/SCHEMA.md`) över tabellerna i konfigurationsschemat, primärnycklar, array-kolumner samt `edits`- och `news`-tabellerna.
-- [ ] Lokal PHPStan: dokumentera enkel lokal körning i `README.md` (eller lägg till en minimal `composer.json` med `require-dev` för `phpstan/phpstan`, exkluderad i `.dockerignore`) så att lokal analys matchar CI.
-- [ ] Lokal utvecklingsmiljö: lägg till en minimal `compose.dev.yml` (exkluderad i `.dockerignore`) med PostgreSQL 18 (`finalfs/initdb/`) och PHP med `pgsql` för att köra `tests/smoke.php` och verifiera UI/CSS lokalt.
-
-## Fas 2. Utökat skyddsnät (enhetstester, smoke-test och CI-kontroller)
+## Fas 1. Utökat skyddsnät (enhetstester, smoke-test och CI-kontroller)
 
 - [ ] Enhetstester: lägg till ett beroendefritt `tests/unit.php` för rena hjälpfunktioner i `functions/common/` och modulmapparna, och kör det i CI.
 - [ ] CI-kontroller för repots konventioner: lägg till ett lint-jobb i `.github/workflows/ci.yml` som kontrollerar LF-radslut, avslutande radbrytning, JS-syntax (`node --check`), filstrukturregler (en funktion/variabel per fil) och dokumentationsdrift (`docsDrift.php`).
@@ -25,7 +18,7 @@ Planen samlar framtida arbete för att förenkla, förtydliga och minska redunda
 - [ ] Smoke-test: utöka `tests/smoke.php` med fler moduler (till exempel `news.php` och `writeConfig.php`).
 - [ ] Statisk analys: beta stegvis av `phpstan-baseline.neon` och höj PHPStan-nivån över nivå 1.
 
-## Fas 3. Buggfixar, småstädning och säkerhetshärdning
+## Fas 2. Buggfixar, småstädning och säkerhetshärdning
 
 - [ ] `grouplayerfix`: rätta operatorprioritet i `getCachedProjectSettings()`.
 - [ ] `manage`: lägg till null-kontroll för multiselect-knappen i `initMessageListener.js`.
@@ -36,7 +29,7 @@ Planen samlar framtida arbete för att förenkla, förtydliga och minska redunda
 - [ ] `authorization`: läs in `adldap2` först när LDAP används; ta bort det dolda `call`-fältet i `displayLogin()` om ingen avsändare hittas (inget i repot skickar parametern och `login()` läser den inte).
 - [ ] `read_db_schemas`: utred syftet med `unset($_GET)`.
 
-## Fas 4. Minska duplicering, avkoppla hjälpfunktioner och förenkla moduler
+## Fas 3. Minska duplicering, avkoppla hjälpfunktioner och förenkla moduler
 
 - [ ] Konstanter: inför en gemensam hjälpfunktion (till exempel `configValue()` baserad på `__DIR__`) för att stegvis minska `cwd`-beroendet från relativa `require("./constants/...")` och förenkla `phpstan.neon` samt enhetstester.
 - [ ] Felhantering i hjälpfunktioner: flytta ut `exit`/`die`/HTML-utskrift ur hjälpfunktioner (till exempel `tableConfigs()` i `functions/common/`, `pgNewsArray()`, `renderCssTags()` och `renderJavaScriptTags()`) så att de returnerar resultat/fel eller kastar undantag som hanteras i respektive entry point.
@@ -47,7 +40,7 @@ Planen samlar framtida arbete för att förenkla, förtydliga och minska redunda
 - [ ] `grouplayerfix`: ta bort dubblerade kodblock, harmonisera retry med `fetchWithStatus()` och samla curl-inställningar.
 - [ ] `writeConfig`: slå ihop `renderCssTags()` och `renderJavaScriptTags()`; bryt ut en `buildLegendUrl()` utan att ändra värdena (kräver visuell verifiering); städa oanvända delar.
 
-## Fas 5. Större omtag och beteendeförändringar
+## Fas 4. Större omtag och beteendeförändringar
 
 - [ ] `writeConfig`: ersätt eller ta bort `fixDuplicateDeclarations`-transformeringen; om den behövs, bygg den på en JavaScript-AST-parser i stället för regex och rad-/klammerheuristik.
 - [ ] `read_json`: ersätt regexen som tar bort administrationsformuläret ur importerad HTML i `buildLayerInsert()` med HTML-parsning eller strukturerad data innan formuläret läggs till.
