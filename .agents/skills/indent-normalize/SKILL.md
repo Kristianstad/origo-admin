@@ -5,7 +5,7 @@ description: 'Kontrollera och normalisera indentering i Origo-admin-repot till 4
 
 # Normalisera indentering
 
-Standard: 4 mellanslag per nivå i PHP, JS och CSS (se `.editorconfig`). Skriptet ersätter inledande tabbar med mellanslag; det ändrar inte radlängd, radslut eller annan formatering.
+Standard: 4 mellanslag per nivå i PHP, JS och CSS (se `.editorconfig`), toppnivåkod direkt i kolumn 1 efter `<?php` och avslutande radbrytning (LF). Skriptet ersätter inledande tabbar med mellanslag, tar bort extra grundindentering i rena PHP-filer och lägger till saknad slutradbrytning; det ändrar inte radlängd, radslut eller annan formatering.
 
 ## Regler
 
