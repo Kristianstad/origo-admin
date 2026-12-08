@@ -1,22 +1,22 @@
 <?php
 
-    // Takes hits (array of rows with GID). Returns them without rows that repeat an earlier GID. Rows without GID are kept.
-    function searchDedupeByGid($rows)
+// Takes hits (array of rows with GID). Returns them without rows that repeat an earlier GID. Rows without GID are kept.
+function searchDedupeByGid($rows)
+{
+    $seen=array();
+    $unique=array();
+    foreach ($rows as $row)
     {
-        $seen=array();
-        $unique=array();
-        foreach ($rows as $row)
+        $gid=$row['GID'] ?? null;
+        if ($gid !== null)
         {
-            $gid=$row['GID'] ?? null;
-            if ($gid !== null)
+            if (isset($seen[$gid]))
             {
-                if (isset($seen[$gid]))
-                {
-                    continue;
-                }
-                $seen[$gid]=true;
+                continue;
             }
-            $unique[]=$row;
+            $seen[$gid]=true;
         }
-        return $unique;
+        $unique[]=$row;
     }
+    return $unique;
+}

@@ -1,15 +1,15 @@
 <?php
 
-    function testUnread($username, $userNews)
+function testUnread($username, $userNews)
+{
+    $result='false';
+    foreach ($userNews as $aNews)
     {
-        $result='false';
-        foreach ($userNews as $aNews)
+        if (!in_array($username, $aNews['reads']))
         {
-            if (!in_array($username, $aNews['reads']))
-            {
-                $result='true';
-                break;
-            }
+            $result='true';
+            break;
         }
-        echo $result;
     }
+    echo $result;
+}

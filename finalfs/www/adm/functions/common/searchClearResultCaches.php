@@ -1,10 +1,10 @@
 <?php
 
-    // Deletes the result cache files of all search tables. The next search of a table runs live and rebuilds its cache after the response.
-    function searchClearResultCaches()
+// Deletes the result cache files of all search tables. The next search of a table runs live and rebuilds its cache after the response.
+function searchClearResultCaches()
+{
+    foreach (glob(cacheStorageDir().'results_*.jsonl') ?: array() as $file)
     {
-        foreach (glob(cacheStorageDir().'results_*.jsonl') ?: array() as $file)
-        {
-            @unlink($file);
-        }
+        @unlink($file);
     }
+}

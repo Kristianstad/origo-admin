@@ -1,13 +1,13 @@
 <?php
 
-    function selectNew($userNews, $newId)
+function selectNew($userNews, $newId)
+{
+    foreach ($userNews as $row)
     {
-        foreach ($userNews as $row)
+        if ($row['new_id'] == $newId)
         {
-            if ($row['new_id'] == $newId)
-            {
-                return $row;
-                break;
-            }
+            return $row;
+            break;
         }
     }
+}

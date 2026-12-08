@@ -1,18 +1,18 @@
 <?php
 
-    function getArrayValuesRecursively(array $array)
+function getArrayValuesRecursively(array $array)
+{
+    $values = [];
+    foreach ($array as $value)
     {
-        $values = [];
-        foreach ($array as $value)
+        if (is_array($value))
         {
-            if (is_array($value))
-            {
-                $values = array_merge($values, getArrayValuesRecursively($value));
-            }
-            else
-            {
-                $values[] = $value;
-            }
+            $values = array_merge($values, getArrayValuesRecursively($value));
         }
-        return $values;
+        else
+        {
+            $values[] = $value;
+        }
     }
+    return $values;
+}

@@ -1,11 +1,11 @@
 <?php
 
-    // Rebuilds the restricted layer cache when one of its source tables has changed.
-    function restrictedCacheTableChanged($dbh, $table): bool
+// Rebuilds the restricted layer cache when one of its source tables has changed.
+function restrictedCacheTableChanged($dbh, $table): bool
+{
+    if (!in_array($table, array('layers', 'sources', 'services'), true))
     {
-        if (!in_array($table, array('layers', 'sources', 'services'), true))
-        {
-            return true;
-        }
-        return restrictedCacheRefresh($dbh);
+        return true;
     }
+    return restrictedCacheRefresh($dbh);
+}

@@ -1,3 +1,3 @@
 <?php
-    chdir('../adm/');
-    require ('search.php');
+chdir('../adm/');
+require ('search.php');

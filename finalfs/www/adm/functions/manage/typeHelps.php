@@ -1,17 +1,17 @@
 <?php
 
-    // Takes a type (string) and a helps array.
-    // Returns an array of all helps available for the given type
-    function typeHelps($type, $helps)
+// Takes a type (string) and a helps array.
+// Returns an array of all helps available for the given type
+function typeHelps($type, $helps)
+{
+    $typeHelps=array();
+    foreach ($helps as $helpId)
     {
-        $typeHelps=array();
-        foreach ($helps as $helpId)
+        $idParts=explode(':', $helpId, 2);
+        if ($idParts[0] == $type)
         {
-            $idParts=explode(':', $helpId, 2);
-            if ($idParts[0] == $type)
-            {
-                $typeHelps[]=$idParts[1];
-            }
+            $typeHelps[]=$idParts[1];
         }
-        return $typeHelps;
     }
+    return $typeHelps;
+}

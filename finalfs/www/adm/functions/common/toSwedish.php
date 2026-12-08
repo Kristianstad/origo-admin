@@ -1,14 +1,14 @@
 <?php
 
-    function toSwedish($engStr)
+function toSwedish($engStr)
+{
+    require("./constants/swedishDic.php");
+    if (isset($swedishDic[$engStr]))
     {
-        require("./constants/swedishDic.php");
-        if (isset($swedishDic[$engStr]))
-        {
-            return $swedishDic[$engStr];
-        }
-        else
-        {
-            return $engStr;
-        }
+        return $swedishDic[$engStr];
     }
+    else
+    {
+        return $engStr;
+    }
+}
