@@ -309,7 +309,8 @@ $badManageCsrf = httpRequest("{$baseUrl}/manage.php", 'POST', array(
 assertTrue($badManageCsrf['status'] === 400, 'manage create avvisar ogiltig CSRF-token med 400');
 assertNoPhpFatal($badManageCsrf['body'], 'manage create ogiltig CSRF');
 assertTrue(
-    strpos($badManageCsrf['body'], 'Ogiltig eller saknad säkerhetstoken') !== false,
+    strpos($badManageCsrf['body'], 'Ogiltig eller saknad säkerhetstoken') !== false
+        || strpos($badManageCsrf['body'], 'Ogiltig eller saknad s\\u00e4kerhetstoken') !== false,
     'manage create visar CSRF-felmeddelande'
 );
 $groupAfterBadCsrf = fetchRow($dbh, "SELECT group_id FROM {$schema}.groups WHERE group_id = $1", array($groupId));
