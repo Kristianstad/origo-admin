@@ -12,6 +12,7 @@ chdir($admDir);
 
 require_once $admDir . '/functions/includeDirectory.php';
 includeDirectory($admDir . '/functions/common');
+require_once $admDir . '/functions/manage/buildDefaultMapUrl.php';
 require_once $admDir . '/functions/manage/buildErrorAlertJs.php';
 require_once $admDir . '/functions/writeConfig/pgBoolToText.php';
 require_once $admDir . '/functions/writeConfig/pgBoxToText.php';
@@ -117,6 +118,12 @@ assertSameUnit('&lt;b&gt;&quot;a&#039;b&quot;&amp;&lt;/b&gt;', escapeHtml('<b>"a
 $alertJs = buildErrorAlertJs('Ogiltig säkerhetstoken </script>');
 assertUnit(strpos($alertJs, '</script>') === false, 'buildErrorAlertJs escapear </script>');
 assertUnit(strpos($alertJs, 'window.onload=function(){alert(') === 0, 'buildErrorAlertJs returnerar onload-alert');
+
+assertSameUnit('../karta.html', buildDefaultMapUrl('karta'), 'buildDefaultMapUrl använder standardmallen från defaultMapUrl.php');
+assertSameUnit('../karta/', buildDefaultMapUrl('karta', '../{map}/'), 'buildDefaultMapUrl stöder kartnamn/ i webbroten');
+assertSameUnit('../maps/karta.html', buildDefaultMapUrl('karta', '../maps/{map}.html'), 'buildDefaultMapUrl stöder maps/kartnamn.html');
+assertSameUnit('../maps/karta/', buildDefaultMapUrl('karta', '../maps/{map}/'), 'buildDefaultMapUrl stöder maps/kartnamn/');
+assertSameUnit('../karta%231.html', buildDefaultMapUrl('karta#1', '../{map}.html'), 'buildDefaultMapUrl kodar # som %23');
 
 assertUnit(validateMapStateId('550e8400-e29b-41d4-a716-446655440000'), 'validateMapStateId accepterar giltigt UUID');
 assertUnit(!validateMapStateId('inte-ett-uuid'), 'validateMapStateId avvisar ogiltigt id');

@@ -22,6 +22,7 @@
 | `$cookieConfig` | `cookieConfig.php` | Cookieinställningar: namn, krypteringsnyckel, livslängd | authorization |
 | `$dbhConnectionString` | `dbhConnectionString.php` | Anslutningssträng (`pg_connect`-format) till Origos konfigurationsdatabas — standardanslutningen som `dbh()` faller tillbaka på utan argument | samtliga moduler (indirekt via `dbh()`) |
 | `$dbhConnectionStringForUpdated` | `dbhConnectionStringForUpdated.php` | Anslutningssträng för updated-modulen med användaren `origo_updated_readonly`, skapad i `050.postgres.sql` | updated |
+| `$defaultMapUrl` | `defaultMapUrl.php` | URL-mall för knappen "Öppna karta" när kartans `url`-fält är tomt. Platshållaren `{map}` ersätts med kart-id (med `#` kodat som `%23`). Relativa sökvägar tolkas från `/adm/`. Vanliga alternativ: `'../{map}.html'` (standard), `'../{map}/'`, `'../maps/{map}.html'`, `'../maps/{map}/'` | manage (`buildDefaultMapUrl`) |
 | `$exclusiveOperationGroups` | `exclusiveOperationGroups.php` | Grupper av ömsesidigt exklusiva föräldratabeller; add-knappen döljs om ett objekt redan finns i en annan förälder i samma grupp | manage (`printAddRemoveOperations`) |
 | `$exportConfig` | `exportConfig.php` | Inställningar för exportmodulen (`tempRoot`, `fmeResourceRoot`, `fmeJobUrl`, `fmeRepository`, `baseMap`, `defaultSrs`, `longestSide`, `cleanupDelay`) | export |
 | `$exportFormats` | `exportFormats.php` | Definition av exportformat (FME-arbetsflöden, källa, hämtningstyp, utdata-sökväg och indataparametrar) | export |

@@ -439,6 +439,10 @@ konstantfiler finns i [docs/www/adm/constants.md](docs/www/adm/constants.md).
   kartlänkar när Origo ligger bakom en reverse proxy eller publiceras under en
   underkatalog.
 - `previewBase.php` anger bas-URL för HTML-filer som skapas vid förhandsvisning.
+- `defaultMapUrl.php` anger URL-mallen som används av knappen **Öppna karta**
+  när kartans `url`-fält är tomt. Platshållaren `{map}` ersätts med kartnamnet
+  och relativa sökvägar tolkas från `/adm/` (till exempel `'../{map}.html'`,
+  `'../{map}/'`, `'../maps/{map}.html'` eller `'../maps/{map}/'`).
 
 #### Inloggning och sessioner
 

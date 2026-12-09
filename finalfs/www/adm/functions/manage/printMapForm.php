@@ -59,7 +59,7 @@ function printMapForm($map, $selectables, $inheritPosts, $helps=array())
     printExportJsonButton($id);
     if (empty($url))
     {
-        $url="../".str_replace('#', '%23', $id).".html";
+        $url=buildDefaultMapUrl($id);
     }
     printUrlButton($url, 'map');
     $deleteConfirmStr="Är du säker på att du vill radera kartan $id? Ingående kontroller, grupper och lager påverkas ej.";
