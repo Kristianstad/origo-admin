@@ -69,7 +69,7 @@ En svensk användarguide för administrationsverktyget finns i [Origo_admin_tuto
 
 Den rekommenderade installationen använder den publicerade avbilden med administrationsverktyget:
 
-`ghcr.io/kristianstad/origo-admin:2.10.0`
+`ghcr.io/kristianstad/origo-admin:latest`
 
 Vill du bara ha Origo utan administrationsverktyget finns avbilden `ghcr.io/kristianstad/origo:2.10.0`.
 
@@ -139,7 +139,7 @@ Det finns en färdigbyggd avbild, så det räcker att starta den. Docker hämtar
 **Prova snabbt** (databas och kartor sparas bara inuti containern, så använd det bara för test):
 
 ```bash
-docker run --name origo-admin -d -p 8080:8080 ghcr.io/kristianstad/origo-admin:2.10.0
+docker run --name origo-admin -d -p 8080:8080 ghcr.io/kristianstad/origo-admin:latest
 ```
 
 Öppna sedan <http://localhost:8080/adm/> och logga in med `origo` / `origo`.
@@ -155,7 +155,7 @@ mkdir -p /srv/origo-admin/pgdata /srv/origo-admin/constants /srv/origo-admin/map
 2. Starta containern. Byt lösenordet i `VAR_ADMPASSWORD`:
 
 ```bash
-docker pull ghcr.io/kristianstad/origo-admin:2.10.0
+docker pull ghcr.io/kristianstad/origo-admin:latest
 docker run --name origo-admin \
   --detach \
   --restart unless-stopped \
@@ -165,7 +165,7 @@ docker run --name origo-admin \
   --mount type=bind,source=/srv/origo-admin/pgdata,target=/pgdata \
   --mount type=bind,source=/srv/origo-admin/constants,target=/www/adm/constants \
   --mount type=bind,source=/srv/origo-admin/maps,target=/www/maps \
-  ghcr.io/kristianstad/origo-admin:2.10.0
+  ghcr.io/kristianstad/origo-admin:latest
 ```
 
 3. Testa i webbläsaren:
@@ -180,7 +180,7 @@ Första starten tar längre tid, eftersom PostgreSQL initieras och SQL-filerna k
 ```yaml
 services:
   origo-admin:
-    image: ghcr.io/kristianstad/origo-admin:2.10.0
+    image: ghcr.io/kristianstad/origo-admin:latest
     container_name: origo-admin
     restart: unless-stopped
     ports:
@@ -197,7 +197,7 @@ services:
 **Utan egen dator:** testa avbilden i [Iximiuz Labs](https://labs.iximiuz.com/playgrounds):
 
 1. Starta en Docker playground.
-2. Kör `docker run -p 8080:8080 ghcr.io/kristianstad/origo-admin:2.10.0` i terminalen.
+2. Kör `docker run -p 8080:8080 ghcr.io/kristianstad/origo-admin:latest` i terminalen.
 3. Välj *Expose ports* i menyn, gör port 8080 publik och klicka på adressen.
 4. Lägg till `/adm/` i adressen och logga in med `origo` / `origo`.
 
@@ -215,7 +215,7 @@ och är öppen att hämta utan inloggning. Bygget startas manuellt. Alla version
 **Uppdatera till en ny avbild** (databas, kartor och inställningar ligger kvar, eftersom de ligger i dina egna kataloger). Ta backup först, se [Backup och uppgradering](#backup-och-uppgradering):
 
 ```bash
-docker pull ghcr.io/kristianstad/origo-admin:2.10.0
+docker pull ghcr.io/kristianstad/origo-admin:latest
 docker rm -f origo-admin
 docker run --name origo-admin ...   # samma kommando som förut, med samma kataloger
 ```
@@ -244,7 +244,7 @@ docker run --name origo-admin --detach --publish 8080:8080 `
   --mount type=bind,source=C:\origo-admin\pgdata,target=/pgdata `
   --mount type=bind,source=C:\origo-admin\constants,target=/www/adm/constants `
   --mount type=bind,source=C:\origo-admin\maps,target=/www/maps `
-  ghcr.io/kristianstad/origo-admin:2.10.0
+  ghcr.io/kristianstad/origo-admin:latest
 ```
 
 En hostkatalog kan även vara en fileshare som monterats på hosten, till exempel
@@ -318,7 +318,7 @@ Bygget hämtar basavbilderna `ghcr.io/kristianstad/origo` och `ghcr.io/kristians
 docker build --build-arg ORIGO_VERSION=2.10.0-r1 -t origo-admin .
 ```
 
-Dokumentation, `README.md` och `.github/` tas inte med i avbilden (se `.dockerignore`). Starta sedan din egen avbild med samma `docker run`-kommando som ovan, men med `origo-admin` i stället för `ghcr.io/kristianstad/origo-admin:2.10.0`.
+Dokumentation, `README.md` och `.github/` tas inte med i avbilden (se `.dockerignore`). Starta sedan din egen avbild med samma `docker run`-kommando som ovan, men med `origo-admin` i stället för `ghcr.io/kristianstad/origo-admin:latest`.
 
 ## Installation utan Docker
 
