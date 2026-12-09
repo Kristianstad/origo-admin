@@ -4,25 +4,25 @@ restrictedLayer.php
  ├─ includeDirectory("./functions/common")
  ├─ includeDirectory("./functions/restrictedLayer")
  ├─ readAndCloseSession()                    [common]
- ├─ restrictedCacheLoad()                    [common] → läser eller bygger restricted-lagercachen
- ├─ (om authMethod === 'ldap') initUserLdap()   → öppnar en egen databasanslutning när $dbh saknas
- ├─ tolkar QUERY_STRING manuellt (byter ut '&?' och '?' mot '&', för att hantera Origos url-format)
- ├─ bygger $call = URL mot bakomliggande karttjänst (restrictedServiceUrl + path + querystring)
- ├─ plockar ut begärda lagernamn ur LAYERS/LAYER/TYPENAME-parametrar
- ├─ avgör om anropet är "obegränsat" (GetCapabilities, eller inga av de begärda lagren är skyddade)
+ ├─ restrictedCacheLoad()                    [common] → reads or builds the restricted layer cache
+ ├─ (if authMethod === 'ldap') initUserLdap()   → opens its own database connection when $dbh is missing
+ ├─ parses QUERY_STRING manually (replaces '&?' and '?' with '&' to handle Origo's URL format)
+ ├─ builds $call = URL to the underlying map service (restrictedServiceUrl + path + querystring)
+ ├─ extracts requested layer names from LAYERS/LAYER/TYPENAME parameters
+ ├─ determines whether the request is "unrestricted" (GetCapabilities, or none of the requested layers are protected)
  │
- ├─ OM obegränsat:
- │    └─ fetchWithStatus($call, ...)  [restrictedLayer] → hämtar och returnerar svaret oförändrat
+ ├─ IF unrestricted:
+ │    └─ fetchWithStatus($call, ...)  [restrictedLayer] → fetches and returns the response unchanged
  │
- └─ OM begränsat:
-    ├─ authorizationNamesFilter($callLayers, $restrictedLayers)  [restrictedLayer]
-    │    └─ authorizationFilter($layerNames, $restrictedLayers)    [restrictedLayer]
+ └─ IF restricted:
+      ├─ authorizationNamesFilter($callLayers, $restrictedLayers)  [restrictedLayer]
+      │    └─ authorizationFilter($layerNames, $restrictedLayers)  [restrictedLayer]
       │         └─ userAuthorized($_SESSION['user'], $restrictedLayer)  [restrictedLayer]
-      ├─ OM alla begärda lager är godkända → fetchWithStatus(...) som ovan
-      ├─ OM GetLegendGraphic → returnerar en "lås"-bild istället för riktig legend
-      ├─ OM GetMap → returnerar en tom/transparent bild istället för kartdata
-      ├─ OM GetFeatureInfo → returnerar tom GeoJSON FeatureCollection
-      └─ annars → finishError500('saknar rättigheter')  [restrictedLayer]
+      ├─ IF all requested layers are authorized → fetchWithStatus(...) as above
+      ├─ IF GetLegendGraphic → returns a "lock" image instead of the real legend
+      ├─ IF GetMap → returns an empty/transparent image instead of map data
+      ├─ IF GetFeatureInfo → returns an empty GeoJSON FeatureCollection
+      └─ otherwise → finishError500('saknar rättigheter')  [restrictedLayer]
 */
 
     // Tell browsers to not cache response

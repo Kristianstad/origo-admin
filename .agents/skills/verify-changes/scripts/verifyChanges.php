@@ -1,6 +1,6 @@
 <?php
-// Kontrollerar ändrade och nya filer i git-arbetsytan: PHP-syntax, radslut (LF) och slutradbrytning.
-// Körs med: php verifyChanges.php [--fix-new-eol]   Avslutar med 1 vid fel.
+// Checks modified and untracked files in the git working tree: PHP syntax, LF line endings, and trailing newline.
+// Run with: php verifyChanges.php [--fix-new-eol]   Exits with 1 on error.
 
 function runCommand(string $command, ?int &$exitCode = null): array
 {

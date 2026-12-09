@@ -9,7 +9,7 @@ function login(&$dbh)
     require './constants/authMethod.php';
     require './constants/proxyRoot.php';
 
-    // Se till att sessionen är skrivbar
+    // Ensure the session is writable
     ensureSessionWritable();
 
     $user   = strtolower(trim($_POST['user'] ?? ''));
@@ -29,12 +29,12 @@ function login(&$dbh)
         }
     }
 
-    // Nolla lösenordet så fort det inte behövs
+    // Clear the password as soon as it is no longer needed
     $passwd = null;
     unset($passwd);
 
     if ($authUser) {
-        // --- Skapa krypterad cookie ---
+        // --- Create encrypted cookie ---
         $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
         $encrypted = openssl_encrypt($user, 'aes-256-cbc', $cookieConfig['cookieKey'], 0, $iv);
         $cookiestr = base64_encode($encrypted . '::' . $iv);
@@ -45,23 +45,23 @@ function login(&$dbh)
             getCookieOptions(time() + $cookieConfig['cookieLifetime'])
         );
 
-        // Rensa eventuell gammal session-data och initiera användaren
+        // Clear any old session data and initialize the user
         unset($_SESSION['user']);
 
         if ($authMethod === 'ldap') {
-            initUserLdap($dbh);   // skriver + stänger sessionen
+            initUserLdap($dbh);   // writes + closes the session
         }
 
-        // --- Säker hantering av return_to ---
+        // --- Safe handling of return_to ---
         $return_to = $_POST['return_to'] ?? $_GET['return_to'] ?? '';
         if ($return_to !== '' && isSafeReturnUrl($return_to)) {
 			
-            // Sessionen är redan stängd av initUserLdap(), men vi tar det säkra före det osäkra
+            // The session is already closed by initUserLdap(), but close it just to be safe
             if (session_status() === PHP_SESSION_ACTIVE) {
                 session_write_close();
             }
 			
-            // Stäng db-kopplingen om den finns
+            // Close the DB connection if it exists
             if (isset($dbh) && $dbh) {
                 pg_close($dbh);
                 $dbh = false;
@@ -71,8 +71,8 @@ function login(&$dbh)
             exit;
         }
 
-        // --- Visa inloggad-vy ---
-        // Observera: även om sessionen är stängd finns datan kvar i $_SESSION i denna request
+        // --- Show logged-in view ---
+        // Note: even though the session is closed, the data remains in $_SESSION for this request
         $formAction = $proxyRoot . $_SERVER['PHP_SELF'];
         $src = (basename($formAction) === 'authorization-loader.php')
             ? dirname($formAction) . '/news-loader.php'

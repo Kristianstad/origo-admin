@@ -1,32 +1,32 @@
 <?php
 /*
 writeConfig.php
- ├─ laddar composer-biblioteket "minify" (MatthiasMullie\Minify) för CSS/JS
+ ├─ loads the Composer library "minify" (MatthiasMullie\Minify) for CSS/JS
  ├─ includeDirectory("./functions/common")
  ├─ includeDirectory("./functions/writeConfig")
- ├─ tolkar $_GET['map'] (mapId, ev. med "\"-separerad extra data – "swiper"-workaround)
- ├─ configTables($dbh)                       [common] → hämtar ALLA konfigtabeller på en gång
- ├─ bygger upp $configJson som en PHP-array:
- │    ├─ addControlsToJson()      [writeConfig] → kartkontroller (zoom, mätverktyg etc.)
+ ├─ parses $_GET['map'] (mapId, optionally with "\"-separated extra data – "swiper" workaround)
+ ├─ configTables($dbh)                       [common] → fetches ALL configuration tables at once
+ ├─ builds $configJson as a PHP array:
+ │    ├─ addControlsToJson()      [writeConfig] → map controls (zoom, measure tools, etc.)
  │    ├─ pageSettings (footer, mapGrid, embedded)
- │    ├─ projektion, extent, center, zoom, upplösningar
- │    ├─ proj4Defs (koordinatsystem-definitioner)
+ │    ├─ projection, extent, center, zoom, resolutions
+ │    ├─ proj4Defs (coordinate system definitions)
  │    ├─ groupDepth() + getArrayValuesRecursively() + indexweightedLayersList()  [writeConfig]
- │    │     → bygger och sorterar den fullständiga, platta listan av lager (rekursivt genom grupper)
- │    ├─ addGroupsToJson()        [writeConfig] → grupphierarki
- │    └─ addLayersToJson()        [writeConfig] → lagerlistan + metadata som PHP-array
- ├─ serialiserar och validerar konfigurationen med json_encode()/json_decode()
- ├─ formaterar den läsbart med json_encode(..., JSON_PRETTY_PRINT)
- └─ två huvudlägen beroende på $_GET['getJson']/$_GET['getHtml']:
-      ├─ getJson=y  → returnera bara JSON-konfigurationen (nedladdningsbar)
-      └─ annars     → generera fullständig HTML-sida:
-           ├─ addPlugins()              [writeConfig] → plugin-JS/CSS
-           ├─ renderCssTags()/renderJavaScriptTags()  [writeConfig, EJ SEDDA ÄNNU]
-           ├─ minifiera CSS/JS med Minify-biblioteket
-           ├─ fixDuplicateDeclarations() [writeConfig] → JS-transformation, se nedan
-           ├─ (om sökmotorindexerbar) bygger strukturerad data (schema.org JSON-LD) + sitemap.xml
-           ├─ publishMapFiles()          [writeConfig, EJ SEDD ÄNNU] → skriver filer/länkar och rapporterar fel
-           └─ markMapUnchanged()         [writeConfig] → körs bara efter lyckad publicering
+ │    │     → builds and sorts the complete, flat list of layers (recursively through groups)
+ │    ├─ addGroupsToJson()        [writeConfig] → group hierarchy
+ │    └─ addLayersToJson()        [writeConfig] → layer list + metadata as a PHP array
+ ├─ serializes and validates the configuration with json_encode()/json_decode()
+ ├─ formats it readably with json_encode(..., JSON_PRETTY_PRINT)
+ └─ two main modes depending on $_GET['getJson']/$_GET['getHtml']:
+      ├─ getJson=y  → return only the JSON configuration (downloadable)
+      └─ otherwise  → generate full HTML page:
+           ├─ addPlugins()              [writeConfig] → plugin JS/CSS
+           ├─ renderCssTags()/renderJavaScriptTags()  [writeConfig, NOT YET INSPECTED]
+           ├─ minify CSS/JS with the Minify library
+           ├─ fixDuplicateDeclarations() [writeConfig] → JS transformation, see below
+           ├─ (if search-engine indexable) builds structured data (schema.org JSON-LD) + sitemap.xml
+           ├─ publishMapFiles()          [writeConfig, NOT YET INSPECTED] → writes files/links and reports errors
+           └─ markMapUnchanged()         [writeConfig] → runs only after successful publishing
 */
 // Tell browsers to not cache response
 header("Cache-Control: must-revalidate, max-age=0, s-maxage=0, no-cache, no-store");
@@ -377,9 +377,13 @@ HERE;
             header("Content-Disposition: attachment;filename=$mapId.html");
         }
         echo "$html";
-        fastcgi_finish_request();
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        }
     } else {
-        fastcgi_finish_request();
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        }
         if ($map['searchengineindexable'] == "t") {
             $mapTitle = trim($map['title'], " \t\n\r\0\x0B\"");
             $mapAbstract = trim($map['abstract'], " \t\n\r\0\x0B\"");

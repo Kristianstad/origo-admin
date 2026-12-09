@@ -1,6 +1,6 @@
 <?php
-// Listar textuellt upptäckbara faror i PHP-koden; skriver ingenting.
-// Körs med: php scanHazards.php [sökväg ...]   Utdata är underlag att granska, inte färdiga slutsatser.
+// Lists textually detectable hazards in PHP code; writes nothing.
+// Run with: php scanHazards.php [path ...]   Output is review input, not final conclusions.
 
 const DEFAULT_PATHS = array('finalfs/www');
 const EXCLUDED_PATHS = array('finalfs/www/plugins/', 'finalfs/www/demokarta/', 'finalfs/www/preview/');
@@ -41,7 +41,7 @@ function isExcluded(string $path): bool
     return false;
 }
 
-// Variabelnamn som får bäddas in i SQL eftersom de bär schema-, tabell- eller kolumnnamn eller platshållare (värden ska gå som $1, $2 ...).
+// Variable names allowed to be embedded in SQL because they hold schema, table, or column names or placeholders (values must use $1, $2 ...).
 const SQL_IDENTIFIER_VARIABLE = '/^(configSchema|schema|table|tableName|column|columns|values|placeholders|idColumn|\w*Table|\w*WithSchema|\w*Column|\w*Columns|\w*Placeholders|\w*PkColumn)$/';
 
 function hazardRules(): array
@@ -60,7 +60,7 @@ function isCommentLine(string $line): bool
     return $trimmed === '' || strpos($trimmed, '//') === 0 || strpos($trimmed, '*') === 0 || strpos($trimmed, '/*') === 0 || strpos($trimmed, '#') === 0;
 }
 
-// Ger SQL-textliteraler där ett värde (inte ett schema-, tabell- eller kolumnnamn) bäddas in eller konkateneras.
+// Matches SQL string literals where a value (not a schema, table, or column name) is interpolated or concatenated.
 function hasInterpolatedSqlValue(string $line): bool
 {
     if (!preg_match_all('/"(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'(?:\s*\.\s*\$(\w+))?/', $line, $matches, PREG_SET_ORDER))

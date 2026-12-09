@@ -1,17 +1,17 @@
 <?php
 
-// Hjälpfunktion: Hämta cachad eller färsk describeFeatureType JSON för ett enskilt lager
+// Helper function: Fetch cached or fresh describeFeatureType JSON for a single layer
 function getCachedDescribeFeatureType($qgisUrl, $typeName) {
-    $cacheKey = 'qgis_describe_' . md5($qgisUrl . '|' . $typeName . '|json');  // GROK: Unik per lager + format
+    $cacheKey = 'qgis_describe_' . md5($qgisUrl . '|' . $typeName . '|json');  // GROK: Unique per layer + format
     $defaultTtl = 600;
 
-    // Dynamisk TTL från aktuell request
+    // Dynamic TTL from the current request
     $ttl = $defaultTtl;
     if (isset($_GET['ttl']) && is_numeric($_GET['ttl']) && $_GET['ttl'] > 0) {
         $ttl = (int)$_GET['ttl'];
     }
 
-    // Försök APCu
+    // Try APCu
     if (function_exists('apcu_fetch')) {
         $cached = apcu_fetch($cacheKey);
         if ($cached !== false) {
@@ -19,13 +19,13 @@ function getCachedDescribeFeatureType($qgisUrl, $typeName) {
         }
     }
 
-    // Fil-fallback
+    // File fallback
     $cacheFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $cacheKey . '.json.cache';
     if (file_exists($cacheFile) && (time() - filemtime($cacheFile)) < $ttl) {
         return file_get_contents($cacheFile);
     }
 
-    // Miss → hämta från QGIS
+    // Miss → fetch from QGIS
     $descParams = [
         'request' => 'describeFeatureType',
         'outputFormat' => 'application/json',
@@ -47,6 +47,6 @@ function getCachedDescribeFeatureType($qgisUrl, $typeName) {
         return $jsonContent;
     }
 
-    // Fel → cachar inte
+    // Error → do not cache
     return $response['body'];
 }

@@ -42,11 +42,12 @@ Modulernas `.md`-filer är teknisk referens, inte arbetslogg. Läs `docs/DOCUMEN
 ## Kodkonventioner och säkerhet
 
 - Följ lokal kodstil och gör minsta ändring som löser uppgiften; undvik bred formattering och orelaterad refaktorering.
+- Skriv alla kommentarer i PHP- och JavaScript-filer på engelska.
 - Använd parametriserade SQL-värden. Dynamiska tabell- och kolumnnamn ska väljas eller valideras mot en tillåten uppsättning.
 - Nya och ändrade funktioner bör få parameter- och returtyper i vanligt läge, men det är en riktlinje, inte en strikt regel: utelämna typer om de försvårar förenkling eller generalisering av koden. Databasvärden är strängar eller `NULL`, så använd nullbara typer eller `mixed` där det behövs. `declare(strict_types=1)` används i nya filer och i rena hjälpfiler, inte i entry points eller filer som blandar HTML och databasdata.
 - PHP-hjälpfunktioner namnges i `camelCase`.
 - Indentera PHP, JS och CSS med 4 mellanslag (inte tabbar), enligt `.editorconfig`. Kontrollera och normalisera med `.agents/skills/indent-normalize/SKILL.md`.
-- Filstruktur (detaljer och undantag i `ARCHITECTURE.md`, avsnittet "Strukturregler"): varje hjälpfunktion ligger i en egen fil med samma namn som funktionen, både för PHP (`functions/<huvudfil>/` eller `functions/common/`) och för JavaScript (`js-functions/<huvudfil>/` eller `js-functions/common/`). En huvudfil får bara använda hjälpfiler från sin egen mapp, `common` och Composer-tillägg på servern. Varje fil i `constants/` innehåller exakt en variabeldefinition med samma namn som filen (kommentarer är tillåtna). Nya eller ändrade konstanter dokumenteras i `docs/www/adm/constants.md` (och i `README.md` om de är tänkta att konfigureras per miljö) samt läggs till i `phpstan.neon` om de läses via relativ `require`.
+- Filstruktur (kontrolleras automatiskt av `tests/checkConventions.php`; detaljer och undantag i `ARCHITECTURE.md`, avsnittet "Strukturregler"): varje hjälpfunktion ligger i en egen fil med samma namn som funktionen, både för PHP (`functions/<huvudfil>/` eller `functions/common/`) och för JavaScript (`js-functions/<huvudfil>/` eller `js-functions/common/`). En huvudfil får bara använda hjälpfiler från sin egen mapp, `common` och Composer-tillägg på servern. Varje fil i `constants/` innehåller exakt en variabeldefinition med samma namn som filen (kommentarer är tillåtna). Nya eller ändrade konstanter dokumenteras i `docs/www/adm/constants.md` (kontrolleras av `docsDrift.php`; även i `README.md` om de är tänkta att konfigureras per miljö) samt läggs till i `phpstan.neon` om de läses via relativ `require`.
 - Använd `.agents/skills/poka-yoke/SKILL.md` för att granska nya entry points, formulär eller indatahantering efter faror och för att göra fel omöjligt via struktur.
 - Bevara korrekt escaping och samma-origin-kontroller för `postMessage`. Följ befintlig formulärstruktur; HTML-formulär får inte nästlas.
 - Föredra `json_encode()` för JSON och återanvänd befintliga helpers. Läs `ARCHITECTURE.md` och modulreferensen för lokala include-, target- och POST-mönster.
@@ -64,9 +65,9 @@ Lägg inte längre eller återanvändbar JavaScript-logik i PHP-strängar, hered
 
 ## Verifiering
 
-- Kör relevanta tester och lintning för den ändrade ytan; använd `php -l` för ändrade PHP-filer när PHP finns lokalt och `git diff --check` före avslut.
-- För UI-ändringar, kontrollera det faktiska browserflödet och relevanta stilmallar. För databasspecifikt beteende krävs en miljö som kan verifiera integrationen.
-- CI-workflowet `.github/workflows/ci.yml` kör `php -l`, PHPStan (`phpstan.neon`, nivå 1 med `phpstan-baseline.neon`) och ett PostgreSQL-smoke-test (`tests/smoke.php`) för import, CRUD samt ångra/gör om. Använd `.agents/skills/test-gap-audit/SKILL.md` för att kartlägga vad som fortfarande saknar tester.
+- Kör lokala kontroller enligt `.agents/skills/verify-changes/SKILL.md` (`verifyChanges.php`, `tests/unit.php`, `tests/checkConventions.php`, `docsDrift.php` och PHPStan om det finns lokalt).
+- För UI-ändringar, kontrollera det faktiska browserflödet och relevanta stilmallar. För databasspecifikt beteende kan `compose.dev.yml` användas lokalt med Docker för att köra `tests/smoke.php` och gränssnittet.
+- CI-workflowet `.github/workflows/ci.yml` kör `php -l`, konventionskontroller (`tests/checkConventions.php`), dokumentationsdrift (`docsDrift.php`), enhetstester (`tests/unit.php`), PHPStan (`phpstan.neon`, nivå 3) och ett PostgreSQL-smoke-test (`tests/smoke.php`) för import, CRUD, ångra/gör om, `writeConfig.php`, `news.php` och `mapstate.php`. Använd `.agents/skills/test-gap-audit/SKILL.md` för att kartlägga vad som fortfarande saknar tester.
 - Redovisa kontroller som inte gick att köra; editor-diagnostik ersätter inte en saknad runtime-kontroll.
 
 ## Dokumentation att läsa vid behov

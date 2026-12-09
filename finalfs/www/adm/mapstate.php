@@ -1,16 +1,16 @@
 <?php
 /*
 mapstate.php
- ├─ includeDirectory("./functions/common")   → laddar common (dbh(), sendCorsHeaders())
- ├─ includeDirectory("./functions/mapstate") → laddar samtliga 6 funktionsfiler nedan
- ├─ sendCorsHeaders()                        [common] – skickar CORS-headers enligt constants/allowedOrigins.php
- ├─ dbh()                                    [common] – öppnar databasanslutning
- ├─ cleanupOldMapStates($dbh, $mapstateMaxUnused)  → körs på VARJE request, oavsett metod
- └─ switch på HTTP-metod:
-     ├─ OPTIONS → stänger anslutning, avslutar (CORS-preflight, 403 vid otillåtet ursprung)
-     ├─ POST    → 403 vid otillåtet ursprung, annars createMapState($dbh)
+ ├─ includeDirectory("./functions/common")   → loads common (dbh(), sendCorsHeaders())
+ ├─ includeDirectory("./functions/mapstate") → loads all 6 function files below
+ ├─ sendCorsHeaders()                        [common] – sends CORS headers per constants/allowedOrigins.php
+ ├─ dbh()                                    [common] – opens database connection
+ ├─ cleanupOldMapStates($dbh, $mapstateMaxUnused)  → runs on EVERY request, regardless of method
+ └─ switch on HTTP method:
+     ├─ OPTIONS → closes connection, exits (CORS preflight, 403 on disallowed origin)
+     ├─ POST    → 403 on disallowed origin, otherwise createMapState($dbh)
      ├─ GET     → retrieveMapState($dbh) → validateMapStateId() → updateLastUse()
-     └─ övrigt  → 405 Method Not Allowed
+     └─ other   → 405 Method Not Allowed
 */
 
 require_once __DIR__ . '/functions/includeDirectory.php';

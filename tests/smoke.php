@@ -1,13 +1,13 @@
 <?php
-// Smoke-test mot PostgreSQL för JSON-import (read_json.php) och CRUD + historik (manage.php).
-// Förutsätter att databasen initierats med finalfs/initdb/050.postgres.sql och 060.origo.sql.
+// PostgreSQL smoke test for JSON import (read_json.php), CRUD + history (manage.php), writeConfig.php, news.php, and mapstate.php.
+// Assumes the database was initialized with finalfs/initdb/050.postgres.sql and 060.origo.sql.
 //
-// Körning:
+// Usage:
 //   php tests/smoke.php
 //
-// Valfria miljövariabler:
-//   SMOKE_DB_DSN    Anslutningssträng till PostgreSQL (standard: finalfs/www/adm/constants/dbhConnectionString.php)
-//   SMOKE_BASE_URL  Befintlig bas-URL till /adm (annars startas PHP:s inbyggda server automatiskt)
+// Optional environment variables:
+//   SMOKE_DB_DSN    PostgreSQL connection string (default: finalfs/www/adm/constants/dbhConnectionString.php)
+//   SMOKE_BASE_URL  Existing base URL to /adm (otherwise PHP's built-in server is started automatically)
 
 if (!extension_loaded('pgsql')) {
     fwrite(STDERR, "FEL: PHP-tillägget pgsql krävs för att köra smoke-testet.\n");
@@ -33,11 +33,14 @@ if ($dbh === false) {
 
 $serverProc = null;
 $serverStderr = null;
+$sessionSaveDir = null;
 $baseUrl = getenv('SMOKE_BASE_URL');
 if ($baseUrl === false || $baseUrl === '') {
+    $sessionSaveDir = sys_get_temp_dir() . '/origo_smoke_sess_' . bin2hex(random_bytes(4));
+    mkdir($sessionSaveDir, 0700, true);
     $port = findFreePort();
     $baseUrl = "http://127.0.0.1:{$port}";
-    $cmd = array(PHP_BINARY, '-S', "127.0.0.1:{$port}", '-t', $admDir);
+    $cmd = array(PHP_BINARY, '-d', "session.save_path={$sessionSaveDir}", '-S', "127.0.0.1:{$port}", '-t', $admDir);
     $descriptors = array(
         0 => array('pipe', 'r'),
         1 => array('pipe', 'w'),
@@ -53,7 +56,7 @@ if ($baseUrl === false || $baseUrl === '') {
     stream_set_blocking($pipes[2], false);
     $serverStderr = $pipes[2];
 
-    register_shutdown_function(function () use ($serverProc, $pipes) {
+    register_shutdown_function(function () use ($serverProc, $pipes, $sessionSaveDir) {
         if (is_resource($pipes[1])) {
             fclose($pipes[1]);
         }
@@ -63,6 +66,12 @@ if ($baseUrl === false || $baseUrl === '') {
         if (is_resource($serverProc)) {
             proc_terminate($serverProc);
             proc_close($serverProc);
+        }
+        if (is_string($sessionSaveDir) && is_dir($sessionSaveDir)) {
+            foreach (glob($sessionSaveDir . '/*') ?: array() as $sessionFile) {
+                @unlink($sessionFile);
+            }
+            @rmdir($sessionSaveDir);
         }
     });
 
@@ -105,9 +114,17 @@ function waitForServer(string $host, int $port, float $timeoutSeconds): bool
 
 /**
  * @param array<string, string> $postData
+ * @param array<string, string> $cookies
  * @return array{status: int, headers: array<int, string>, body: string, cookies: array<string, string>}
  */
-function httpRequest(string $url, string $method = 'GET', array $postData = array(), array $cookies = array()): array
+function httpRequest(
+    string $url,
+    string $method = 'GET',
+    array $postData = array(),
+    array $cookies = array(),
+    ?string $rawBody = null,
+    string $contentType = 'application/x-www-form-urlencoded'
+): array
 {
     $headerLines = array();
     if (!empty($cookies)) {
@@ -125,8 +142,10 @@ function httpRequest(string $url, string $method = 'GET', array $postData = arra
     );
 
     if ($method === 'POST') {
-        $headerLines[] = 'Content-Type: application/x-www-form-urlencoded';
-        $httpOptions['content'] = http_build_query($postData, '', '&', PHP_QUERY_RFC3986);
+        $headerLines[] = "Content-Type: {$contentType}";
+        $httpOptions['content'] = $rawBody !== null
+            ? $rawBody
+            : http_build_query($postData, '', '&', PHP_QUERY_RFC3986);
     }
 
     if (!empty($headerLines)) {
@@ -212,7 +231,7 @@ function fetchRow($dbh, string $sql, array $params = array()): ?array
     return is_array($row) ? $row : null;
 }
 
-// 1. Verifiera initdb-grunddata
+// 1. Verify initdb seed data
 $demoMap = fetchRow($dbh, "SELECT map_id FROM {$schema}.maps WHERE map_id = $1", array('demokarta'));
 assertTrue($demoMap !== null, 'initdb: demokarta finns i map_configs.maps');
 
@@ -296,7 +315,7 @@ $manageCsrfToken = $manageCsrfMatch[1];
 $manageCookies = $manageGet['cookies'];
 assertTrue(!empty($manageCookies), 'manage.php GET sätter sessionscookie');
 
-// 4. CRUD i manage.php: create group (inkl. negativt CSRF-test)
+// 4. CRUD in manage.php: create group (including negative CSRF test)
 $groupId = 'smoke_group#' . $importId;
 $copyGroupId = $groupId . '-kopia';
 $targetKey = 'group:' . $groupId;
@@ -375,7 +394,7 @@ assertTrue(
     'manage update 2: nya värden sparades i DB'
 );
 
-// 6. Ångra (undo) och Gör om (redo)
+// 6. Undo and Redo
 $undoResp = httpRequest("{$baseUrl}/manage.php", 'POST', array(
     'csrf_token' => $manageCsrfToken,
     'groupId' => $groupId,
@@ -410,7 +429,7 @@ assertTrue(
     'manage redo: återinförde tillståndet från update 2'
 );
 
-// 7. Kopiera (copy)
+// 7. Copy
 $copyResp = httpRequest("{$baseUrl}/manage.php", 'POST', array(
     'csrf_token' => $manageCsrfToken,
     'groupId' => $groupId,
@@ -425,7 +444,7 @@ assertNoPhpFatal($copyResp['body'], 'manage copy');
 $copyRow = fetchRow($dbh, "SELECT group_id, title FROM {$schema}.groups WHERE group_id = $1", array($copyGroupId));
 assertTrue($copyRow !== null && $copyRow['title'] === 'Smoke Kopia', "manage copy: kopian {$copyGroupId} skapades i DB");
 
-// 8. Operation: koppla gruppen till importerad karta och koppla bort igen
+// 8. Operation: attach the group to the imported map and detach it again
 $addOpResp = httpRequest("{$baseUrl}/manage.php", 'POST', array(
     'csrf_token' => $manageCsrfToken,
     'groupId' => $groupId,
@@ -464,7 +483,7 @@ assertTrue(
     'manage operation remove: gruppen togs bort från kartan'
 );
 
-// 9. Radera (delete) och återställ (restore)
+// 9. Delete and restore
 $deleteResp = httpRequest("{$baseUrl}/manage.php", 'POST', array(
     'csrf_token' => $manageCsrfToken,
     'groupId' => $groupId,
@@ -497,6 +516,200 @@ assertTrue(
     $restoredGroup !== null && $restoredGroup['title'] === 'Smoke Titel 2' && $restoredGroup['expanded'] === 't',
     'manage restore: raderad grupp återställdes i DB'
 );
+
+// 10. read_json.php: special characters in titles/URLs/abstracts and rollback on database error
+$specialImportId = 'spec_' . bin2hex(random_bytes(4));
+$specialMapId = 'smoke_spec#' . $specialImportId;
+$specialTitle = 'ÅÄÖ "Citat" & \'Enkel\' <tag>';
+$specialAbstract = "Rad 1 med 'citat' och \\backslash\\\nRad 2 med & och <b>HTML</b>";
+$specialUrl = 'https://kartor.example.com/wms?a=1&b=2&name=%C3%A5%C3%A4%C3%B6';
+$specialJson = json_encode(array(
+    'projectionCode' => 'EPSG:3857',
+    'extent' => array(-20026376.39, -20048966.10, 20026376.39, 20048966.10),
+    'center' => array(1770000, 8770000),
+    'zoom' => 7,
+    'resolutions' => array(156543.03, 78271.52),
+    'groups' => array(
+        array('name' => 'spec_group', 'title' => $specialTitle, 'abstract' => $specialAbstract, 'expanded' => false),
+    ),
+    'sources' => array(
+        'spec_src' => array('url' => $specialUrl),
+    ),
+    'layers' => array(
+        array(
+            'name' => 'spec_layer',
+            'title' => $specialTitle,
+            'abstract' => $specialAbstract,
+            'group' => 'spec_group',
+            'source' => 'spec_src',
+            'type' => 'WMS',
+            'format' => 'image/png',
+        ),
+    ),
+), JSON_THROW_ON_ERROR);
+
+$specialResp = httpRequest("{$baseUrl}/read_json.php", 'POST', array(
+    'csrf_token' => $csrfToken,
+    'json' => $specialJson,
+    'importid' => $specialImportId,
+    'mapid' => $specialMapId,
+    'layers' => 'yes',
+    'groups' => 'yes',
+    'map' => 'yes',
+    'sources' => 'yes',
+    'services' => 'yes',
+    'submit' => 'submit',
+), $cookies);
+assertTrue($specialResp['status'] === 200, 'read_json specialtecken returnerar 200');
+assertNoPhpFatal($specialResp['body'], 'read_json specialtecken');
+assertTrue(strpos($specialResp['body'], 'Import lyckades!') !== false, 'read_json specialtecken rapporterar lyckad import');
+
+$specialGroupRow = fetchRow(
+    $dbh,
+    "SELECT title, abstract FROM {$schema}.groups WHERE group_id = $1",
+    array("spec_group#{$specialImportId}")
+);
+assertTrue(
+    $specialGroupRow !== null && $specialGroupRow['title'] === $specialTitle && $specialGroupRow['abstract'] === $specialAbstract,
+    'read_json specialtecken: grupptitel och beskrivning sparades oförvanskade i DB'
+);
+
+$rollbackImportId = 'rb_' . bin2hex(random_bytes(4));
+$rollbackGroupId = "rb_group#{$rollbackImportId}";
+$rollbackJson = json_encode(array(
+    'projectionCode' => 'EPSG:3857',
+    'extent' => array(-20026376.39, -20048966.10, 20026376.39, 20048966.10),
+    'center' => array(1770000, 8770000),
+    'zoom' => 7,
+    'resolutions' => array(156543.03, 78271.52),
+    'groups' => array(
+        array('name' => 'rb_group', 'title' => 'Ska rullas tillbaka', 'expanded' => false),
+    ),
+), JSON_THROW_ON_ERROR);
+$rollbackResp = httpRequest("{$baseUrl}/read_json.php", 'POST', array(
+    'csrf_token' => $csrfToken,
+    'json' => $rollbackJson,
+    'importid' => $rollbackImportId,
+    'mapid' => $importedMapId,
+    'groups' => 'yes',
+    'map' => 'yes',
+    'submit' => 'submit',
+), $cookies);
+assertTrue($rollbackResp['status'] === 500 || strpos($rollbackResp['body'], 'Import misslyckades') !== false, 'read_json rollback rapporterar fel vid dubblett av map_id');
+assertNoPhpFatal($rollbackResp['body'], 'read_json rollback');
+$rbGroupRow = fetchRow($dbh, "SELECT group_id FROM {$schema}.groups WHERE group_id = $1", array($rollbackGroupId));
+assertTrue($rbGroupRow === null, 'read_json rollback: gruppen rullades tillbaka efter misslyckad kartinfogning');
+
+// 11. writeConfig.php: JSON and HTML (requires matthiasmullie/minify)
+$minifyAutoload = $repoRoot . '/finalfs/www/composer/minify/autoload.php';
+$requireWriteConfig = getenv('SMOKE_REQUIRE_WRITECONFIG') === '1';
+if (is_file($minifyAutoload)) {
+    $wcJsonResp = httpRequest("{$baseUrl}/writeConfig.php?map=" . urlencode($importedMapId) . '&getJson=y');
+    assertTrue($wcJsonResp['status'] === 200, 'writeConfig getJson returnerar 200');
+    assertNoPhpFatal($wcJsonResp['body'], 'writeConfig getJson');
+    $decodedWcJson = json_decode($wcJsonResp['body'], true);
+    assertTrue(is_array($decodedWcJson) && isset($decodedWcJson['projectionCode']), 'writeConfig getJson returnerar giltig Origo-JSON');
+
+    $wcHtmlResp = httpRequest("{$baseUrl}/writeConfig.php?map=" . urlencode($importedMapId) . '&getHtml=y');
+    assertTrue($wcHtmlResp['status'] === 200, 'writeConfig getHtml returnerar 200');
+    assertNoPhpFatal($wcHtmlResp['body'], 'writeConfig getHtml');
+    assertTrue(
+        stripos($wcHtmlResp['body'], '<!DOCTYPE html>') !== false && strpos($wcHtmlResp['body'], 'Origo(origoConfig)') !== false,
+        'writeConfig getHtml genererar komplett HTML med Origo-initiering'
+    );
+} elseif ($requireWriteConfig) {
+    assertTrue(false, 'writeConfig: matthiasmullie/minify saknas trots SMOKE_REQUIRE_WRITECONFIG=1');
+} else {
+    echo "SKIP: writeConfig.php (matthiasmullie/minify saknas i finalfs/www/composer/minify/)\n";
+}
+
+// 12. news.php: GET views and POST + CSRF for read/delete
+if ($sessionSaveDir !== null) {
+    $newsId = 'smoke_news_' . bin2hex(random_bytes(4));
+    $newsInsert = pg_query_params(
+        $dbh,
+        "INSERT INTO {$schema}.news (new_id, abstract, text, reads, deletes) VALUES ($1, $2, $3, '{}', '{}')",
+        array($newsId, 'Smoke-nyhet', '<p>Testinnehåll</p>')
+    );
+    assertTrue($newsInsert !== false, 'news: testnyhet skapades i DB');
+
+    $newsSessId = 'smokenews' . bin2hex(random_bytes(8));
+    $newsSessData = 'user|' . serialize(array('id' => 'smoke_user'));
+    file_put_contents($sessionSaveDir . '/sess_' . $newsSessId, $newsSessData);
+    $newsCookies = array('PHPSESSID' => $newsSessId);
+
+    $newsListResp = httpRequest("{$baseUrl}/news.php?action=list", 'GET', array(), $newsCookies);
+    assertTrue($newsListResp['status'] === 200, 'news list returnerar 200');
+    assertNoPhpFatal($newsListResp['body'], 'news list');
+    assertTrue(strpos($newsListResp['body'], $newsId) !== false, 'news list innehåller testnyheten');
+
+    $newsUnreadResp = httpRequest("{$baseUrl}/news.php?action=unread", 'GET', array(), $newsCookies);
+    assertTrue($newsUnreadResp['status'] === 200 && trim($newsUnreadResp['body']) === 'true', 'news unread returnerar true för oläst nyhet');
+
+    $newsSubjectsResp = httpRequest("{$baseUrl}/news.php?action=subjects", 'GET', array(), $newsCookies);
+    assertTrue($newsSubjectsResp['status'] === 200, 'news subjects returnerar 200');
+    assertNoPhpFatal($newsSubjectsResp['body'], 'news subjects');
+    $newsCsrfMatch = array();
+    assertTrue(
+        preg_match('/name="csrf_token"\s+value="([a-f0-9]+)"/i', $newsSubjectsResp['body'], $newsCsrfMatch) === 1,
+        'news subjects innehåller csrf_token'
+    );
+    $newsCsrfToken = $newsCsrfMatch[1];
+
+    $newsGetDeleteResp = httpRequest("{$baseUrl}/news.php?action=delete&newId=" . urlencode($newsId), 'GET', array(), $newsCookies);
+    assertTrue($newsGetDeleteResp['status'] === 400, 'news delete via GET avvisas med 400');
+
+    $newsBadCsrfResp = httpRequest("{$baseUrl}/news.php", 'POST', array(
+        'action' => 'read',
+        'newId' => $newsId,
+        'csrf_token' => 'ogiltig',
+    ), $newsCookies);
+    assertTrue($newsBadCsrfResp['status'] === 400, 'news read med ogiltig CSRF-token avvisas med 400');
+
+    $newsReadResp = httpRequest("{$baseUrl}/news.php", 'POST', array(
+        'action' => 'read',
+        'newId' => $newsId,
+        'csrf_token' => $newsCsrfToken,
+    ), $newsCookies);
+    assertTrue($newsReadResp['status'] === 200, 'news read med giltig CSRF-token returnerar 200');
+    $newsAfterRead = fetchRow(
+        $dbh,
+        "SELECT ('smoke_user' = ANY(COALESCE(reads, '{}'::varchar[]))) AS is_read FROM {$schema}.news WHERE new_id = $1",
+        array($newsId)
+    );
+    assertTrue($newsAfterRead !== null && $newsAfterRead['is_read'] === 't', 'news read: användaren lades till i reads');
+
+    $newsDeleteResp = httpRequest("{$baseUrl}/news.php", 'POST', array(
+        'action' => 'delete',
+        'newId' => $newsId,
+        'csrf_token' => $newsCsrfToken,
+    ), $newsCookies);
+    assertTrue($newsDeleteResp['status'] === 200 || $newsDeleteResp['status'] === 302, 'news delete med giltig CSRF-token lyckas');
+    $newsAfterDelete = fetchRow(
+        $dbh,
+        "SELECT ('smoke_user' = ANY(COALESCE(deletes, '{}'::varchar[]))) AS is_deleted FROM {$schema}.news WHERE new_id = $1",
+        array($newsId)
+    );
+    assertTrue($newsAfterDelete !== null && $newsAfterDelete['is_deleted'] === 't', 'news delete: användaren lades till i deletes');
+}
+
+// 13. mapstate.php: POST create, GET retrieve, and invalid id
+$mapstatePayload = json_encode(array('center' => array(1770000, 8770000), 'zoom' => 7), JSON_THROW_ON_ERROR);
+$msPostResp = httpRequest("{$baseUrl}/mapstate.php", 'POST', array(), array(), $mapstatePayload, 'application/json');
+assertTrue($msPostResp['status'] === 200 || $msPostResp['status'] === 201, 'mapstate POST returnerar 200/201');
+assertNoPhpFatal($msPostResp['body'], 'mapstate POST');
+$msCreated = json_decode($msPostResp['body'], true);
+assertTrue(is_array($msCreated) && !empty($msCreated['mapStateId']), 'mapstate POST returnerar mapStateId');
+$mapStateId = (string) $msCreated['mapStateId'];
+
+$msGetResp = httpRequest("{$baseUrl}/mapstate.php?mapStateId=" . urlencode($mapStateId));
+assertTrue($msGetResp['status'] === 200, 'mapstate GET returnerar 200');
+assertNoPhpFatal($msGetResp['body'], 'mapstate GET');
+$msFetched = json_decode($msGetResp['body'], true);
+assertTrue(is_array($msFetched) && ($msFetched['zoom'] ?? null) === 7, 'mapstate GET returnerar sparat tillstånd');
+
+$msInvalidResp = httpRequest("{$baseUrl}/mapstate.php?mapStateId=inte-ett-uuid");
+assertTrue($msInvalidResp['status'] === 400, 'mapstate GET med ogiltigt id avvisas med 400');
 
 pg_close($dbh);
 echo "\nAlla {$passed} smoke-kontroller passerade.\n";

@@ -3,14 +3,14 @@
 authorization.php
  ├─ includeDirectory("./functions/common")
  ├─ includeDirectory("./functions/authorization")
- ├─ ensureSessionWritable()                  [common] – startar sessionen skrivbar
- ├─ (om authMethod === 'ldap') dbh() + initUserLdap($dbh)   [common]
- └─ router baserat på GET/POST:
+ ├─ ensureSessionWritable()                  [common] – starts the session in writable mode
+ ├─ (if authMethod === 'ldap') dbh() + initUserLdap($dbh)   [common]
+ └─ routes based on GET/POST:
      ├─ ?logout          → logout()                    [authorization]
-     ├─ ?displaylogout    → displayLogout()             [authorization]
-     ├─ (inloggad, ingen SERVICE-param) → displayLogout()
-     ├─ POST               → login($dbh)                 [authorization]
-     └─ annars             → displayLogin()               [authorization]
+     ├─ ?displaylogout   → displayLogout()             [authorization]
+     ├─ (logged in, no SERVICE param) → displayLogout()
+     ├─ POST             → login($dbh)                 [authorization]
+     └─ otherwise        → displayLogin()              [authorization]
 */
 
 // Tell browsers to not cache response
@@ -25,7 +25,7 @@ includeDirectory("./functions/authorization");
 
 require './constants/authMethod.php';
 
-// Starta sessionen – VI MÅSTE KUNNA SKRIVA till den
+// Start the session – WE MUST BE ABLE TO WRITE to it
 ensureSessionWritable();
 
 $dbh = null;

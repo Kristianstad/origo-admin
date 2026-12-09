@@ -1,8 +1,5 @@
-includes:
-    - phpstan-baseline.neon
-
 parameters:
-    level: 1
+    level: 3
     paths:
         - finalfs/www/adm
         - tests

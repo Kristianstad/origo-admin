@@ -5,13 +5,13 @@ function logout()
 
     $cookieName = $cookieConfig['cookieName'];
 
-    // Se till att sessionen är skrivbar
+    // Ensure the session is writable
     ensureSessionWritable();
 
-    // === 1. Förstör sessionen ordentligt ===
+    // === 1. Properly destroy the session ===
     $_SESSION = [];
 
-    // Ta bort PHP-session-cookien
+    // Remove the PHP session cookie
     if (ini_get('session.use_cookies')) {
         $params = session_get_cookie_params();
         setcookie(session_name(), '', [
@@ -26,12 +26,12 @@ function logout()
 
     session_destroy();
 
-    // === 2. Ta bort autentiseringscookien + refresh-cookien ===
+    // === 2. Remove the authentication cookie + refresh cookie ===
     $options = getCookieOptions(time() - 3600);
     setcookie($cookieName, '', $options);
     setcookie($cookieName . '_last_refresh', '', $options);
 
-    // === 3. Visa meddelande ===
+    // === 3. Show message ===
     echo '<b>Du är nu utloggad!</b><br>';
     displayLogin();
 }

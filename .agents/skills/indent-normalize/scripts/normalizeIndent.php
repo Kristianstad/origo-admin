@@ -1,7 +1,7 @@
 <?php
-// Kontrollerar och normaliserar indentering (inledande tabbar, extra grundindentering efter <?php)
-// och saknad avslutande radbrytning i PHP, JS och CSS.
-// Körs med: php normalizeIndent.php [--fix] [--width=4] [sökväg ...]   Utan --fix skrivs ingenting.
+// Checks and normalizes indentation (leading tabs, extra base indentation after <?php)
+// and missing trailing newline in PHP, JS, and CSS.
+// Run with: php normalizeIndent.php [--fix] [--width=4] [path ...]   Writes nothing without --fix.
 
 const DEFAULT_PATHS = array('finalfs/www', '.agents');
 const EXCLUDED_PATHS = array('finalfs/www/plugins/', 'finalfs/www/demokarta/', 'finalfs/www/preview/', 'finalfs/www/img/');
@@ -37,7 +37,7 @@ function isExcluded(string $path): bool
     return false;
 }
 
-// Tabbar räknas som hopp till nästa tabbstopp, så blandad indentering får rätt bredd.
+// Tabs advance to the next tab stop so mixed indentation gets the right width.
 function expandLeadingWhitespace(string $leading, int $width): string
 {
     $column = 0;
@@ -47,7 +47,7 @@ function expandLeadingWhitespace(string $leading, int $width): string
     return str_repeat(' ', $column);
 }
 
-// Rader vars inledande tecken ligger inne i en sträng, heredoc eller inline-HTML är innehåll, inte indentering.
+// Lines whose leading characters are inside a string, heredoc, or inline HTML are content, not indentation.
 function protectedLines(string $source): array
 {
     $contentTokens = array(T_INLINE_HTML, T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE, T_START_HEREDOC, T_END_HEREDOC);

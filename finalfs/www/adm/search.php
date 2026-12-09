@@ -3,20 +3,20 @@
 search.php
  ├─ includeDirectory("./functions/common")
  ├─ includeDirectory("./functions/search")
- ├─ tolkar $_GET: första parametern vars namn är en sökmodell (searchmodels.searchmodel_id) väljer modell, värdet är sökordet; unset($_GET)
- ├─ searchLoadConfig()                       [search] → sökmodellerna ur konfigurationscachen (se nedan); bygger den om den saknas
- ├─ okänd modell → 400 + JSON-fel (ingen reservmodell)
- ├─ för varje söktabell i modellen (i modellens ordning), beroende på söktabellens ttl och resultatcachens ålder:
- │    ├─ live-sökning  → searchLiveRows()    [search] → searchSql() mot söktabellens databas (databases.connectionstring)
- │    └─ resultatcache → searchCachedRows()  [search] → läser söktabellens cachefil, poängsätter och sorterar träffarna
- ├─ searchTrimToLimit()                      [search] → proportionell kapning till modellens limit
- ├─ skriver JSON-svaret + headerna X-Search-Source / X-Search-Cache-Age-Seconds
- └─ efter svaret (searchAfterResponse):
-      ├─ searchRebuildCaches()               [search] → bygger om gamla/saknade resultatcachar (ett bygge i taget, flock)
-      └─ searchConfigRefresh()               [common] → bygger om en gammal konfigurationscache (manage.php markerar den gammal vid ändringar)
+ ├─ parses $_GET: the first parameter whose name is a search model (searchmodels.searchmodel_id) selects the model, its value is the search term; unset($_GET)
+ ├─ searchLoadConfig()                       [search] → search models from the configuration cache (see below); builds it if missing
+ ├─ unknown model → 400 + JSON error (no fallback model)
+ ├─ for each search table in the model (in model order), depending on the search table's ttl and the result cache age:
+ │    ├─ live search  → searchLiveRows()     [search] → searchSql() against the search table's database (databases.connectionstring)
+ │    └─ result cache → searchCachedRows()   [search] → reads the search table's cache file, scores and sorts matches
+ ├─ searchTrimToLimit()                      [search] → proportional trimming to the model's limit
+ ├─ writes the JSON response + headers X-Search-Source / X-Search-Cache-Age-Seconds
+ └─ after the response (searchAfterResponse):
+      ├─ searchRebuildCaches()               [search] → rebuilds stale/missing result caches (one build at a time, flock)
+      └─ searchConfigRefresh()               [common] → rebuilds a stale configuration cache (manage.php marks it stale on changes)
 
-Konfigurationscachen (functions/common/searchConfig*.php) ligger i sys_get_temp_dir()/origo-cache/ och byggs från databasens tabeller
-searchmodels, searchtables och databases. Den gamla cachen används tills en ny är helt skriven (atomiskt byte). Anropas via
+The configuration cache (functions/common/searchConfig*.php) resides in sys_get_temp_dir()/origo-cache/ and is built from the database tables
+searchmodels, searchtables, and databases. The old cache is used until a new one is completely written (atomic swap). Called via
 www/search/search-loader.php.
 */
 

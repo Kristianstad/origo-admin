@@ -1,18 +1,18 @@
 <?php
 /*
-Azure OAuth2 Callback – med bakåtkompatibel session-struktur
+Azure OAuth2 Callback – with backward-compatible session structure
 
-azure-callback.php  (Azure skickar användaren hit efter inloggning)
+azure-callback.php  (Azure sends the user here after login)
  ├─ includeDirectory("./functions/common")
  ├─ includeDirectory("./functions/forwardauth")
  ├─ ensureSessionWritable()
- ├─ getAzureProvider()                              → skapar OAuth2-klient
- ├─ validerar state-parameter mot $_SESSION['oauth2state']  (CSRF-skydd)
- ├─ provider->getAccessToken() + getResourceOwner() → hämtar Azure-token + användarinfo
- ├─ getAzureGroups($token)                          → hämtar användarens AD-grupper
- ├─ getOnPremisesSamAccountName($token)              → hämtar lokalt AD-användarnamn
- ├─ bygger $_SESSION['user'] med id, mail, name, groups, expires_at
- └─ redirect tillbaka till sparad return_to
+ ├─ getAzureProvider()                              → creates OAuth2 client
+ ├─ validates state parameter against $_SESSION['oauth2state']  (CSRF protection)
+ ├─ provider->getAccessToken() + getResourceOwner() → fetches Azure token + user info
+ ├─ getAzureGroups($token)                          → fetches the user's AD groups
+ ├─ getOnPremisesSamAccountName($token)             → fetches local AD username
+ ├─ builds $_SESSION['user'] with id, mail, name, groups, expires_at
+ └─ redirects back to saved return_to
 */
 
 require_once("./functions/includeDirectory.php");
@@ -75,15 +75,15 @@ try {
 
     require('./constants/forwardauthSessionConfig.php');
 
-    // Använd baseLifetime från sessionConfig
-    $baseLifetime = $forwardauthSessionConfig['baseLifetime'] ?? 60*60*10; // 10 timmar
+    // Use baseLifetime from sessionConfig
+    $baseLifetime = $forwardauthSessionConfig['baseLifetime'] ?? 60*60*10; // 10 hours
 
-    // Redirect tillbaka till ursprunglig sida
+    // Redirect back to original page
     $return_to = $_SESSION['return_to'] ?? $azureFallbackUrl;
     
     $was_post = $_SESSION['return_to_was_post'] ?? false;
     session_unset();
-    session_regenerate_id(true); // true = radera gamla session-filen
+    session_regenerate_id(true); // true = delete old session file
 
     $_SESSION['user'] = [
         'id'                => $adUser,

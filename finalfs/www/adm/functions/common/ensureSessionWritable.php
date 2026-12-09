@@ -1,13 +1,13 @@
 <?php
 /**
- * Ser till att sessionen är skrivbar.
- * Fungerar både när sessionen aldrig startats och när den startats med read_and_close.
+ * Ensures the session is writable.
+ * Works both when the session has never been started and when it was started with read_and_close.
  */
 function ensureSessionWritable(): void
 {
-    // Om sessionen är stängd (vanligt efter read_and_close) → öppna den igen
+    // If the session is closed (common after read_and_close) -> reopen it
     if (session_status() === PHP_SESSION_NONE) {
-        // Använd samma cookie-inställningar som resten av applikationen
+        // Use the same cookie settings as the rest of the application
         require './constants/cookieConfig.php';
 
         session_start([

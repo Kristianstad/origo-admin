@@ -1,7 +1,7 @@
 <?php
 /**
- * Enkel whitelist-kontroll mot open redirect.
- * Anpassa efter dina domäner/paths.
+ * Simple whitelist check to prevent open redirects.
+ * Customize for your domains/paths.
  */
 function isSafeReturnUrl(string $url): bool
 {
@@ -10,15 +10,15 @@ function isSafeReturnUrl(string $url): bool
         return false;
     }
 
-    // Tillåt endast relativa sökvägar eller samma host
+    // Allow only relative paths or the same host
     if (!isset($parsed['host'])) {
-        // Relativ URL – okej
+        // Relative URL – OK
         return true;
     }
 
     $allowedHosts = [
         $_SERVER['HTTP_HOST'] ?? '',
-        // lägg till fler tillåtna hosts här om behövs
+        // add more allowed hosts here if needed
     ];
 
     return in_array($parsed['host'], $allowedHosts, true);

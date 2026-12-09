@@ -1,12 +1,12 @@
 /**
- * Gör så att vanligt vänsterklick på alternativen i en <select multiple>
- * endast togglar det klickade valet (som Ctrl+klick borde göra),
- * och blockerar Shift-klick, Ctrl-klick och range-markering.
+ * Makes a plain left-click on options in a <select multiple>
+ * only toggle the clicked option (like Ctrl+click),
+ * and blocks Shift-click, Ctrl-click, and range selection.
  *
- * Logiken körs i mousedown-fasen för att hinna före webbläsarens
- * inbyggda rensning av multipla val.
+ * Runs in the mousedown phase to intercept before the browser's
+ * built-in clearing of multiple selections.
  *
- * @param {string} selectId - ID på <select multiple>-elementet
+ * @param {string} selectId - ID of the <select multiple> element
  */
 function makeSelectToggleOnly(selectId) {
     const select = document.getElementById(selectId);
@@ -16,12 +16,12 @@ function makeSelectToggleOnly(selectId) {
     }
 
     select.addEventListener('mousedown', function(event) {
-        // Bara vänsterklick på OPTION ska hanteras
+        // Handle only left-click on OPTION elements
         if (event.button !== 0 || event.target.tagName !== 'OPTION') {
             return;
         }
 
-        // Blockera alla modifier-tangenter (shift, ctrl, meta/cmd)
+        // Block all modifier keys (shift, ctrl, meta/cmd)
         if (event.shiftKey || event.ctrlKey || event.metaKey) {
             event.preventDefault();
             event.stopPropagation();
@@ -29,17 +29,17 @@ function makeSelectToggleOnly(selectId) {
             return;
         }
 
-        // Vanligt vänsterklick → vi tar över kontrollen
+        // Plain left-click -> take over control
         event.preventDefault();
         event.stopPropagation();
         const scrollTop=select.scrollTop;
         const scrollLeft=select.scrollLeft;
 
-        // Toggle det klickade alternativet
+        // Toggle the clicked option
         const option = event.target;
         option.selected = !option.selected;
 
-        // Synka med befintlig update-funktion
+        // Sync with the existing update function
         if (typeof update === 'function') {
             update(select);
         } else {
@@ -55,5 +55,5 @@ function makeSelectToggleOnly(selectId) {
             setTimeout(restoreScroll, 0);
         });
 
-    }, true);  // capture-fas → absolut nödvändigt för att övertrumfa default-beteendet
+    }, true);  // capture phase -> required to override default browser behavior
 }

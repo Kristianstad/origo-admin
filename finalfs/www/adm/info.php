@@ -2,20 +2,20 @@
 /*
 info.php
  ├─ includeDirectory("./functions/common")
- ├─ includeDirectory("./functions/info")   → laddar printParents.php, printUniqueLogins.php
+ ├─ includeDirectory("./functions/info")   → loads printParents.php, printUniqueLogins.php
  ├─ dbh()                                          [common]
- ├─ validerar ?type= mot objekttabeller med förväntad id-kolumn (404 om ogiltig)
- ├─ toSwedish($childType)                          [common] → svensk översättning av typnamnet
- ├─ allFromTable($dbh, $configSchema, ...)        [common] → hämtar rader från validerad typ
- ├─ arrayColumnSearch(...)                        [common] → hittar EN rad baserat på kolumnvärde
- ├─ makeBasicTarget()/makeFullTarget()               [common] → bygger basic/full target för objektet
- ├─ targetTable()/targetIdColumn()                   [common] → läser targetens tabell och id-kolumn
- ├─ targetConfigParam()                              [common] → läser targetens fält
- ├─ (om $childType == 'source' och QGIS) läser .qgs-fil direkt från disk
- ├─ (om $childType == 'aduser') printUniqueLogins(...)  [info] → inloggningsstatistik
- ├─ findAllParents($dbh, $child)                     [common] → hittar alla objekt som refererar till detta target
- └─ printParents($allParents)                        [info] → skriver ut länkad lista av föräldrar
-     └─ använder internt: assocArrayValues, toSwedish  [common]
+ ├─ validates ?type= against object tables with expected id column (404 if invalid)
+ ├─ toSwedish($childType)                          [common] → Swedish translation of the type name
+ ├─ allFromTable($dbh, $configSchema, ...)         [common] → fetches rows from validated type
+ ├─ arrayColumnSearch(...)                         [common] → finds ONE row based on column value
+ ├─ makeBasicTarget()/makeFullTarget()             [common] → builds basic/full target for the object
+ ├─ targetTable()/targetIdColumn()                 [common] → reads the target's table and id column
+ ├─ targetConfigParam()                            [common] → reads the target's field
+ ├─ (if $childType == 'source' and QGIS) reads .qgs file directly from disk
+ ├─ (if $childType == 'aduser') printUniqueLogins(...)  [info] → login statistics
+ ├─ findAllParents($dbh, $child)                   [common] → finds all objects referencing this target
+ └─ printParents($allParents)                      [info] → outputs linked list of parents
+     └─ uses internally: assocArrayValues, toSwedish  [common]
 */
 
 // Tell browsers to not cache response
@@ -46,7 +46,7 @@ if (!in_array($childTable, configTableNames($dbh), true)) {
 $childTypeSv = toSwedish($childType);
 $currentSkin = currentSkin(allFromTable($dbh, $configSchema, 'skins'));
 
-// === Början av sidan ===
+// === Start of page ===
 echo <<<HTML
 <!DOCTYPE html>
 <html>
@@ -58,7 +58,7 @@ echo <<<HTML
 <body>
 HTML;
 
-// === Innehåll ===
+// === Content ===
 if (!empty($childId)) {
     echo "<div>";
     echo "<h2>$childId</h2> ($childTypeSv)</br>";
@@ -115,7 +115,7 @@ if (!empty($childId)) {
 
 pg_close($dbh);
 
-// === Slut på sidan ===
+// === End of page ===
 echo <<<HTML
 </body>
 </html>

@@ -1,21 +1,21 @@
 <?php
 /*
 news.php
- ├─ includeDirectory("./functions/common")   → laddar ALLA filer i common
- ├─ includeDirectory("./functions/news")     → laddar samtliga 8 funktionsfiler nedan
+ ├─ includeDirectory("./functions/common")   → loads ALL files in common
+ ├─ includeDirectory("./functions/news")     → loads all 8 function files below
  ├─ readAndCloseSession()                    [common]
- ├─ dbh()                                    [common] – öppnar Postgres-anslutning
- ├─ initUserLdap($dbh)                       [common] – bara om authMethod === 'ldap'
- ├─ generateCsrfToken() / validateCsrfToken()[common] – CSRF-skydd för skrivande POST (delete/read)
- ├─ pgNewsArray($dbh)                        → hämtar ALLA nyheter från databasen
- ├─ userNews($username, $pgNewsArray)        → filtrerar bort nyheter användaren raderat
- ├─ selectNew($userNews, $newId)             → plockar ut EN nyhet ur listan (om newId angivet)
- └─ switch på $action:
+ ├─ dbh()                                    [common] – opens Postgres connection
+ ├─ initUserLdap($dbh)                       [common] – only if authMethod === 'ldap'
+ ├─ generateCsrfToken() / validateCsrfToken()[common] – CSRF protection for mutating POST (delete/read)
+ ├─ pgNewsArray($dbh)                        → fetches ALL news from the database
+ ├─ userNews($username, $pgNewsArray)        → filters out news the user has deleted
+ ├─ selectNew($userNews, $newId)             → picks ONE news item from the list (if newId is given)
+ └─ switch on $action:
      ├─ 'list'      → printNewsList($userNews)
      ├─ 'load'      → printNews($dbh, $username, $selectedNew, $return)
      ├─ 'delete'    → (POST + csrf_token) readDelete($dbh, $username, $selectedNew, 'delete') + redirect
      ├─ 'read'      → (POST + csrf_token) readDelete($dbh, $username, $selectedNew, 'read')
-     ├─ 'subjects'  → printNewsSubjects($dbh, $username, $userNews, $csrfToken) → anropar printNews() internt
+     ├─ 'subjects'  → printNewsSubjects($dbh, $username, $userNews, $csrfToken) → calls printNews() internally
      └─ 'unread'    → testUnread($username, $userNews)
 */
 
@@ -89,7 +89,7 @@ if ($isLoggedIn) {
     session_write_close();
 }
 
-// === Början av sidan ===
+// === Start of page ===
 echo <<<HTML
 <!DOCTYPE html>
 <html>
@@ -106,7 +106,7 @@ echo <<<HTML
 <body>
 HTML;
 
-// === Innehåll ===
+// === Content ===
 if ($isLoggedIn) {
     ignore_user_abort(true);
 
@@ -146,7 +146,7 @@ if (isset($dbh) && $dbh) {
     pg_close($dbh);
 }
 
-// === Slut på sidan ===
+// === End of page ===
 echo <<<HTML
 </body>
 </html>

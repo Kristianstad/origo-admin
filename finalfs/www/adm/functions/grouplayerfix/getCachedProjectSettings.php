@@ -1,17 +1,17 @@
 <?php
 
-// Hjälpfunktion: Hämta cachat eller färskt GetProjectSettings XML
+// Helper function: Fetch cached or fresh GetProjectSettings XML
 function getCachedProjectSettings($qgisUrl) {
-    $cacheKey = 'qgis_project_settings_' . md5($qgisUrl);  // GROK: Unik nyckel per server-URL
-    $defaultTtl = 600;  // sekunder (10 min) om ttl saknas i query
+    $cacheKey = 'qgis_project_settings_' . md5($qgisUrl);  // GROK: Unique key per server URL
+    $defaultTtl = 600;  // seconds (10 min) if ttl is missing from query
 
-    // Hämta TTL från nuvarande request (dynamisk per anrop)
+    // Get TTL from the current request (dynamic per call)
     $ttl = $defaultTtl;
     if (isset($_GET['ttl']) && is_numeric($_GET['ttl']) && $_GET['ttl'] > 0) {
         $ttl = (int)$_GET['ttl'];
     }
 
-    // Försök APCu först (snabbast)
+    // Try APCu first (fastest)
     if (function_exists('apcu_fetch')) {
         $cached = apcu_fetch($cacheKey);
         if ($cached !== false) {
@@ -20,7 +20,7 @@ function getCachedProjectSettings($qgisUrl) {
         }
     }
 
-    // Fallback: Filbaserad cache
+    // Fallback: File-based cache
     $cacheFile = sys_get_temp_dir() . '/' . $cacheKey . '.xml.cache';
     if (file_exists($cacheFile) && (time() - filemtime($cacheFile)) < $ttl) {
         $content = file_get_contents($cacheFile);
@@ -28,7 +28,7 @@ function getCachedProjectSettings($qgisUrl) {
         return $content;
     }
 
-    // Cache miss → hämta från QGIS
+    // Cache miss → fetch from QGIS
     $projectParams = [
         'SERVICE' => 'WMS',
         'REQUEST' => 'GetProjectSettings',
@@ -38,19 +38,19 @@ function getCachedProjectSettings($qgisUrl) {
     if ($response['headers']['http_code'] ?? 0 >= 200 && ($response['headers']['http_code'] ?? 0) < 300) {
         $xmlContent = $response['body'];
 
-        // Spara i APCu om tillgängligt
+        // Store in APCu if available
         if (function_exists('apcu_store')) {
             apcu_store($cacheKey, $xmlContent, $ttl);
         }
 
-        // Spara i fil som fallback
+        // Store in file as fallback
         file_put_contents($cacheFile, $xmlContent);
 
         // error_log("Cache miss - hämtade och cachade GetProjectSettings (TTL: $ttl s)");
         return $xmlContent;
     }
 
-    // Vid fel från QGIS → returnera rått (ingen cache)
+    // On error from QGIS → return raw (no cache)
     // error_log("Cache miss - QGIS-fel, cachar inte");
     return $response['body'];
 }

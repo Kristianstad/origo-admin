@@ -23,6 +23,9 @@
 | `$dbhConnectionString` | `dbhConnectionString.php` | Anslutningssträng (`pg_connect`-format) till Origos konfigurationsdatabas — standardanslutningen som `dbh()` faller tillbaka på utan argument | samtliga moduler (indirekt via `dbh()`) |
 | `$dbhConnectionStringForUpdated` | `dbhConnectionStringForUpdated.php` | Anslutningssträng för updated-modulen med användaren `origo_updated_readonly`, skapad i `050.postgres.sql` | updated |
 | `$exclusiveOperationGroups` | `exclusiveOperationGroups.php` | Grupper av ömsesidigt exklusiva föräldratabeller; add-knappen döljs om ett objekt redan finns i en annan förälder i samma grupp | manage (`printAddRemoveOperations`) |
+| `$exportConfig` | `exportConfig.php` | Inställningar för exportmodulen (`tempRoot`, `fmeResourceRoot`, `fmeJobUrl`, `fmeRepository`, `baseMap`, `defaultSrs`, `longestSide`, `cleanupDelay`) | export |
+| `$exportFormats` | `exportFormats.php` | Definition av exportformat (FME-arbetsflöden, källa, hämtningstyp, utdata-sökväg och indataparametrar) | export |
+| `$fmeToken` | `fmeToken.php` | Autentiseringstoken mot FME Flow (sätts per installation, standard platshållarvärde) | export |
 | `$forwardauthSessionConfig` | `forwardauthSessionConfig.php` | Sessionsinställningar för forward-auth: slideExtension, absoluteMax, baseLifetime | forwardauth |
 | `$iconTtl` | `iconTtl.php` | TTL-parameter (sekunder) som läggs till på lagerträdets ikon-URL:er, för cache-brytning. `'-1'` stänger av parametern helt | writeConfig (addLayersToJson) |
 | `$idPrefixChildren` | `idPrefixChildren.php` | Tabeller vars id byggs som `<föräldra-id>.<namn>` (databas → schema → tabell), per föräldertabell | manage (`idRenames`) |

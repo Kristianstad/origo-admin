@@ -2,8 +2,8 @@
 /*
 rebuildRestrictedCache.php
  ├─ includeDirectory("./functions/common")
- ├─ restrictedCacheRefresh()              [common] → bygger restricted-cachen atomiskt från aktuell konfiguration
- └─ svarar med resultat i hiddenFrame; vid fel lämnas den tidigare cachen orörd
+ ├─ restrictedCacheRefresh()              [common] → builds the restricted cache atomically from current configuration
+ └─ responds with result in hiddenFrame; on error the previous cache is left untouched
 */
 
 header("Cache-Control: must-revalidate, max-age=0, s-maxage=0, no-cache, no-store");

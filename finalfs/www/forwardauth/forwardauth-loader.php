@@ -1,5 +1,5 @@
 <?php
 
-// Ren loader för Traefik ForwardAuth (ingen HTML, ingen output före headers)
+// Clean loader for Traefik ForwardAuth (no HTML, no output before headers)
 chdir('../adm/');
 require ('forwardauth.php');

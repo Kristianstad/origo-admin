@@ -26,7 +26,6 @@ Origo_admin_tutorial_swedish.pptx
 # Tests, dev environment and static analysis
 tests/
 phpstan.neon
-phpstan-baseline.neon
 compose.dev.yml
 Dockerfile.dev
 

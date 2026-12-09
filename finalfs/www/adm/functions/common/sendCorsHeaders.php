@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Skickar CORS-headers utifrån constants/allowedOrigins.php.
- * Returnerar true om ursprunget är tillåtet (eller saknar Origin-header), annars false.
+ * Sends CORS headers based on constants/allowedOrigins.php.
+ * Returns true if the origin is allowed (or no Origin header is present), otherwise false.
  */
 function sendCorsHeaders(string $methods = 'GET, POST, OPTIONS', string $headers = 'Content-Type'): bool
 {

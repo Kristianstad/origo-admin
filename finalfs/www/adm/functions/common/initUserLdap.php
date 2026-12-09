@@ -2,7 +2,7 @@
 
 function initUserLdap(&$dbh = false)
 {
-    // Om användaren redan är inloggad och sessionen inte är för gammal → hoppa över
+    // If the user is already logged in and the session is not too old -> skip
     if (
         isset($_SESSION['user']['id']) &&
         isset($_SESSION['login_time_stamp']) &&
@@ -19,8 +19,8 @@ function initUserLdap(&$dbh = false)
     $cookieName     = $cookieConfig['cookieName'];
     $cookieLifetime = $cookieConfig['cookieLifetime'];
 	
-    // === Smart cookie-förlängning ===
-    // Körs bara om vi redan har en giltig session-användare
+    // === Smart cookie extension ===
+    // Runs only if we already have a valid session user
     if (isset($_SESSION['user']['id']) && isset($_COOKIE[$cookieName])) {
         $refreshThreshold = $cookieLifetime / 2;
         $lastRefresh = (int)($_COOKIE[$cookieName . '_last_refresh'] ?? 0);
@@ -28,15 +28,15 @@ function initUserLdap(&$dbh = false)
         if ((time() - $lastRefresh) > $refreshThreshold) {
             $options = getCookieOptions(time() + $cookieLifetime);
 
-            // Förläng den riktiga cookien
+            // Extend the actual cookie
             setcookie($cookieName, $_COOKIE[$cookieName], $options);
 
-            // Spara när vi senast förlängde
+            // Store when we last extended it
             setcookie($cookieName . '_last_refresh', (string)time(), $options);
         }
     }
 
-    // === Försök hämta och dekryptera cookie ===
+    // === Try to fetch and decrypt the cookie ===
     $origoUserId = $_COOKIE[$cookieName] ?? $_POST[$cookieName] ?? null;
 
     if ($origoUserId === null) {
@@ -44,7 +44,7 @@ function initUserLdap(&$dbh = false)
         return true;
     }
 
-    // Dekryptera
+    // Decrypt
     $decoded = base64_decode($origoUserId, true);
     if ($decoded === false || strpos($decoded, '::') === false) {
         clearAuthSession();
@@ -55,7 +55,7 @@ function initUserLdap(&$dbh = false)
 
     $user = openssl_decrypt($encrypted_data, 'aes-256-cbc', $cookieConfig['cookieKey'], 0, $iv);
 
-    // Enkel validering av användarnamn
+    // Simple username validation
     if ($user === false || !preg_match('/^[a-z0-9._-]{2,64}$/i', $user)) {
         clearAuthSession();
         return true;
@@ -63,7 +63,7 @@ function initUserLdap(&$dbh = false)
 
     $user = strtolower($user);
 
-    // === Hämta användarinfo från LDAP ===
+    // === Fetch user info from LDAP ===
     require_once('../../composer/adldap2/autoload.php');
     try {
         $ad = new Adldap\Adldap();
@@ -93,7 +93,7 @@ function initUserLdap(&$dbh = false)
         return true;
     }
 
-    // === Skriv till session (fungerar även efter read_and_close) ===
+    // === Write to session (also works after read_and_close) ===
     ensureSessionWritable();
 
     $_SESSION['user'] = [
@@ -104,7 +104,7 @@ function initUserLdap(&$dbh = false)
     $_SESSION['login_time_stamp'] = time();
     session_write_close();
 
-    // === Uppdatera databasen (parametriserad SQL) ===
+    // === Update the database (parameterized SQL) ===
     $dbclose = false;
     if (!$dbh) {
         $dbh = dbh();
@@ -114,7 +114,7 @@ function initUserLdap(&$dbh = false)
     if ($dbh) {
         $adgroupsStr = '{' . implode(',', $adgroups) . '}';
 
-        // Kolla om användaren redan finns
+        // Check if the user already exists
         $checkSql = "SELECT 1 FROM {$configSchema}.adusers WHERE aduser_id = $1";
         $checkResult = pg_query_params($dbh, $checkSql, [$user]);
 

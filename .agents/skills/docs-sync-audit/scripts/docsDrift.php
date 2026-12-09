@@ -1,6 +1,6 @@
 <?php
-// Läser kod och dokumentation och listar mekaniska avvikelser; skriver ingenting.
-// Körs med: php docsDrift.php [modul]   Utdata är underlag att granska, inte färdiga slutsatser.
+// Reads code and documentation and lists mechanical discrepancies; writes nothing.
+// Run with: php docsDrift.php [module]   Output is review input, not final conclusions.
 
 const CODE_ROOT = 'finalfs/www/adm';
 const DOCS_ROOT = 'docs/www/adm';

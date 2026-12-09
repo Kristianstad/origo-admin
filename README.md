@@ -632,12 +632,20 @@ Kontrollera lagringskatalogens rättigheter, `docker logs` och att `/pgdata` int
 
 För utveckling och felsökning i repot finns följande lokala kontroller som speglar CI (`.github/workflows/ci.yml`):
 
-### Syntax, radslut och kodstil
+### Syntax, radslut, konventioner och enhetstester
 
 Kör repots verifieringsskript över ändrade filer (`php -l`, JS-syntax om `node` finns, LF-radslut, slutradbrytning och `git diff --check`):
 
 ```bash
 php .agents/skills/verify-changes/scripts/verifyChanges.php
+```
+
+Kör hela kodbasens konventionskontroller, dokumentationsdrift och beroendefria enhetstester (samma som i CI):
+
+```bash
+php tests/checkConventions.php
+php .agents/skills/docs-sync-audit/scripts/docsDrift.php
+php tests/unit.php
 ```
 
 ### Statisk analys med PHPStan

@@ -4,20 +4,20 @@ export.php
  ├─ includeDirectory("./functions/common")
  ├─ includeDirectory("./functions/export")
  ├─ readAndCloseSession(), dbh(), initUserLdap()   [common]
- ├─ ej inloggad, FME-token saknas eller ogiltigt värdnamn → exitWithExportMessage()
- ├─ printExportPage() → "du får ett mejl"; fastcgi_finish_request() skickar normalt svaret (inte vid felsökning)
- └─ runExportJob()                                 [export] → resten av exporten, efter att svaret skickats:
-      ├─ exportRequest()           → validerar parametrarna och räknar ut bounding box, bredd och höjd
-      ├─ allFromTable(), allLayerIds()  → lagerna i kartan
-      ├─ createExportJob(), registerExportCleanup()  → tillfällig katalog som städas när skriptet slutar
-      ├─ writeExportDrawings()     → ritade lager från request-body
+ ├─ not logged in, missing FME token, or invalid hostname → exitWithExportMessage()
+ ├─ printExportPage() → "you will receive an email"; fastcgi_finish_request() normally sends the response (not when debugging)
+ └─ runExportJob()                                 [export] → the rest of the export, after the response is sent:
+      ├─ exportRequest()           → validates parameters and calculates bounding box, width, and height
+      ├─ allFromTable(), allLayerIds()  → the layers in the map
+      ├─ createExportJob(), registerExportCleanup()  → temporary directory cleaned up when the script exits
+      ├─ writeExportDrawings()     → drawn layers from the request body
       ├─ exportLayerRequests(), exportTargets(), fetchExportData()
-      │                            → hämtar data från karttjänsten (WMS/WFS) enligt formatet
-      ├─ exportFmeParameters()     → parametrar till FME-arbetsflödet enligt formatet
-      └─ submitFmeJob()            → FME Flow konverterar och mejlar resultatet till användaren
+      │                            → fetches data from the map service (WMS/WFS) according to the format
+      ├─ exportFmeParameters()     → parameters for the FME workflow according to the format
+      └─ submitFmeJob()            → FME Flow converts and emails the result to the user
 
-Inställningar: constants/exportConfig.php (servrar, kataloger, FME), constants/exportFormats.php
-(vad varje exportformat gör), constants/fmeToken.php (hemlig token) och constants/trustedDomain.php.
+Settings: constants/exportConfig.php (servers, directories, FME), constants/exportFormats.php
+(what each export format does), constants/fmeToken.php (secret token), and constants/trustedDomain.php.
 */
 
 // Tell browsers to not cache response

@@ -2,7 +2,7 @@
 
 function displayLogout()
 {
-    // Säkerställ att användaren faktiskt är inloggad
+    // Ensure the user is actually logged in
     if (
         empty($_SESSION['user']) ||
         !is_array($_SESSION['user']) ||
@@ -25,7 +25,7 @@ function displayLogout()
         $src = './news.php';
     }
 
-    // Bygg utloggningsknappen endast om authMethod är ldap
+    // Build the logout button only when authMethod is ldap
     $logoutButton = '';
     if ($authMethod === 'ldap') {
         $logoutButton = <<<HTML

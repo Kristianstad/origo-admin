@@ -1,6 +1,6 @@
 <?php
 
-// Tar värdnamnet från requesten men godtar bara den egna domänen, så att anroparen inte kan styra vart karttjänstanropen skickas.
+// Takes the hostname from the request but only accepts the trusted domain, so the caller cannot control where map service requests are sent.
 function exportBaseUrl(): string
 {
     require './constants/trustedDomain.php';

@@ -1,9 +1,9 @@
 <?php
-// Hämtar en URL och läser ut HTTP-statuskoden ur $http_response_header.
-// Gör om anropet vid transienta serverfel (5xx) eller om anropet
-// misslyckades helt, max $maxAttempts gånger. 4xx och andra "riktiga"
-// fel görs INTE om, eftersom de sannolikt inte löser sig av att man
-// frågar igen, och en extra request bara belastar backend-poolen i onödan.
+// Fetches a URL and extracts the HTTP status code from $http_response_header.
+// Retries the request on transient server errors (5xx) or if the request
+// failed completely, up to $maxAttempts times. 4xx and other "real"
+// errors are NOT retried, as they are unlikely to resolve by retrying,
+// and an extra request would only add unnecessary load to the backend pool.
 function fetchWithStatus($url, $context, $maxAttempts = 2)
 {
     $attempt = 0;
@@ -16,9 +16,9 @@ function fetchWithStatus($url, $context, $maxAttempts = 2)
         $content = @file_get_contents($url, false, $context);
 
         $statusCode = 0;
-        if (isset($http_response_header))
+        if (!empty($http_response_header))
         {
-            // Första raden ser ut som "HTTP/1.1 200 OK"
+            // First line looks like "HTTP/1.1 200 OK"
             foreach ($http_response_header as $header)
             {
                 if (preg_match('#^HTTP/\S+\s+(\d{3})#', $header, $matches))
@@ -35,9 +35,9 @@ function fetchWithStatus($url, $context, $maxAttempts = 2)
             break;
         }
 
-        // Vänta lite innan nästa försök, så vi inte piskar en redan
-        // belastad backend direkt igen. Bara om det faktiskt blir
-        // ett nytt försök (dvs. inte efter sista varvet).
+        // Wait briefly before the next attempt so we don't immediately hit
+        // an already loaded backend again. Only if another attempt will
+        // actually be made (i.e., not after the last iteration).
         if ($attempt < $maxAttempts)
         {
             usleep(150000); // 150 ms

@@ -39,7 +39,7 @@ Föreslå den högsta nivån som går, i ordning:
 | Nästlade formulär | HTML tillåter det inte; följ befintlig formulärstruktur. |
 | Dynamiskt funktionsanrop | `$formFunction` i `manage.php` skyddas av tillåten tabell plus `function_exists()`. Nya dynamiska anrop ska ha en allow-list först. |
 | Include med variabel sökväg | Slå upp sökvägen i en fast array och kasta vid okänd nyckel (se `renderUtilityHead`). |
-| CSRF | `validateCsrfToken()` finns i `read_json.php` och `sql_import.php` (import av filer). Övriga entry points förlitar sig på begränsad åtkomst till `/adm`; ändra inte det utan beslut. |
+| CSRF | `validateCsrfToken()` används i `read_json.php`, `sql_import.php`, `manage.php` (skrivande kommandon) och `news.php` (`delete`/`read` via POST). Observera att `news.php` (`action=load&return=text`) fortfarande markerar nyhet som läst vid GET; ändra inte publika kontrakt utan beslut. |
 | Lösa jämförelser (`==`, `in_array` utan `true`) på indata | Strikt jämförelse, `in_array(..., true)`. |
 | Tysta standardvärden vid okänt indata | Kasta eller svara med `http_response_code(400)` (se `readDelete`). |
 | Kommandoanrop, `eval`, `unserialize` | Ska inte förekomma; föreslå alternativ. |

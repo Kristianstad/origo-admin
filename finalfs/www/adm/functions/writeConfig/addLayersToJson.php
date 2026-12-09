@@ -1,23 +1,23 @@
 <?php
 /*
 addLayersToJson($mapLayersList, &$layersMeta, $groupLayer=false, &$context)
- ├─ för varje lager i listan:
- │    ├─ slår upp lagrets fullständiga data (arrayColumnSearch)
- │    ├─ bygger $layersMeta[] (används för SEO-strukturerad data i writeConfig.php)
- │    ├─ sätter en rad standardvärden (type, style_layer, queryable, visible, legend)
- │    ├─ bygger lagrets grundläggande JSON-fält (name, title, type, group, format, etc.)
- │    ├─ typ-specifik logik: GEOJSON / WMS / WFS (olika fält beroende på typ)
- │    ├─ bygger ihop en "abstract"-beskrivning (HTML!) av flera källor:
- │    │    tabellbeskrivningar, kontakt, källa/ursprung, uppdateringsdatum,
- │    │    en inbäddad "Administrera"-knapp-formulär
- │    ├─ OM lagret är en GRUPP → rekursivt anrop till addLayersToJson() för dess undergrupper
- │    ├─ bygger legend-/ikon-URL:er mot bakomliggande WMS-tjänst (GetLegendGraphic)
- │    │    med olika DPI/symbolstorlekar beroende på om det är "kompakt" eller
- │    │    "utökad" legend, samt hanterar "tematisk stil" (thematicStyling)
- │    └─ samlar ihop unika källor ($mapSources) och stilar ($mapStyles) som
- │         används av hela kartan (konsumeras sedan av addSourcesToJson/addStylesToJson)
- └─ returnerar lager-arrayen; writeConfig.php serialiserar därefter
-     lager, källor och stilar som separata JSON-block
+ ├─ for each layer in the list:
+ │    ├─ looks up the layer's full data (arrayColumnSearch)
+ │    ├─ builds $layersMeta[] (used for SEO structured data in writeConfig.php)
+ │    ├─ sets a number of default values (type, style_layer, queryable, visible, legend)
+ │    ├─ builds the layer's basic JSON fields (name, title, type, group, format, etc.)
+ │    ├─ type-specific logic: GEOJSON / WMS / WFS (different fields depending on type)
+ │    ├─ assembles an "abstract" description (HTML!) from multiple sources:
+ │    │    table descriptions, contact, source/origin, update date,
+ │    │    an embedded "Administrera" button form
+ │    ├─ IF the layer is a GROUP → recursive call to addLayersToJson() for its subgroups
+ │    ├─ builds legend/icon URLs against the underlying WMS service (GetLegendGraphic)
+ │    │    with different DPI/symbol sizes depending on whether it is a "compact" or
+ │    │    "extended" legend, and handles "thematic styling" (thematicStyling)
+ │    └─ collects unique sources ($mapSources) and styles ($mapStyles) used
+ │         by the entire map (later consumed by addSourcesToJson/addStylesToJson)
+ └─ returns the layer array; writeConfig.php then serializes
+     layers, sources, and styles as separate JSON blocks
 */
 
     function addLayersToJson($mapLayersList, &$layersMeta, $groupLayer=false, array &$context=array())
@@ -47,6 +47,10 @@ addLayersToJson($mapLayersList, &$layersMeta, $groupLayer=false, &$context)
         }
         foreach ($mapLayersList as $listItem)
         {
+            $source = array();
+            $service = array();
+            $styleLayer = array();
+            $styleLayerName = '';
             $listItem=explode('>', $listItem);
             if (isset($listItem[1]))
             {

@@ -1,47 +1,47 @@
 <?php
 /*
 manage.php
-Vid id-byte följer referenser, vald rad och historik med till det nya id:t.
+On ID rename, references, selected row, and history follow to the new ID.
  ├─ includeDirectory("./functions/common")
  ├─ includeDirectory("./functions/manage")
- ├─ $post = array_filter($_POST, ...)      → behåller alla update-fält och "0", filtrerar övriga tomma värden
- ├─ $view = $_GET['view']                   → styr vilken vy/flik som visas
- ├─ unset($_POST, $_GET)                    → försiktighetsmönster vi sett förut
+ ├─ $post = array_filter($_POST, ...)      → keeps all update fields and "0", filters other empty values
+ ├─ $view = $_GET['view']                  → controls which view/tab is displayed
+ ├─ unset($_POST, $_GET)                   → precaution pattern used elsewhere
  │
- ├─ FAS 1: TOLKA INKOMMANDE POST-DATA
- │    ├─ bygger $groupIdsArray och $infogroupIdsArray från postade id-fält
- │    ├─ idPosts($post)            [manage] → alla *Id-fält (vilken rad är vald i varje kolumn)
- │    ├─ sizePosts($post)          [manage] → sparade textarea-dimensioner (UI-state)
- │    ├─ categoryPosts($post)      [manage] → vilken nyckelordskategori som valts per fält
- │    ├─ focusTable($idPosts)      [manage] → vilken tabell som är "i fokus"
- │    ├─ dbh(), configTables($dbh) [common] → tillåtna objekttabeller i minnet
- │    ├─ viewKeywordCategorized($view)  [manage] → vilka tabeller kategoriseras via nyckelord i denna vy
- │    └─ bygger $categoriesByTable[<table>] för varje kategoriserad tabell
+ ├─ PHASE 1: PARSE INCOMING POST DATA
+ │    ├─ builds $groupIdsArray and $infogroupIdsArray from posted id fields
+ │    ├─ idPosts($post)            [manage] → all *Id fields (which row is selected in each column)
+ │    ├─ sizePosts($post)          [manage] → saved textarea dimensions (UI state)
+ │    ├─ categoryPosts($post)      [manage] → which keyword category is selected per field
+ │    ├─ focusTable($idPosts)      [manage] → which table is "in focus"
+ │    ├─ dbh(), configTables($dbh) [common] → allowed object tables in memory
+ │    ├─ viewKeywordCategorized($view)  [manage] → which tables are categorized by keywords in this view
+ │    └─ builds $categoriesByTable[<table>] for each categorized table
  │
- ├─ FAS 2: HANTERA FORMULÄRINSKICK (om en knapp klickades)
- │    ├─ postButton($post)              [manage] → vilken knapp klickades (avslöjar $type + $command)
- │    ├─ dispatchManageCommand()        [manage] → routar till kommandohandler (create/copy/update/
- │    │                                            delete/operation/undo/redo/restore) med enhetligt resultat
- │    └─ executeManageTransaction()     [manage] → kör BEGIN/COMMIT/ROLLBACK, tydligt databasfel via
- │                                                 buildErrorAlertJs(), laddar om $configTables,
- │                                                 uppdaterar cache (search/restricted), markerar
- │                                                 påverkade kartor och loggar historik
+ ├─ PHASE 2: HANDLE FORM SUBMISSION (if a button was clicked)
+ │    ├─ postButton($post)              [manage] → which button was clicked (reveals $type + $command)
+ │    ├─ dispatchManageCommand()        [manage] → routes to command handler (create/copy/update/
+ │    │                                            delete/operation/undo/redo/restore) with uniform result
+ │    └─ executeManageTransaction()     [manage] → runs BEGIN/COMMIT/ROLLBACK, clear database error via
+ │                                                 buildErrorAlertJs(), reloads $configTables,
+ │                                                 updates cache (search/restricted), marks
+ │                                                 affected maps, and logs history
  │
- ├─ FAS 3: RENDERA SIDSKALET
- │    └─ printManagePageStart()         [manage] → <head>, JS (inkl. printKeywordCategoryScripts()),
- │                                                 skin + CSS, toppknappar, printViewSwitcher(),
- │                                                 iframes, printHeadForms() och ev. fel-alert
+ ├─ PHASE 3: RENDER PAGE SHELL
+ │    └─ printManagePageStart()         [manage] → <head>, JS (incl. printKeywordCategoryScripts()),
+ │                                                 skin + CSS, top buttons, printViewSwitcher(),
+ │                                                 iframes, printHeadForms(), and optional error alert
  │
- └─ FAS 4: RENDERA VALDA OBJEKT OCH AVSLUTA SIDAN
-      ├─ renderSelectedMap()            [manage] → vald karta + barnväljare
-      ├─ renderSelectedDatabase()       [manage] → vald databas + scheman
-      ├─ renderSelectedSchema()         [manage] → valt schema + tabeller (metadataSelectables())
-      ├─ renderSelectedClasse()         [manage] → vald klass + barnväljare
-      ├─ renderSelectedInfogroups()     [manage] → nästlade informationsgrupper + barnväljare
-      ├─ renderSelectedGroups()         [manage] → nästlade lagergrupper + barnväljare
-      ├─ renderSelectedChild()          [manage] → övrigt valt barnobjekt (layer/source/table/
-      │                                            searchtable/control/plugin m.fl.)
-      └─ printManagePageEnd()           [manage] → JS-bootstrap (inkl. initResizeImages()) och </body></html>
+ └─ PHASE 4: RENDER SELECTED OBJECTS AND END PAGE
+      ├─ renderSelectedMap()            [manage] → selected map + child selectors
+      ├─ renderSelectedDatabase()       [manage] → selected database + schemas
+      ├─ renderSelectedSchema()         [manage] → selected schema + tables (metadataSelectables())
+      ├─ renderSelectedClasse()         [manage] → selected class + child selectors
+      ├─ renderSelectedInfogroups()     [manage] → nested info groups + child selectors
+      ├─ renderSelectedGroups()         [manage] → nested layer groups + child selectors
+      ├─ renderSelectedChild()          [manage] → other selected child object (layer/source/table/
+      │                                            searchtable/control/plugin etc.)
+      └─ printManagePageEnd()           [manage] → JS bootstrap (incl. initResizeImages()) and </body></html>
 */
 
 // Tell browsers to not cache response

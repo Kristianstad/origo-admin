@@ -1,5 +1,5 @@
 <?php
-/* Importerar valda delar av en Origo-konfiguration i en transaktion. */
+/* Imports selected parts of an Origo configuration in a single transaction. */
 
 header("Cache-Control: must-revalidate, max-age=0, s-maxage=0, no-cache, no-store");
 
@@ -38,7 +38,7 @@ function pgExtentLiteral(array $coordinates): ?string
     return '('.(string) $coordinates[0].','.(string) $coordinates[1].'),('.(string) $coordinates[2].','.(string) $coordinates[3].')';
 }
 
-// === Visa formulär om ingen JSON skickats ===
+// === Show form if no JSON was submitted ===
 $post=$_POST;
 if (empty($post['json'])) {
     $importid = uniqid();
@@ -196,7 +196,7 @@ $dbh=dbh();
 $configTables=configTables($dbh);
 /*
  *************************
- *  DATABAS-OPERATIONER  *
+ *  DATABASE OPERATIONS  *
  *************************
 */
 

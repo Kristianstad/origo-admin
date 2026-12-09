@@ -1,10 +1,10 @@
 <?php
 
-// Hjälpfunktion: Hämta alla lagernamn under en grupp (rekursiv, namespace-säker)
+// Helper function: Get all layer names under a group (recursive, namespace-safe)
 function getLayerNamesInGroup($xml, $groupName) {
     $layerNames = [];
 
-    // Namespace-säker sökning efter Layer med rätt Name
+    // Namespace-safe search for Layer with matching Name
     $layers = $xml->xpath("//*[local-name()='Layer' and *[local-name()='Name' and normalize-space(text()) = '$groupName']]");
     if (empty($layers)) {
         return $layerNames;
@@ -12,13 +12,13 @@ function getLayerNamesInGroup($xml, $groupName) {
 
     $groupLayer = $layers[0];
 
-    // Om inga barn-Layer → inte en grupp
+    // If no child Layers → not a group
     $childLayers = $groupLayer->xpath("*[local-name()='Layer']");
     if (empty($childLayers)) {
         return $layerNames;
     }
 
-    // Samla rekursivt underliggande lager
+    // Recursively collect underlying layers
     foreach ($childLayers as $childLayer) {
         $childNameNode = $childLayer->xpath("*[local-name()='Name']");
         if (empty($childNameNode)) {
@@ -28,10 +28,10 @@ function getLayerNamesInGroup($xml, $groupName) {
         $childName = trim((string)$childNameNode[0]);
 
         if ($childName === '') {
-            continue;  // GROK: Skyddar mot tomma namn
+            continue;  // GROK: Guards against empty names
         }
 
-        // Rekursiv om barnet själv är en grupp (har egna Layer-barn)
+        // Recurse if the child is itself a group (has its own Layer children)
         $grandChildren = $childLayer->xpath("*[local-name()='Layer']");
         if (!empty($grandChildren)) {
             $layerNames = array_merge($layerNames, getLayerNamesInGroup($xml, $childName));
@@ -40,5 +40,5 @@ function getLayerNamesInGroup($xml, $groupName) {
         }
     }
 
-    return array_unique($layerNames);  // GROK: Undvik dubletter om möjligt
+    return array_unique($layerNames);  // GROK: Avoid duplicates if possible
 }

@@ -27,6 +27,7 @@ function printNews($dbh, $username, $selectedNew, $return)
         {
             $return=array_keys($selectedNew);
         }
+        $json = array();
         foreach ($return as $field)
         {
             if ($field == 'read' || $field == 'delete')

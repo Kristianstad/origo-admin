@@ -2,10 +2,10 @@
 declare(strict_types=1);
 
 /**
- * Kontrollerar om ett Origin-värde tillåts av $allowedOrigins.
- * Stöder '*', exakta ursprung ('https://kartor.example.com'),
- * wildcard med protokoll ('https://*.example.com') samt wildcard
- * utan protokoll ('*.example.com', matchar både http och https).
+ * Checks whether an Origin value is allowed by $allowedOrigins.
+ * Supports '*', exact origins ('https://kartor.example.com'),
+ * wildcard with scheme ('https://*.example.com'), and wildcard
+ * without scheme ('*.example.com', matching both http and https).
  *
  * @param array<int, string> $allowedOrigins
  */

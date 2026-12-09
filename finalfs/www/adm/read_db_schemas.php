@@ -3,13 +3,13 @@
 read_db_schemas.php
  ├─ includeDirectory("./functions/common")
  ├─ includeDirectory("./functions/read_db_schemas")
- ├─ läser $_GET['database'], sedan unset($_GET) direkt (se notering nedan)
- ├─ dbh()                                    [common] → ansluter till KONFIGURATIONS-databasen
- ├─ allFromTable(...) + arrayColumnSearch(...)  [common] → slår upp anslutningssträng för $database
- ├─ dbh($connectionString)                   [common] → ansluter till DEN EXTERNA databasen
- ├─ schemaNamesFromDb($dbh)                  [read_db_schemas] → listar scheman i den externa databasen
- └─ för varje schema: INSERT ... ON CONFLICT DO NOTHING i konfigurationsdatabasens schemas-tabell
-      (parameteriserad SQL via pg_query_params)
+ ├─ reads $_GET['database'], then unsets $_GET immediately (see note below)
+ ├─ dbh()                                    [common] → connects to the CONFIGURATION database
+ ├─ allFromTable(...) + arrayColumnSearch(...)  [common] → looks up connection string for $database
+ ├─ dbh($connectionString)                   [common] → connects to THE EXTERNAL database
+ ├─ schemaNamesFromDb($dbh)                  [read_db_schemas] → lists schemas in the external database
+ └─ for each schema: INSERT ... ON CONFLICT DO NOTHING into the configuration database's schemas table
+      (parameterized SQL via pg_query_params)
 */
 
 // Tell browsers to not cache response
@@ -49,7 +49,7 @@ $dbh = dbh($connectionString);
 unset($connectionString);
 
 foreach (schemaNamesFromDb($dbh) as $schemaName) {
-    // Parametriserad SQL – undvik SQL-injection
+    // Parameterized SQL – avoid SQL injection
     $schemaId = $database . '.' . $schemaName;
     $sql = "INSERT INTO {$configSchema}.schemas(schema_id) VALUES ($1) ON CONFLICT (schema_id) DO NOTHING;";
     $result = pg_query_params($dbh_config, $sql, [$schemaId]);
@@ -67,6 +67,6 @@ foreach (schemaNamesFromDb($dbh) as $schemaName) {
 pg_close($dbh);
 pg_close($dbh_config);
 
-// Valfritt: ge ett enkelt OK om anropet förväntar sig svar
+// Optional: return a simple OK if the caller expects a response
 // header('Content-Type: text/plain; charset=utf-8');
 // echo 'OK';

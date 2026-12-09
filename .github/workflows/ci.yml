@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   lint:
-    name: PHP syntax lint
+    name: Syntax, conventions and unit tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -20,6 +20,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
+          extensions: mbstring, simplexml
           coverage: none
 
       - name: Lint PHP files
@@ -29,6 +30,15 @@ jobs:
             php -l "$file" > /dev/null || status=1
           done < <(find finalfs/www/adm tests -type f -name '*.php' -print0)
           exit "$status"
+
+      - name: Check repository conventions (LF, trailing newline, JS syntax, file structure)
+        run: php tests/checkConventions.php --require-node
+
+      - name: Check documentation drift
+        run: php .agents/skills/docs-sync-audit/scripts/docsDrift.php
+
+      - name: Run unit tests
+        run: php tests/unit.php
 
   phpstan:
     name: PHPStan static analysis
@@ -74,7 +84,14 @@ jobs:
         with:
           php-version: '8.5'
           extensions: pgsql, mbstring, simplexml, curl, session
+          tools: composer:v2
           coverage: none
+
+      - name: Install matthiasmullie/minify for writeConfig smoke test
+        run: |
+          mkdir -p /tmp/minify-build finalfs/www/composer
+          composer --working-dir=/tmp/minify-build require --no-interaction --ignore-platform-reqs matthiasmullie/minify
+          mv /tmp/minify-build/vendor finalfs/www/composer/minify
 
       - name: Initialize PostgreSQL schema
         env:
@@ -84,4 +101,6 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d origo -v ON_ERROR_STOP=1 -f finalfs/initdb/060.origo.sql
 
       - name: Run smoke test
+        env:
+          SMOKE_REQUIRE_WRITECONFIG: '1'
         run: php tests/smoke.php

@@ -1,5 +1,5 @@
 <?php
-/* Kör uppladdad eller inklistrad SQL mot Origos konfigurationsdatabas. */
+/* Executes uploaded or pasted SQL against Origo's configuration database. */
 
 header("Cache-Control: must-revalidate, max-age=0, s-maxage=0, no-cache, no-store");
 

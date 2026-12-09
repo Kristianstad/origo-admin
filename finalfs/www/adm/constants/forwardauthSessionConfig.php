@@ -1,17 +1,17 @@
 <?php
 /**
- * Generell sessionskonfiguration för applikationen
- * 
- * Används av forwardauth.php, azure-callback.php m.fl.
+ * General session configuration for the application
+ *
+ * Used by forwardauth.php, azure-callback.php, etc.
  */
 
 $forwardauthSessionConfig = [
-    // Grundlivstid vid inloggning
-    'baseLifetime'     => 60 * 60 * 24 * 10,      // 10 dagar
+    // Base lifetime on login
+    'baseLifetime'     => 60 * 60 * 24 * 10,      // 10 days
 
-    // Sliding expiration – hur mycket sessionen förlängs vid aktivitet
-    'slideExtension'   => 60 * 60 * 24 * 5,       // +5 dagar per giltigt anrop
+    // Sliding expiration - how much the session is extended on activity
+    'slideExtension'   => 60 * 60 * 24 * 5,       // +5 days per valid request
 
-    // Absolut max-tid en session får leva (säkerhetsgräns)
-    'absoluteMax'      => 60 * 60 * 24 * 30,      // 30 dagar
+    // Absolute maximum session lifetime (security limit)
+    'absoluteMax'      => 60 * 60 * 24 * 30,      // 30 days
 ];

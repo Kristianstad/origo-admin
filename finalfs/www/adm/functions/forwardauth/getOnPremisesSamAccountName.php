@@ -1,6 +1,6 @@
 <?php
 /**
- * Hämtar grupper med Microsoft Graph token
+ * Fetches groups using a Microsoft Graph token
  */
 
 function getOnPremisesSamAccountName($graphToken)

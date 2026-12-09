@@ -34,21 +34,25 @@ function exportBoundingBox(string $coordinates, bool $isPolygon, int $longestSid
             return null;
         }
     }
-    $diffX = $box[2] - $box[0];
-    $diffY = $box[3] - $box[1];
-    if ($diffX == 0 && $diffY == 0) {
+    $x1 = (float) $box[0];
+    $y1 = (float) $box[1];
+    $x2 = (float) $box[2];
+    $y2 = (float) $box[3];
+    $diffX = $x2 - $x1;
+    $diffY = $y2 - $y1;
+    if ($diffX == 0.0 && $diffY == 0.0) {
         return null;
     }
     if ($diffX >= $diffY) {
         $width = $longestSide;
         $cellSize = $diffX / $width;
         $height = round($diffY / $cellSize);
-        $box[3] = $box[1] + ($height * $cellSize);
+        $box[3] = $y1 + ($height * $cellSize);
     } else {
         $height = $longestSide;
         $cellSize = $diffY / $height;
         $width = round($diffX / $cellSize);
-        $box[2] = $box[0] + ($width * $cellSize);
+        $box[2] = $x1 + ($width * $cellSize);
     }
     return array('bbox' => implode(',', $box), 'width' => $width, 'height' => $height);
 }

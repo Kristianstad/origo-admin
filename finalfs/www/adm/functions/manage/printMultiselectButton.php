@@ -1,6 +1,6 @@
 <?php
 
-function printMultiselectButton($configParam, $value=null, $textareaId, $buttonText='+', $buttonClass='smallMultiselectButton')
+function printMultiselectButton($configParam, $value, $textareaId, $buttonText='+', $buttonClass='smallMultiselectButton')
 {
     require("./constants/tableAliases.php");
     if (!empty($tableAliases[$configParam]))

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * NEW: Render CSS tags – identisk logik, bara annat HTML-element
+ * NEW: Render CSS tags – identical logic, just a different HTML element
  */
 use MatthiasMullie\Minify;
 

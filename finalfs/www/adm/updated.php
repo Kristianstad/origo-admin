@@ -56,7 +56,7 @@ arsort($updates);
 $updated = key($updates);
 $updated = substr($updated, 0, 10);
 
-// === Början av sidan ===
+// === Start of page ===
 echo <<<HTML
 <!DOCTYPE html>
 <html>

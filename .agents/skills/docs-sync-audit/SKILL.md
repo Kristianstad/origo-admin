@@ -27,7 +27,7 @@ Anpassad från skillen `docs-sync-audit` i github/awesome-copilot (MIT, se `LICE
 | Filens inledande kommentar | Ska stämma med filens faktiska flöde och beroenden |
 | Filer och mappar i repot | Tabellen "Filer i repot" i `README.md` |
 
-`export.md` beskriver en modul som inte finns i repot och kan inte verifieras mot kod.
+Mekanisk dokumentationsdrift (`scripts/docsDrift.php`) körs redan tvingande i CI; den här skillen kompletterar med semantisk granskning av signaturer, kontrakt och beteendebeskrivningar.
 
 ## Procedur
 

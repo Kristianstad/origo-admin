@@ -1,13 +1,13 @@
 <?php
 /**
- * Azure AD (Microsoft Entra ID) konfiguration
+ * Azure AD (Microsoft Entra ID) configuration
  */
 
 $azureConfig = [
-    'clientId'       => 'xxx',                    												// Obligatorisk
-    'clientSecret'   => 'xxx',                													// Obligatorisk
-    'redirectUri'    => 'https://your.domain.com/php/forwardauth/azure-callback-loader.php',	// Ändra!
-    'tenant'         => 'common',          														// 'common' = alla konton, eller ange din Tenant ID
+    'clientId'       => 'xxx',                    												// Required
+    'clientSecret'   => 'xxx',                													// Required
+    'redirectUri'    => 'https://your.domain.com/php/forwardauth/azure-callback-loader.php',	// Change!
+    'tenant'         => 'common',          														// 'common' = all accounts, or specify your Tenant ID
     'scopes'         => [
         'openid',
         'profile',

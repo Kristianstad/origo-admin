@@ -4,14 +4,14 @@ function displayLogin()
 {
     $return_to = $_GET['return_to'] ?? $_POST['return_to'] ?? '';
     
-    // Använd samma säkra kontroll som i login()
+    // Use the same safety check as in login()
     if ($return_to !== '' && !isSafeReturnUrl($return_to)) {
         $return_to = '';
     }
 
     $getCall = $_GET['call'] ?? '';
 
-    // Escape för HTML-attribut
+    // Escape for HTML attributes
     $return_to_safe = htmlspecialchars($return_to, ENT_QUOTES, 'UTF-8');
     $getCall_safe   = htmlspecialchars($getCall, ENT_QUOTES, 'UTF-8');
 

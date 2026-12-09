@@ -1,0 +1,174 @@
+<?php
+declare(strict_types=1);
+// Dependency-free unit tests for pure helper functions in finalfs/www/adm/functions/.
+// Requires neither PostgreSQL, Docker, nor Composer.
+//
+// Usage:
+//   php tests/unit.php
+
+$repoRoot = dirname(__DIR__);
+$admDir = $repoRoot . '/finalfs/www/adm';
+chdir($admDir);
+
+require_once $admDir . '/functions/includeDirectory.php';
+includeDirectory($admDir . '/functions/common');
+require_once $admDir . '/functions/manage/buildErrorAlertJs.php';
+require_once $admDir . '/functions/writeConfig/pgBoolToText.php';
+require_once $admDir . '/functions/writeConfig/pgBoxToText.php';
+require_once $admDir . '/functions/writeConfig/pgCoordsToText.php';
+require_once $admDir . '/functions/writeConfig/pgArrayToText.php';
+require_once $admDir . '/functions/forwardauth/isSafeReturnTo.php';
+require_once $admDir . '/functions/authorization/isSafeReturnUrl.php';
+require_once $admDir . '/functions/mapstate/validateMapStateId.php';
+require_once $admDir . '/functions/export/exportBoundingBox.php';
+require_once $admDir . '/functions/news/userNews.php';
+require_once $admDir . '/functions/news/selectNew.php';
+require_once $admDir . '/functions/news/testUnread.php';
+
+$passed = 0;
+$failed = 0;
+
+function assertUnit(bool $condition, string $label): void
+{
+    global $passed, $failed;
+    if ($condition) {
+        $passed++;
+        return;
+    }
+    $failed++;
+    fwrite(STDERR, "FAIL: {$label}\n");
+}
+
+function assertSameUnit(mixed $expected, mixed $actual, string $label): void
+{
+    if ($expected === $actual) {
+        assertUnit(true, $label);
+        return;
+    }
+    global $failed;
+    $failed++;
+    fwrite(
+        STDERR,
+        "FAIL: {$label}\n  förväntat: " . var_export($expected, true) . "\n  faktiskt:  " . var_export($actual, true) . "\n"
+    );
+}
+
+// === Target primitives ===
+$basic = makeBasicTarget('layer', 'vagar#1');
+assertUnit(isTarget($basic), 'makeBasicTarget skapar ett giltigt target');
+assertUnit(isBasicTarget($basic), 'isBasicTarget känner igen basic target');
+assertUnit(!isFullTarget($basic), 'isFullTarget returnerar false för basic target');
+assertSameUnit('layer', targetType($basic), 'targetType returnerar typ');
+assertSameUnit('vagar#1', targetId($basic), 'targetId returnerar id för basic target');
+assertSameUnit('layers', targetTable($basic), 'targetTable mappar layer till layers');
+
+$full = makeFullTarget('layer', array('layer_id' => 'vagar#1', 'title' => 'Vägar'));
+assertUnit(isTarget($full), 'makeFullTarget skapar ett giltigt target');
+assertUnit(isFullTarget($full), 'isFullTarget känner igen full target');
+assertUnit(!isBasicTarget($full), 'isBasicTarget returnerar false för full target');
+assertSameUnit('vagar#1', targetId($full), 'targetId returnerar id för full target');
+assertSameUnit('Vägar', targetConfigParam($full, 'title'), 'targetConfigParam läser konfigurationsfält');
+$updatedFull = $full;
+setTargetConfigParam($updatedFull, 'title', 'Nya vägar');
+assertSameUnit('Nya vägar', targetConfigParam($updatedFull, 'title'), 'setTargetConfigParam uppdaterar fält');
+assertSameUnit($basic, toBasicTarget($full), 'toBasicTarget konverterar full target till basic target');
+
+// === PostgreSQL conversion ===
+assertSameUnit(array(), pgArrayToPhp(null), 'pgArrayToPhp(null) ger tom array');
+assertSameUnit(array(), pgArrayToPhp('{}'), 'pgArrayToPhp("{}") ger tom array');
+assertSameUnit(array('a', 'b', 'c'), pgArrayToPhp('{a,b,c}'), 'pgArrayToPhp tolkar enkel array');
+assertSameUnit(array('a,1', 'b"2'), pgArrayToPhp('{"a,1","b\\"2"}'), 'pgArrayToPhp tolkar citerade strängar med kommatecken och citattecken');
+assertSameUnit('{}', toPgArrayLiteral(array()), 'toPgArrayLiteral tom array');
+assertSameUnit('{"a","b\\"c","d\\\\e"}', toPgArrayLiteral(array('a', 'b"c', 'd\\e')), 'toPgArrayLiteral escapear citattecken och backslash');
+assertSameUnit('true', pgBoolToText('t'), 'pgBoolToText("t") ger "true"');
+assertSameUnit('false', pgBoolToText('f'), 'pgBoolToText("f") ger "false"');
+assertSameUnit('10,20,30,40', pgBoxToText('(10,20),(30,40)'), 'pgBoxToText behåller ordning när x1 <= x2');
+assertSameUnit('10,20,30,40', pgBoxToText('(30,40),(10,20)'), 'pgBoxToText vänder ordning när x1 > x2');
+assertSameUnit('10,20', pgCoordsToText('(10,20)'), 'pgCoordsToText tar bort parenteser');
+assertSameUnit('a,b', pgArrayToText('{a,b}'), 'pgArrayToText tar bort klammerparenteser');
+
+// === Security, CORS, and escaping ===
+assertUnit(isHostInDomain('example.com', 'example.com'), 'isHostInDomain matchar exakt domän');
+assertUnit(isHostInDomain('kartor.example.com', 'example.com'), 'isHostInDomain matchar underdomän');
+assertUnit(isHostInDomain('KARTOR.EXAMPLE.COM', '.example.com.'), 'isHostInDomain är skiftlägesokänslig och trimmar punkter');
+assertUnit(!isHostInDomain('evil-example.com', 'example.com'), 'isHostInDomain avvisar suffix-spoofing');
+assertUnit(!isHostInDomain('example.com', ''), 'isHostInDomain avvisar tom domän');
+
+assertUnit(isOriginAllowed('', array('https://kartor.example.com')), 'isOriginAllowed tillåter tomt ursprung (same-origin)');
+assertUnit(isOriginAllowed('https://anything.test', array('*')), 'isOriginAllowed tillåter allt vid wildcard *');
+assertUnit(isOriginAllowed('https://kartor.example.com/', array('https://kartor.example.com')), 'isOriginAllowed matchar exakt ursprung med avslutande snedstreck');
+assertUnit(!isOriginAllowed('http://kartor.example.com', array('https://kartor.example.com')), 'isOriginAllowed avvisar fel protokoll vid exakt match');
+assertUnit(isOriginAllowed('https://sub.example.com', array('https://*.example.com')), 'isOriginAllowed matchar underdomän med protokoll-wildcard');
+assertUnit(isOriginAllowed('https://example.com', array('https://*.example.com')), 'isOriginAllowed matchar toppdomän med protokoll-wildcard');
+assertUnit(!isOriginAllowed('http://sub.example.com', array('https://*.example.com')), 'isOriginAllowed avvisar http mot https-wildcard');
+assertUnit(isOriginAllowed('http://sub.example.com', array('*.example.com')), 'isOriginAllowed matchar http mot protokolllös wildcard');
+assertUnit(isOriginAllowed('https://sub.example.com', array('*.example.com')), 'isOriginAllowed matchar https mot protokolllös wildcard');
+assertUnit(!isOriginAllowed('https://evil-example.com', array('*.example.com')), 'isOriginAllowed avvisar spoofing mot wildcard');
+assertUnit(!isOriginAllowed("https://example.com\r\nX-Injected: 1", array('*')), 'isOriginAllowed avvisar CRLF-injektion');
+
+$_SERVER['HTTP_HOST'] = 'kartor.example.com';
+assertUnit(isSafeReturnUrl('/adm/manage.php'), 'isSafeReturnUrl tillåter relativ sökväg');
+assertUnit(isSafeReturnUrl('https://kartor.example.com/karta'), 'isSafeReturnUrl tillåter samma host');
+assertUnit(!isSafeReturnUrl('https://evil.test/phish'), 'isSafeReturnUrl avvisar extern host');
+assertUnit(!isSafeReturnTo('/relativ'), 'isSafeReturnTo kräver host');
+assertUnit(isSafeReturnTo('https://kartor.example.com/karta'), 'isSafeReturnTo tillåter absolut URL när trustedDomain är tomt');
+
+assertSameUnit('&lt;b&gt;&quot;a&#039;b&quot;&amp;&lt;/b&gt;', escapeHtml('<b>"a\'b"&</b>'), 'escapeHtml escapear HTML-tecken och citattecken');
+$alertJs = buildErrorAlertJs('Ogiltig säkerhetstoken </script>');
+assertUnit(strpos($alertJs, '</script>') === false, 'buildErrorAlertJs escapear </script>');
+assertUnit(strpos($alertJs, 'window.onload=function(){alert(') === 0, 'buildErrorAlertJs returnerar onload-alert');
+
+assertUnit(validateMapStateId('550e8400-e29b-41d4-a716-446655440000'), 'validateMapStateId accepterar giltigt UUID');
+assertUnit(!validateMapStateId('inte-ett-uuid'), 'validateMapStateId avvisar ogiltigt id');
+
+// === Text and XML helpers ===
+assertSameUnit('Åäö', mbUcfirst('åäö'), 'mbUcfirst hanterar UTF-8 åäö');
+assertSameUnit('', mbUcfirst(''), 'mbUcfirst hanterar tom sträng');
+
+if (function_exists('simplexml_load_string')) {
+    $qgs = simplexml_load_string(
+        '<qgis><layer-tree-group name="root">'
+        . '<layer-tree-layer name="vagar" providerKey="postgres" source="dbname=\'gis\' host=db table=&quot;public&quot;.&quot;vagar&quot; (geom)"/>'
+        . '<layer-tree-layer name="wms" providerKey="wms" source="url=http://example.test"/>'
+        . '</layer-tree-group></qgis>'
+    );
+    assertUnit($qgs instanceof SimpleXMLElement, 'Test-QGS XML tolkades');
+    if ($qgs instanceof SimpleXMLElement) {
+        assertSameUnit(array('gis.public.vagar'), array_values(tablesFromQgsXml($qgs)), 'tablesFromQgsXml extraherar postgis-tabell');
+        assertSameUnit(array('gis.public.vagar'), array_values(tablesFromQgsXml($qgs, 'vagar')), 'tablesFromQgsXml filtrerar på lagernamn');
+    }
+}
+
+// === Export bounding box ===
+$bbox = exportBoundingBox('100,200,300,300', false, 1000);
+assertUnit(is_array($bbox), 'exportBoundingBox returnerar array för giltig rektangel');
+if (is_array($bbox)) {
+    assertSameUnit(1000, $bbox['width'], 'exportBoundingBox sätter width till longestSide när bredd >= höjd');
+    assertSameUnit(500.0, $bbox['height'], 'exportBoundingBox räknar ut proportionerlig height');
+}
+assertSameUnit(null, exportBoundingBox('100,200,100,200', false, 1000), 'exportBoundingBox returnerar null för tom utbredning');
+assertSameUnit(null, exportBoundingBox('abc,1,2,3', false, 1000), 'exportBoundingBox returnerar null för icke-numeriska värden');
+
+// === News helpers ===
+$rawNews = array(
+    array('new_id' => '1', 'abstract' => 'Nyhet 1', 'text' => 'Text 1', 'reads' => '{alice}', 'deletes' => '{}', 'date' => '2026-01-01'),
+    array('new_id' => '2', 'abstract' => 'Nyhet 2', 'text' => 'Text 2', 'reads' => '{}', 'deletes' => '{alice}', 'date' => '2026-01-02'),
+    array('new_id' => '3', 'abstract' => 'Nyhet 3', 'text' => 'Text 3', 'reads' => '{}', 'deletes' => '{}', 'date' => '2026-01-03'),
+);
+$aliceNews = userNews('alice', $rawNews);
+assertSameUnit(2, count($aliceNews), 'userNews filtrerar bort användarens raderade nyheter');
+$selected = selectNew($aliceNews, '3');
+assertSameUnit('Nyhet 3', is_array($selected) ? $selected['abstract'] : null, 'selectNew hittar rätt nyhet');
+
+ob_start();
+testUnread('alice', $aliceNews);
+$unreadOut = ob_get_clean();
+assertSameUnit('true', $unreadOut, 'testUnread ger true när oläst nyhet finns');
+
+ob_start();
+testUnread('alice', array($aliceNews[0]));
+$readOut = ob_get_clean();
+assertSameUnit('false', $readOut, 'testUnread ger false när alla nyheter är lästa');
+
+echo "Enhetstester klara: {$passed} godkända, {$failed} misslyckade.\n";
+exit($failed > 0 ? 1 : 0);

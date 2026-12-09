@@ -41,7 +41,7 @@ function createMapState($dbh): never
                    parse_url($referer, PHP_URL_PATH);
     }
 
-    // Generera UUID v4 med kryptografiskt säker slump – kompatibelt med character varying
+    // Generate UUID v4 with cryptographically secure randomness – compatible with character varying
     $bytes = random_bytes(16);
     $bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
     $bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);

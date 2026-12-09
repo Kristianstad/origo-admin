@@ -3,13 +3,13 @@
 multiselect.php
  ├─ includeDirectory("./functions/common")
  ├─ dbh()                                    [common]
- ├─ tolkar $_GET['table'] i formatet "textareaId::tabell:aktuellaVärden"
- ├─ validerar tabell mot multiselectables.php, tableAliases.php och allowlistan
- ├─ allFromTable($dbh, $configSchema, $table)   [common] → hämtar tillåtna rader
- ├─ toSwedish($table)                        [common] → rubrik på svenska
- ├─ includeDirectory("./js-functions/multiselect")  → klistrar in modulens JS-filer inline i <script>
- ├─ renderUtilityHead($currentSkin, 'multiselect')   → skriver modul- och common.css samt gemensamma utility-JS
- └─ renderar HTML: <select> + knappar, med korta anrop till JS-funktionerna
+ ├─ parses $_GET['table'] in the format "textareaId::table:currentValues"
+ ├─ validates table against multiselectables.php, tableAliases.php, and the allowlist
+ ├─ allFromTable($dbh, $configSchema, $table)   [common] → fetches allowed rows
+ ├─ toSwedish($table)                        [common] → heading in Swedish
+ ├─ includeDirectory("./js-functions/multiselect")  → inlines the module's JS files inside <script>
+ ├─ renderUtilityHead($currentSkin, 'multiselect')  → outputs module and common.css plus shared utility JS
+ └─ renders HTML: <select> + buttons, with short calls to the JS functions
 */
 
 // Tell browsers to not cache response
@@ -71,7 +71,7 @@ $currentValueEsc     = htmlspecialchars($currentValue, ENT_QUOTES, 'UTF-8');
 $dataSortedValuesEsc = htmlspecialchars($dataSortedValues, ENT_QUOTES, 'UTF-8');
 $headerEsc           = htmlspecialchars($header, ENT_QUOTES, 'UTF-8');
 
-// === Början av sidan ===
+// === Start of page ===
 echo <<<HTML
 <!DOCTYPE html>
 <html>

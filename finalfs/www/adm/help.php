@@ -28,7 +28,7 @@ pg_close($dbh);
 
 $content .= '<br style="clear:both"><div class="helpCloseButton">'.renderCloseButton().'</div>';
 
-// === Början av sidan ===
+// === Start of page ===
 echo <<<HTML
 <!DOCTYPE html>
 <html>

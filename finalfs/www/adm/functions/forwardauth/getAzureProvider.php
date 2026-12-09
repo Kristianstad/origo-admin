@@ -4,7 +4,7 @@ require_once('../../composer/oauth2-azure/autoload.php');
 require_once('../../composer/oauth2-client/autoload.php');
 
 /**
- * Returnerar en konfigurerad Azure Provider
+ * Returns a configured Azure Provider
  */
 function getAzureProvider()
 {
@@ -16,7 +16,7 @@ function getAzureProvider()
         'tenant'                  => $azureConfig['tenant'] ?? 'common',
         'scopes'                  => $azureConfig['scopes'],
         
-        // Tvinga Microsoft Graph (viktigt!)
+        // Force Microsoft Graph (important!)
         'urlAPI'                  => 'https://graph.microsoft.com/',
         'defaultEndPointVersion'  => \TheNetworg\OAuth2\Client\Provider\Azure::ENDPOINT_VERSION_2_0,
     ]);

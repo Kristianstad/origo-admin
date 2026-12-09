@@ -1,6 +1,6 @@
 <?php
 /**
- * Hjälpfunktion för att rensa auth-session. Används av initUserLdap.
+ * Helper function to clear the auth session. Used by initUserLdap.
  */
 function clearAuthSession(): void
 {

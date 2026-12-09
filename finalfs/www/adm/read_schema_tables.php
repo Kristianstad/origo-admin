@@ -38,7 +38,7 @@ $dbh = dbh($connectionString);
 unset($connectionString);
 
 foreach (tableNamesFromSchema($dbh, $schema) as $tableName) {
-    // Använd parametriserad SQL för att undvika SQL-injection
+    // Use parameterized SQL to avoid SQL injection
     $tableId = $database . '.' . $schema . '.' . $tableName;
     $sql = "INSERT INTO {$configSchema}.tables(table_id) VALUES ($1) ON CONFLICT (table_id) DO NOTHING;";
     $result = pg_query_params($dbh_config, $sql, [$tableId]);
