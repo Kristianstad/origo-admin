@@ -89,9 +89,11 @@ jobs:
 
       - name: Install matthiasmullie/minify for writeConfig smoke test
         run: |
-          mkdir -p /tmp/minify-build finalfs/www/composer
+          mkdir -p /tmp/minify-build finalfs/composer
           composer --working-dir=/tmp/minify-build require --no-interaction --ignore-platform-reqs matthiasmullie/minify
-          mv /tmp/minify-build/vendor finalfs/www/composer/minify
+          mv /tmp/minify-build/vendor finalfs/composer/minify
+          sudo mkdir -p /www/maps
+          sudo chown -R "$USER:$USER" /www
 
       - name: Initialize PostgreSQL schema
         env:

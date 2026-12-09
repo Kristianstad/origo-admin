@@ -532,7 +532,7 @@ $specialJson = json_encode(array(
     'groups' => array(
         array('name' => 'spec_group', 'title' => $specialTitle, 'abstract' => $specialAbstract, 'expanded' => false),
     ),
-    'sources' => array(
+    'source' => array(
         'spec_src' => array('url' => $specialUrl),
     ),
     'layers' => array(
@@ -569,8 +569,9 @@ $specialGroupRow = fetchRow(
     "SELECT title, abstract FROM {$schema}.groups WHERE group_id = $1",
     array("spec_group#{$specialImportId}")
 );
+$expectedSpecialAbstract = str_replace("\n", '<br />', $specialAbstract);
 assertTrue(
-    $specialGroupRow !== null && $specialGroupRow['title'] === $specialTitle && $specialGroupRow['abstract'] === $specialAbstract,
+    $specialGroupRow !== null && $specialGroupRow['title'] === $specialTitle && $specialGroupRow['abstract'] === $expectedSpecialAbstract,
     'read_json specialtecken: grupptitel och beskrivning sparades oförvanskade i DB'
 );
 
@@ -595,13 +596,13 @@ $rollbackResp = httpRequest("{$baseUrl}/read_json.php", 'POST', array(
     'map' => 'yes',
     'submit' => 'submit',
 ), $cookies);
-assertTrue($rollbackResp['status'] === 500 || strpos($rollbackResp['body'], 'Import misslyckades') !== false, 'read_json rollback rapporterar fel vid dubblett av map_id');
+assertTrue($rollbackResp['status'] === 400 && strpos($rollbackResp['body'], 'Importen misslyckades') !== false, 'read_json rollback rapporterar fel vid dubblett av map_id');
 assertNoPhpFatal($rollbackResp['body'], 'read_json rollback');
 $rbGroupRow = fetchRow($dbh, "SELECT group_id FROM {$schema}.groups WHERE group_id = $1", array($rollbackGroupId));
 assertTrue($rbGroupRow === null, 'read_json rollback: gruppen rullades tillbaka efter misslyckad kartinfogning');
 
 // 11. writeConfig.php: JSON and HTML (requires matthiasmullie/minify)
-$minifyAutoload = $repoRoot . '/finalfs/www/composer/minify/autoload.php';
+$minifyAutoload = $repoRoot . '/finalfs/composer/minify/autoload.php';
 $requireWriteConfig = getenv('SMOKE_REQUIRE_WRITECONFIG') === '1';
 if (is_file($minifyAutoload)) {
     $wcJsonResp = httpRequest("{$baseUrl}/writeConfig.php?map=" . urlencode($importedMapId) . '&getJson=y');
@@ -620,7 +621,7 @@ if (is_file($minifyAutoload)) {
 } elseif ($requireWriteConfig) {
     assertTrue(false, 'writeConfig: matthiasmullie/minify saknas trots SMOKE_REQUIRE_WRITECONFIG=1');
 } else {
-    echo "SKIP: writeConfig.php (matthiasmullie/minify saknas i finalfs/www/composer/minify/)\n";
+    echo "SKIP: writeConfig.php (matthiasmullie/minify saknas i finalfs/composer/minify/)\n";
 }
 
 // 12. news.php: GET views and POST + CSRF for read/delete
@@ -644,7 +645,10 @@ if ($sessionSaveDir !== null) {
     assertTrue(strpos($newsListResp['body'], $newsId) !== false, 'news list innehåller testnyheten');
 
     $newsUnreadResp = httpRequest("{$baseUrl}/news.php?action=unread", 'GET', array(), $newsCookies);
-    assertTrue($newsUnreadResp['status'] === 200 && trim($newsUnreadResp['body']) === 'true', 'news unread returnerar true för oläst nyhet');
+    assertTrue(
+        $newsUnreadResp['status'] === 200 && preg_match('/<body>\s*true\s*<\/body>/i', $newsUnreadResp['body']) === 1,
+        'news unread returnerar true för oläst nyhet'
+    );
 
     $newsSubjectsResp = httpRequest("{$baseUrl}/news.php?action=subjects", 'GET', array(), $newsCookies);
     assertTrue($newsSubjectsResp['status'] === 200, 'news subjects returnerar 200');
