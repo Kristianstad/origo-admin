@@ -1,82 +1,69 @@
-# Instruktioner för utveckling och AI-agenter
+# Development and AI Agent Instructions
 
-Den här filen samlar bestående repokontext och arbetssätt för personer och AI-agenter som bidrar till Origo-admin. Den är en startpunkt, inte en ersättning för modulernas dokumentation. Håll den uppdaterad när arkitektur eller arbetsflöden ändras; lägg inte in hemligheter, kompletta samtalsloggar eller tillfälliga felsökningsanteckningar.
+Durable repository context and working conventions for contributors and AI agents working on Origo-admin. This is a starting point, not a replacement for module docs. Keep it updated when architecture or workflows change; do not include secrets, chat logs, or temporary debugging notes. Keep `AGENTS.md` and `.agents/skills/*/SKILL.md` in concise English, preserving Swedish trigger keywords in skill `description` fields and repo-specific Swedish terms.
 
-## Projektöversikt
+## Project Overview
 
-- Repot bygger administrationsverktyget för Origo och en Docker-avbild. Runtime-struktur och moduler beskrivs i `docs/www/adm/OVERVIEW.md` och `docs/www/adm/ARCHITECTURE.md`; kontrollera `Dockerfile` för aktuella runtime-beroenden.
-- Modulernas egna dokument i `docs/www/adm/` är den kanoniska referensen för lokala flöden och beteenden.
-- Håll Docker-buildcontexten begränsad med `.dockerignore`; exkludera utvecklarfiler utan att ignorera nödvändiga byggindata eller runtime-filer.
-- Avbilden bygger på ramverket [Secure and Minimal](https://github.com/Kristianstad/secure_and_minimal) (SaM) via basavbilderna `nginx` och `origo`. `Dockerfile` följer SaM:s mall: ändra bara ARG- och ENV-blocken, inte blocken märkta `Generic template (don't edit)`. `ALPINE_VERSION` väljer SaM-taggarna. Ramverkets beteende kan inte verifieras lokalt; läs dess README innan du ändrar bygg- eller startsteg.
-- Innehållet i `finalfs/` kopieras till avbildens rot (`finalfs/www` blir `/www`). Startprocessen är uppdelad i stage1–3; repot äger bara stage3 (`finalfs/start/stage3/`, körs i filnamnsordning, därför tresiffrigt prefix) och egna funktioner i `finalfs/start/functions/`. Stage3-skripten körs som root med begränsade capabilities och får variabler och SaM-funktioner från stage2 (se kommentaren överst i varje skript).
-- Inställningar som ska kunna sättas vid körning är `VAR_*`-variabler: SaM kastar miljövariabler utan `VAR_`-prefix vid uppstart. `VAR_*`-namn som slutar på `_DIR` eller `_FILE` tolkas som sökvägar och skapas automatiskt.
-- Huvudprocessen körs som `VAR_LINUX_USER` (`postgres`) utan capabilities. Nya körbara filer och skrivbara sökvägar måste deklareras i `Dockerfile` (`EXECUTABLES`, `STARTUPEXECUTABLES`, `LINUXUSEROWNED`, `GID0WRITABLES`) eller omfattas av SaM:s regler för sökvägs-`VAR_*`.
+- Builds the Origo administration tool and its Docker image. See `docs/www/adm/OVERVIEW.md` and `docs/www/adm/ARCHITECTURE.md` for runtime structure and modules, and `Dockerfile` for current runtime dependencies.
+- Module docs in `docs/www/adm/` are the canonical reference for local flows and behavior.
+- Keep the Docker build context minimal via `.dockerignore` (exclude dev files without ignoring build inputs or runtime files).
+- Based on [Secure and Minimal](https://github.com/Kristianstad/secure_and_minimal) (SaM) via the `nginx` and `origo` base images. In `Dockerfile`, edit only `ARG` and `ENV` blocks—never blocks marked `Generic template (don't edit)`. `ALPINE_VERSION` selects SaM tags. SaM behavior cannot be verified locally; read its README before changing build or startup steps.
+- `finalfs/` is copied to the image root (`finalfs/www` -> `/www`). Startup has stages 1–3; this repo owns only stage3 (`finalfs/start/stage3/`, run in filename order via 3-digit prefixes) and custom functions in `finalfs/start/functions/`. Stage3 scripts run as root with reduced capabilities and inherit variables/SaM functions from stage2 (see each script's header comment).
+- Runtime configuration uses `VAR_*` environment variables (SaM strips all others at startup). `VAR_*` names ending in `_DIR` or `_FILE` are treated as paths and created automatically.
+- The main process runs as `VAR_LINUX_USER` (`postgres`) with no capabilities. Declare new executables and writable paths in `Dockerfile` (`EXECUTABLES`, `STARTUPEXECUTABLES`, `LINUXUSEROWNED`, `GID0WRITABLES`) or via path `VAR_*` rules.
 
-## Övergripande utvecklingsmål
+## Goals and Scope
 
-- Referensdokumentationen ska ge utvecklare och AI en gemensam, korrekt bild av applikationen. En modulbeskrivning ska göra det möjligt att börja arbeta avgränsat i den modulen utan att först läsa hela kodbasen.
-- Förenkla och dela upp koden stegvis så att den blir lättare att följa visuellt och språkligt, även för en mindre erfaren utvecklare. Prioritera tydliga flöden och små, sammanhållna funktioner framför mekanisk uppdelning.
-- Håll lösningar generiska där möjligt.
-- Använd abstraktioner som gör koden mer logisk och lättläst. Abstraktioner ska göra flödet enklare, inte mer komplicerat.
-- Undvik nya PHP-globals; skicka beroenden via parametrar, returvärden eller en tydlig kontextarray.
-- Gör refaktorering i små, verifierbara steg.
+- Keep reference docs accurate so developers and AI can work in a single module without reading the whole codebase. Verify docs against code before editing; distinguish verified code from external integrations absent from this repo.
+- Simplify code incrementally into small, cohesive, generic functions with clear flows and helpful abstractions. Avoid new PHP globals; pass dependencies via parameters, return values, or a context array.
+- Keep changes strictly within the requested scope: no unrelated cleanup and no unrequested public contract or schema changes.
 
-## Avgränsning och källor
+## Workflow
 
-- Den här filen innehåller stabila, gemensamma principer och vägvisning. Aktuellt beteende, schemastruktur, säkerhetsobservationer och UI-detaljer hör hemma i respektive modulreferens.
-- Verifiera modulbeskrivningar mot koden innan ändring. Om implementationen saknas i repot ska dokumentationen skilja känd integration från sådant som inte kan verifieras här.
-- Håll ändringar inom önskat beteende och nödvändig närliggande dokumentation. Utöka inte uppgiften med orelaterad städning; ändra inte publika kontrakt eller schema utanför önskemålet.
+1. Locate the code that owns the behavior (entry point, helper, stylesheet, or DB function).
+2. Read immediate callers and the module's reference doc before changing a public flow.
+3. Update matching module docs (`docs/DOCUMENTATION_GUIDE.md`) in the same change whenever behavior changes or is clarified. Keep existing file-header comments (purpose, flow, dependencies) in sync; do not add boilerplate headers to files that lack them.
+4. Make the smallest change that meets the request. Preserve existing APIs, POST names, `command` values, hidden fields, and confirmations unless explicitly asked to change them.
+5. Validate before finishing (`.agents/skills/verify-changes/SKILL.md`). Only commit/push when explicitly requested (`.agents/skills/commit-push/SKILL.md`).
 
-## Dokumentationsprinciper
+## Code Conventions and Security
 
-Modulernas `.md`-filer är teknisk referens, inte arbetslogg. Läs `docs/DOCUMENTATION_GUIDE.md` innan du skriver eller ändrar dokumentation. Använd `.agents/skills/docs-sync-audit/SKILL.md` för att granska om dokumentationen stämmer med koden.
+- Follow local style; avoid broad reformatting or unrelated refactoring.
+- Write all comments in PHP and JavaScript files in English.
+- Use parameterized SQL values. Validate or allow-list dynamic table and column names.
+- Prefer parameter and return types on new/changed functions, but omit them if they hinder simplification or generalization. DB values are strings or `NULL`, so use nullable types or `mixed` as needed. Use `declare(strict_types=1)` in new files and pure helpers, not in entry points or files mixing HTML and DB data.
+- Name PHP helpers in `camelCase`. Indent PHP, JS, and CSS with 4 spaces (`.editorconfig`; see `.agents/skills/indent-normalize/SKILL.md`).
+- **File structure** (enforced by `tests/checkConventions.php`; details/exceptions in `ARCHITECTURE.md` section "Strukturregler"):
+  - Each helper lives in its own file matching the function name: PHP in `functions/<main>/` or `functions/common/`; JS in `js-functions/<main>/` or `js-functions/common/`.
+  - A main file may only use helpers from its own folder, `common`, and server Composer packages.
+  - Each file in `constants/` contains exactly one variable definition matching the filename (comments allowed). Document new/changed constants in `docs/www/adm/constants.md` (checked by `docsDrift.php`; also in `README.md` if env-configurable) and add them to `phpstan.neon` if loaded via relative `require`.
+- Use `.agents/skills/poka-yoke/SKILL.md` to audit new entry points, forms, or input handling.
+- Preserve escaping and same-origin checks for `postMessage`. Follow existing form structure; never nest HTML `<form>` elements.
+- Prefer `json_encode()` and existing helpers. Check `ARCHITECTURE.md` and module docs for local include, target, and POST patterns.
+- Treat user text as UTF-8 and use multibyte-safe functions (see `docs/www/adm/common.md`).
+- Text files always use LF line endings, including on Windows (via `.gitattributes`). Startup scripts in `finalfs/start/` run on Alpine and break on CRLF. Never change existing files' line endings except via `.gitattributes`.
+- **Trust model:** Admins are trusted and deployers restrict access to `/adm`. Admin-authored HTML (help texts, news) is therefore output unescaped, and connection strings are stored in plaintext. Data from other sources (query parameters, public endpoints, imported data) must still be escaped and validated.
 
-## Börja här
+## History, Schema, and UI
 
-1. Identifiera den kod som faktiskt äger beteendet: entry point, helper, stylesheet eller databasfunktion.
-2. Läs närmaste anropare och befintlig modul-dokumentation innan du ändrar ett publikt flöde.
-3. När en kodändring ändrar eller förtydligar beteende, uppdatera motsvarande modul-dokumentation i samma ändring. Om en berörd fil har en inledande kommentar som beskriver dess syfte, flöde eller beroenden, håll även den kommentaren uppdaterad. Lägg inte till standardkommentarer i filer som saknar en sådan.
-4. Gör den minsta ändring som uppfyller önskemålet. Bevara befintliga API:er, POST-namn, command-värden, hidden fields och bekräftelser om de inte uttryckligen ska ändras.
-5. Validera den berörda ytan innan du avslutar; följ `.agents/skills/verify-changes/SKILL.md`. Commit/push görs bara när användaren uttryckligen ber om det; följ då `.agents/skills/commit-push/SKILL.md`.
+- **History & Schema:** Read `docs/www/adm/manage.md` before changing history, snapshots, restore, target mapping, or snapshot form fields; verify current schema and call flow in code.
+- **UI, JS & CSS:** Do not put non-trivial or reusable JS in PHP strings, heredocs, or HTML attributes; place named functions in `js-functions/<module>/`. Read `docs/UI_CONVENTIONS.md` before changing buttons, forms, stylesheets, JS, or iframe (`topFrame`) flows.
 
-## Kodkonventioner och säkerhet
+## Verification
 
-- Följ lokal kodstil och gör minsta ändring som löser uppgiften; undvik bred formattering och orelaterad refaktorering.
-- Skriv alla kommentarer i PHP- och JavaScript-filer på engelska.
-- Använd parametriserade SQL-värden. Dynamiska tabell- och kolumnnamn ska väljas eller valideras mot en tillåten uppsättning.
-- Nya och ändrade funktioner bör få parameter- och returtyper i vanligt läge, men det är en riktlinje, inte en strikt regel: utelämna typer om de försvårar förenkling eller generalisering av koden. Databasvärden är strängar eller `NULL`, så använd nullbara typer eller `mixed` där det behövs. `declare(strict_types=1)` används i nya filer och i rena hjälpfiler, inte i entry points eller filer som blandar HTML och databasdata.
-- PHP-hjälpfunktioner namnges i `camelCase`.
-- Indentera PHP, JS och CSS med 4 mellanslag (inte tabbar), enligt `.editorconfig`. Kontrollera och normalisera med `.agents/skills/indent-normalize/SKILL.md`.
-- Filstruktur (kontrolleras automatiskt av `tests/checkConventions.php`; detaljer och undantag i `ARCHITECTURE.md`, avsnittet "Strukturregler"): varje hjälpfunktion ligger i en egen fil med samma namn som funktionen, både för PHP (`functions/<huvudfil>/` eller `functions/common/`) och för JavaScript (`js-functions/<huvudfil>/` eller `js-functions/common/`). En huvudfil får bara använda hjälpfiler från sin egen mapp, `common` och Composer-tillägg på servern. Varje fil i `constants/` innehåller exakt en variabeldefinition med samma namn som filen (kommentarer är tillåtna). Nya eller ändrade konstanter dokumenteras i `docs/www/adm/constants.md` (kontrolleras av `docsDrift.php`; även i `README.md` om de är tänkta att konfigureras per miljö) samt läggs till i `phpstan.neon` om de läses via relativ `require`.
-- Använd `.agents/skills/poka-yoke/SKILL.md` för att granska nya entry points, formulär eller indatahantering efter faror och för att göra fel omöjligt via struktur.
-- Bevara korrekt escaping och samma-origin-kontroller för `postMessage`. Följ befintlig formulärstruktur; HTML-formulär får inte nästlas.
-- Föredra `json_encode()` för JSON och återanvänd befintliga helpers. Läs `ARCHITECTURE.md` och modulreferensen för lokala include-, target- och POST-mönster.
-- Behandla användartext som UTF-8 och använd multibyte-medvetna funktioner för teckenbaserad textbearbetning. Se `common.md` för gemensamma helpers.
-- Textfiler har alltid Unix-radslut (LF), även i arbetskatalogen på Windows; det styrs av `.gitattributes`. Startskripten i `finalfs/start/` körs på Alpine och fungerar inte med CRLF. Ändra inte radslut i befintliga filer annat än via `.gitattributes`.
-- Förutsättningen är att administratörer är betrodda och att den som installerar verktyget begränsar åtkomsten till `/adm`. Administratörsskriven HTML (till exempel hjälptexter och nyheter) skrivs därför ut utan escaping, och anslutningssträngar lagras i klartext. Data från andra källor (frågeparametrar, publika endpoints, importerad data) ska ändå escapas och valideras.
+- Run local checks per `.agents/skills/verify-changes/SKILL.md` (`verifyChanges.php`, `tests/unit.php`, `tests/checkConventions.php`, `docsDrift.php`, and local PHPStan if installed).
+- For UI changes, verify the browser flow and stylesheets. For DB behavior, use Docker with `compose.dev.yml` to run `tests/smoke.php` and the UI.
+- CI (`.github/workflows/ci.yml`) runs `php -l`, `tests/checkConventions.php`, `docsDrift.php`, `tests/unit.php`, PHPStan (`phpstan.neon`, level 3), and PostgreSQL `tests/smoke.php` (import, CRUD, undo/redo, `writeConfig.php`, `news.php`, `mapstate.php`).
+- Use `.agents/skills/docs-sync-audit/SKILL.md` for doc audits and `.agents/skills/test-gap-audit/SKILL.md` for test-gap mapping.
+- Report any checks that could not be run; editor diagnostics do not replace runtime checks.
 
-## Historik och schemaändringar
+## Reference Documentation
 
-Historik, snapshots, restore och kopplingen till konfigurationsschema beskrivs i `docs/www/adm/manage.md`. Läs den referensen innan du ändrar historikfunktioner, target-mappning eller formulärfält som ingår i snapshots; verifiera alltid nuvarande schema och anropsflöde i koden.
-
-## UI, JavaScript och stilmallar
-
-Lägg inte längre eller återanvändbar JavaScript-logik i PHP-strängar, heredocs eller HTML-attribut; placera den i `js-functions/<modul>/` som namngivna funktioner. Läs `docs/UI_CONVENTIONS.md` innan du ändrar knappar, formulär, stilmallar, JavaScript eller iframe-flöden (`topFrame`).
-
-## Verifiering
-
-- Kör lokala kontroller enligt `.agents/skills/verify-changes/SKILL.md` (`verifyChanges.php`, `tests/unit.php`, `tests/checkConventions.php`, `docsDrift.php` och PHPStan om det finns lokalt).
-- För UI-ändringar, kontrollera det faktiska browserflödet och relevanta stilmallar. För databasspecifikt beteende kan `compose.dev.yml` användas lokalt med Docker för att köra `tests/smoke.php` och gränssnittet.
-- CI-workflowet `.github/workflows/ci.yml` kör `php -l`, konventionskontroller (`tests/checkConventions.php`), dokumentationsdrift (`docsDrift.php`), enhetstester (`tests/unit.php`), PHPStan (`phpstan.neon`, nivå 3) och ett PostgreSQL-smoke-test (`tests/smoke.php`) för import, CRUD, ångra/gör om, `writeConfig.php`, `news.php` och `mapstate.php`. Använd `.agents/skills/test-gap-audit/SKILL.md` för att kartlägga vad som fortfarande saknar tester.
-- Redovisa kontroller som inte gick att köra; editor-diagnostik ersätter inte en saknad runtime-kontroll.
-
-## Dokumentation att läsa vid behov
-
-- `docs/DOCUMENTATION_GUIDE.md` – riktlinjer för att skriva och ändra dokumentation.
-- `docs/UI_CONVENTIONS.md` – konventioner för UI, JavaScript, stilmallar och iframe-flöden.
-- `docs/www/adm/OVERVIEW.md` – modulkarta.
-- `docs/www/adm/ARCHITECTURE.md` – gemensamma arkitekturmönster och target-modell.
-- `docs/www/adm/SCHEMA.md` – tabeller, primärnycklar, array-kolumner och historikrelationer i konfigurationsdatabasen.
-- `docs/www/adm/manage.md` – CRUD-flöden, formulärbyggstenar, POST-kommandon, undo/redo och restore.
-- Övriga `docs/www/adm/*.md` – modulernas detaljer, till exempel `authorization.md`, `read_json.md`, `writeConfig.md` och `multiselect.md`.
-- `docs/DEVELOPMENT_PLAN.md` – planerat förbättringsarbete. Lägg nya förbättringsidéer och uppskjutna åtgärder där, inte som önskelistor i modulreferenserna; ta bort punkter när de är genomförda.
+- `docs/DOCUMENTATION_GUIDE.md` – rules for writing/updating docs (reference docs, not changelogs).
+- `docs/UI_CONVENTIONS.md` – UI, JS, CSS, and iframe conventions.
+- `docs/www/adm/OVERVIEW.md` – module map.
+- `docs/www/adm/ARCHITECTURE.md` – shared architecture patterns and target model.
+- `docs/www/adm/SCHEMA.md` – config DB tables, primary keys, array columns, and history relations.
+- `docs/www/adm/manage.md` – CRUD flows, form builders, POST commands, undo/redo, and restore.
+- Other `docs/www/adm/*.md` – module details (e.g. `authorization.md`, `read_json.md`, `writeConfig.md`, `multiselect.md`).
+- `docs/DEVELOPMENT_PLAN.md` – planned improvements; put deferred ideas here (not in module docs) and remove completed items.

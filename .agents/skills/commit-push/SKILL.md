@@ -1,18 +1,18 @@
 ---
 name: commit-push
-description: 'Committa och pusha ändringar i Origo-admin-repot. Använd när användaren ber om commit, push eller "commit och push". Avgränsar vad som stage:as, kontrollerar radslut och diff och pushar till origin.'
+description: 'Commit and push changes in the Origo-admin repo (committa och pusha). Use when the user explicitly asks to commit, push, or "commit och push". Scopes staging, checks line endings and diffs, and pushes to origin.'
 ---
 
-# Commit och push
+# Commit and Push
 
-Kör bara när användaren uttryckligen ber om commit och/eller push.
+Run only when the user explicitly asks to commit and/or push.
 
-## Procedur
+## Procedure
 
-1. Kör `git status --short`, `git status -sb` och `git diff --stat`. Läs diffen för filer som ser orelaterade ut (till exempel enbart ändrade radslut eller avslutande radbrytning).
-2. Stage:a endast filer som hör till uppgiften, med uttryckliga sökvägar. Använd inte `git add -A` eller `git add .`. Nämn orelaterade ändringar för användaren och lämna dem ostage:ade om användaren inte ber om dem.
-3. Kör skillen `.agents/skills/verify-changes/SKILL.md` (PHP-syntax, LF-radslut, `git diff --check`). På Windows kan nya filer skrivas med CRLF; normalisera dem innan stage med `--fix-new-eol`.
-4. Kör `git diff --cached --check` efter stage och redovisa kontroller som inte kunde köras.
-5. Skriv ett kort commit-meddelande på svenska i imperativ eller beskrivande form, i samma stil som `git log` (till exempel "Samla gemensamma CSS-regler").
-6. `git commit -m "<meddelande>"`, sedan `git push origin <aktuell branch>`. Använd inte `--force` eller `--no-verify`.
-7. Bekräfta med `git status -sb` att branchen är synkad och redovisa commit-hash samt vad som lämnades ostage:at.
+1. Run `git status --short`, `git status -sb`, and `git diff --stat`. Inspect diffs for files that look unrelated (e.g. only EOL or trailing-newline changes).
+2. Stage only task-related files using explicit paths. Never use `git add -A` or `git add .`. Mention unrelated changes to the user and leave them unstaged unless requested.
+3. Run `.agents/skills/verify-changes/SKILL.md` (PHP syntax, LF line endings, `git diff --check`). On Windows, normalize new CRLF files before staging with `--fix-new-eol`.
+4. Run `git diff --cached --check` after staging and report any checks that could not be run.
+5. Write a short commit message **in Swedish** (imperative or descriptive, matching `git log`, e.g. `"Samla gemensamma CSS-regler"`).
+6. Run `git commit -m "<message>"`, then `git push origin <current-branch>`. Never use `--force` or `--no-verify`.
+7. Confirm sync with `git status -sb` and report the commit hash plus any files left unstaged.

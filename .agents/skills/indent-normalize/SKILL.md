@@ -1,30 +1,30 @@
 ---
 name: indent-normalize
-description: 'Kontrollera och normalisera indentering i Origo-admin-repot till 4 mellanslag i PHP, JS och CSS. Använd när användaren ber om att städa upp eller göra stilen enhetlig, när inledande tabbar och mellanslag blandas, efter att nya filer lagts till, eller före en formateringscommit. Skriptet är skrivskyddat utan --fix, rör inte innehåll i strängar, heredocs eller inline-HTML och kontrollerar att PHP-koden är oförändrad.'
+description: 'Check and normalize indentation to 4 spaces in PHP, JS, and CSS in Origo-admin (normalisera indentering, städa upp, enhetlig stil, tabbar och mellanslag). Use after adding files or before a formatting commit. Read-only without --fix; preserves strings, heredocs, and inline HTML and verifies PHP tokens stay unchanged.'
 ---
 
-# Normalisera indentering
+# Normalize Indentation
 
-Standard: 4 mellanslag per nivå i PHP, JS och CSS (se `.editorconfig`), toppnivåkod direkt i kolumn 1 efter `<?php` och avslutande radbrytning (LF). Skriptet ersätter inledande tabbar med mellanslag, tar bort extra grundindentering i rena PHP-filer och lägger till saknad slutradbrytning; det ändrar inte radlängd, radslut eller annan formatering.
+Standard: 4 spaces per level in PHP, JS, and CSS (`.editorconfig`), top-level PHP in column 1 after `<?php`, and trailing LF newline. The script converts leading tabs to spaces, removes extra base indentation in pure PHP files, and adds missing trailing newlines without altering line length, EOL style, or other formatting.
 
-## Regler
+## Rules
 
-- Kör alltid utan `--fix` först och redovisa omfattningen. En ändring av indentering berör många rader och förstör `git blame` om den blandas med annat.
-- Lägg formateringsändringar i en egen commit, utan funktionsändringar. Stage:a explicita sökvägar enligt `.agents/skills/commit-push/SKILL.md`.
-- Normalisera bara filer som inte har pågående, orelaterade ändringar du inte avser att ta med. Kontrollera `git status --short` först.
-- Tredjepartskod och demofiler (`plugins`, `demokarta`, `preview`, `img`) hoppas över; ändra dem inte.
-- Indentering inne i strängar, heredocs och inline-HTML är innehåll och lämnas orörd. Skriptet redovisar dem som skyddade rader. Ändra dem bara för hand och bara om utdata inte påverkas.
+- Always run without `--fix` first and report the scope. Indentation changes touch many lines and pollute `git blame` if mixed with other work.
+- Put formatting changes in a dedicated commit with no functional changes; stage explicit paths per `.agents/skills/commit-push/SKILL.md`.
+- Check `git status --short` first; skip files with unrelated pending changes you do not intend to include.
+- Skip third-party and demo files (`plugins`, `demokarta`, `preview`, `img`); do not modify them.
+- Indentation inside strings, heredocs, and inline HTML is content and left untouched (reported as protected lines). Edit those manually only if output is unaffected.
 
-## Procedur
+## Procedure
 
-1. Kontrollera: `php .agents/skills/indent-normalize/scripts/normalizeIndent.php [sökväg ...]`
-   Utan sökvägar granskas `finalfs/www` och `.agents`. Om `php` saknas i `PATH`, se `.agents/skills/verify-changes/SKILL.md`.
-2. Normalisera: samma kommando med `--fix`. För PHP jämförs tokenströmmen före och efter (utom blanksteg och kommentarer); filen skrivs inte om koden skulle ändras eller inte går att tolka.
-3. Kör `.agents/skills/verify-changes/SKILL.md` och kontrollera med `git diff -w --stat` att inget annat än blanksteg ändrats (`git diff -w` ska vara tom för de normaliserade filerna).
-4. Kontrollera det faktiska flödet i webbläsare om miljö finns; skriptet kan inte verifiera utskriftens utseende.
+1. Check: `php .agents/skills/indent-normalize/scripts/normalizeIndent.php [path ...]`
+   Defaults to `finalfs/www` and `.agents`. (See `.agents/skills/verify-changes/SKILL.md` if `php` is not in `PATH`.)
+2. Fix: re-run with `--fix`. For PHP, the script compares token streams before/after (ignoring whitespace/comments) and refuses to write if tokens change or parsing fails.
+3. Run `.agents/skills/verify-changes/SKILL.md` and verify `git diff -w --stat` is empty for the normalized files.
+4. Check the browser flow if an environment is available; the script cannot verify rendered output.
 
-## Begränsningar
+## Limitations
 
-- JavaScript med flerradiga mallsträngar (backtick över radbrytning) hoppas över och redovisas.
-- Skriptet ändrar inte filer som redan använder mellanslag, och rättar inte avvikande bredd (till exempel 2 mellanslag) eller justering av fortsättningsrader.
-- Skyddade rader i strängar och heredocs kan behålla tabbar; `.editorconfig` påverkar dem inte.
+- JS files with multiline template literals (backticks across newlines) are skipped and reported.
+- Files already using spaces are not modified; non-4-space widths (e.g. 2 spaces) and continuation alignment are not fixed.
+- Protected lines in strings/heredocs may retain tabs (`.editorconfig` does not affect them).

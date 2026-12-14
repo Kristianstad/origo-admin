@@ -1,27 +1,27 @@
 ---
 name: verify-changes
-description: 'Verifiera ändringar i Origo-admin-repot innan de avslutas eller committas: PHP-syntax (php -l), LF-radslut, saknad slutradbrytning och git diff --check. Använd när en uppgift ska avslutas, före commit, eller när användaren ber om lint, verifiering eller kontroll av ändringar.'
+description: 'Verify changes in Origo-admin before finishing or committing (verifiera ändringar, lint, kontroll): PHP syntax (php -l), LF line endings, trailing newlines, and git diff --check. Use before finishing a task, before commit, or when asked to lint/verify.'
 ---
 
-# Verifiera ändringar
+# Verify Changes
 
-Kontrollerar alla ändrade och nya filer i arbetsytan. Ersätter inte körning av gränssnittet eller databasen; redovisa vad som inte kunde kontrolleras.
+Checks all modified and new files in the working tree. Does not replace UI or database testing; report what could not be verified.
 
-## Procedur
+## Procedure
 
-1. Kör skriptet för ändrade och nya filer från repots rot:
+1. Run from repo root:
    `php .agents/skills/verify-changes/scripts/verifyChanges.php`
-   Om `php` inte finns i `PATH`, hitta den körbara filen (på Windows till exempel under `%LOCALAPPDATA%\Microsoft\WinGet\Packages\PHP.PHP.*`) och kör skriptet med den.
-2. Kör repots snabba lokala CI-kontroller när kod, dokumentation eller konventioner berörs:
-   - `php tests/unit.php` (beroendefria enhetstester)
-   - `php tests/checkConventions.php` (LF, slutradbrytning, JS-syntax och filstrukturregler)
-   - `php .agents/skills/docs-sync-audit/scripts/docsDrift.php` (dokumentationsdrift)
-   - PHPStan (`phpstan analyse --no-progress`) om `phpstan` eller `phpstan.phar` finns lokalt
-3. Rätta alla `FEL`. `verifyChanges.php` kontrollerar PHP-syntax (och JavaScript om `node` finns), att textfiler har LF-radslut samt `git diff --check` och `git diff --cached --check`.
-4. Nya filer som skrivits med CRLF kan normaliseras med `--fix-new-eol`. Befintliga filers radslut ändras aldrig av skriptet; ändra dem inte på annat sätt än via `.gitattributes`.
-5. Varningar om saknad slutradbrytning kommer ofta från en formatterare. Lägg till avslutande radbrytning i ändrade filer, eller återställ filer som annars inte ändras.
-6. Redovisa kontroller som hoppades över eller inte gick att köra (till exempel `tests/smoke.php` mot PostgreSQL eller webbläsarkontroll).
+   If `php` is not in `PATH`, locate the binary (on Windows, e.g. under `%LOCALAPPDATA%\Microsoft\WinGet\Packages\PHP.PHP.*`) and invoke it directly.
+2. Run the repo's fast local CI checks whenever code, docs, or conventions are touched:
+   - `php tests/unit.php` (dependency-free unit tests)
+   - `php tests/checkConventions.php` (LF, trailing newlines, JS syntax, file-structure rules)
+   - `php .agents/skills/docs-sync-audit/scripts/docsDrift.php` (doc drift)
+   - `phpstan analyse --no-progress` if `phpstan` or `phpstan.phar` is available locally
+3. Fix all `FEL` errors. `verifyChanges.php` checks PHP syntax (and JS if `node` is present), LF line endings, `git diff --check`, and `git diff --cached --check`.
+4. Normalize newly created CRLF files with `--fix-new-eol`. Existing files' line endings are never altered by the script; only change them via `.gitattributes`.
+5. For missing-trailing-newline warnings: add a trailing newline to files you are already editing, or revert files that have no other changes.
+6. Report any skipped or unavailable checks (e.g. `tests/smoke.php` against PostgreSQL or browser verification).
 
-## Tips för PowerShell
+## PowerShell Tip
 
-Skicka inte PHP-kod med citattecken via `php -r`. Lägg koden i en temporär fil eller kör den base64-kodad: `php -r "eval(base64_decode('...'));"`.
+Do not pass quoted PHP code via `php -r`. Use a temp file or base64: `php -r "eval(base64_decode('...'));"`.
