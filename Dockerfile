@@ -96,8 +96,22 @@ ENV VAR_PHP_VERSION="$PHP_VERSION" \
     VAR_wwwconf_listen='$VAR_SOCKET_FILE' \
     VAR_wwwconf_pm="dynamic" \
     VAR_wwwconf_pm__max_children="5" \
+    VAR_wwwconf_pm__start_servers="2" \
     VAR_wwwconf_pm__min_spare_servers="1" \
     VAR_wwwconf_pm__max_spare_servers="3" \
+    VAR_wwwconf_pm__max_requests="500" \
+    VAR_wwwconf_catch_workers_output="yes" \
+    VAR_wwwconf_decorate_workers_output="no" \
+    VAR_wwwconf_security__limit_extensions=".php" \
+    VAR_phpini_expose_php="Off" \
+    VAR_phpini_display_errors="Off" \
+    VAR_phpini_display_startup_errors="Off" \
+    VAR_phpini_log_errors="On" \
+    VAR_phpini_allow_url_include="Off" \
+    VAR_phpini_cgi__fix_pathinfo="0" \
+    VAR_phpini_session__use_strict_mode="1" \
+    VAR_phpini_session__use_only_cookies="1" \
+    VAR_phpini_session__upload_progress__enabled="Off" \
     VAR_LINUX_USER="postgres" \
     VAR_INIT_CAPS="cap_chown,cap_dac_override" \
     VAR_POSTGRES_CONFIG_DIR="$POSTGRES_CONFIG_DIR" \
@@ -113,8 +127,8 @@ ENV VAR_PHP_VERSION="$PHP_VERSION" \
     VAR_param_listen_addresses="'*'" \
     VAR_param_timezone="'UTC'" \
     VAR_server16_index="index.html manage.php index.php" \
-    VAR_serversub02_location="/adm { auth_basic 'Administrator’s Area'; auth_basic_user_file /etc/nginx/.htpasswd; }" \
-    VAR_serversub03_location="~ \\.php\$ { fastcgi_param SCRIPT_FILENAME \\\$document_root\\\$fastcgi_script_name; fastcgi_param SCRIPT_NAME \\\$fastcgi_script_name; include fastcgi.conf; fastcgi_pass unix:\$VAR_SOCKET_FILE; fastcgi_buffers 32 32k; fastcgi_buffer_size 16k; fastcgi_busy_buffers_size 64k; }" \
+    VAR_serversub02_location="^~ /adm { auth_basic 'Administrator’s Area'; auth_basic_user_file /etc/nginx/.htpasswd; location ~ \\.php\$ { try_files \\\$uri =404; fastcgi_param SCRIPT_FILENAME \\\$document_root\\\$fastcgi_script_name; fastcgi_param SCRIPT_NAME \\\$fastcgi_script_name; include fastcgi.conf; fastcgi_pass unix:\$VAR_SOCKET_FILE; fastcgi_buffers 32 32k; fastcgi_buffer_size 16k; fastcgi_busy_buffers_size 64k; } }" \
+    VAR_serversub03_location="~ \\.php\$ { try_files \\\$uri =404; fastcgi_param SCRIPT_FILENAME \\\$document_root\\\$fastcgi_script_name; fastcgi_param SCRIPT_NAME \\\$fastcgi_script_name; include fastcgi.conf; fastcgi_pass unix:\$VAR_SOCKET_FILE; fastcgi_buffers 32 32k; fastcgi_buffer_size 16k; fastcgi_busy_buffers_size 64k; }" \
     VAR_ADMUSER="origo" \
     VAR_ADMPASSWORD="origo" \
     VAR_FINAL_COMMAND="php-fpm$PHP_VERSION --force-stderr && postgres --config_file=\"\$VAR_POSTGRES_CONFIG_FILE\" & nginx -g 'daemon off; user \$VAR_LINUX_USER; error_log stderr \$VAR_LOG_LEVEL; worker_processes \$VAR_WORKER_PROCESSES; worker_rlimit_nofile \$VAR_WORKER_RLIMIT_NOFILE;'"
