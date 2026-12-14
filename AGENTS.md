@@ -23,9 +23,10 @@ Durable repository context and working conventions for contributors and AI agent
 
 1. Locate the code that owns the behavior (entry point, helper, stylesheet, or DB function).
 2. Read immediate callers and the module's reference doc before changing a public flow.
-3. Update matching module docs (`docs/DOCUMENTATION_GUIDE.md`) in the same change whenever behavior changes or is clarified. Keep existing file-header comments (purpose, flow, dependencies) in sync; do not add boilerplate headers to files that lack them.
-4. Make the smallest change that meets the request. Preserve existing APIs, POST names, `command` values, hidden fields, and confirmations unless explicitly asked to change them.
-5. Validate before finishing (`.agents/skills/verify-changes/SKILL.md`). Only commit/push when explicitly requested (`.agents/skills/commit-push/SKILL.md`).
+3. For complex, multi-file, or ambiguous tasks, briefly restate the goal, scope, key assumptions, and planned approach before editing code; wait for confirmation when requirements are unclear or involve trade-offs (skip for small, straightforward changes).
+4. Update matching module docs (`docs/DOCUMENTATION_GUIDE.md`) in the same change whenever behavior changes or is clarified. Keep existing file-header comments (purpose, flow, dependencies) in sync; do not add boilerplate headers to files that lack them.
+5. Make the smallest change that meets the request. Preserve existing APIs, POST names, `command` values, hidden fields, and confirmations unless explicitly asked to change them.
+6. Validate before finishing (`.agents/skills/verify-changes/SKILL.md`). Only commit/push when explicitly requested (`.agents/skills/commit-push/SKILL.md`).
 
 ## Code Conventions and Security
 
