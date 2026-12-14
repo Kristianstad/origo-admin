@@ -407,7 +407,7 @@ Sätts med `--env NAMN=värde` (docker run) eller under `environment:` (compose)
 | `VAR_LOG_LEVEL` | `info` | Nginx-loggnivå. Standardvärdet kommer från basavbilden. |
 | `VAR_HBA` | `local all all trust, host all all 127.0.0.1/32 trust, host all all ::1/128 trust, host all all all md5` | Regler för PostgreSQL:s `pg_hba.conf`, kommaseparerade. |
 | `VAR_param_<parameter>` | – | Inställning i PostgreSQL:s `postgresql.conf`, till exempel `VAR_param_timezone` (standard `'UTC'`). Värden skrivs med enkla citattecken. |
-| `VAR_phpini_<parameter>` | `expose_php=Off`, `display_errors=Off`, `display_startup_errors=Off`, `log_errors=On`, `allow_url_include=Off`, `cgi.fix_pathinfo=0`, `session.use_strict_mode=1`, `session.use_only_cookies=1`, `session.upload_progress.enabled=Off` | Parameter i `/etc/php<version>/conf.d/50-setting.ini` (PHP-versionen anges i `Dockerfile`). |
+| `VAR_phpini_<parameter>` | `expose_php=Off`, `display_errors=Off`, `display_startup_errors=Off`, `log_errors=On`, `allow_url_include=Off`, `cgi.fix_pathinfo=0`, `session.use_only_cookies=1`, `session.upload_progress.enabled=Off` | Parameter i `/etc/php<version>/conf.d/50-setting.ini` (PHP-versionen anges i `Dockerfile`). |
 | `VAR_wwwconf_<parameter>` | `pm=dynamic`, `pm.max_children=5`, `pm.start_servers=2`, `pm.min_spare_servers=1`, `pm.max_spare_servers=3`, `pm.max_requests=500`, `catch_workers_output=yes`, `decorate_workers_output=no`, `security.limit_extensions=.php` | Parameter i PHP-FPM:s `www.conf`. |
 | `VAR_ldapconf_<parameter>` | – | Parameter i `/etc/openldap/ldap.conf`. |
 
