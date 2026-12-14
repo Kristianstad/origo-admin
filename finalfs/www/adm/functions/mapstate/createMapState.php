@@ -47,7 +47,7 @@ function createMapState($dbh): never
     $bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
     $new_id = vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
 
-    $table = getMapStatesTable();
+    $table = getMapStatesTable($dbh);
 
     $sql = "INSERT INTO $table (mapstate_id, state, created, mapurl) VALUES ($1, $2, NOW(), $3) RETURNING mapstate_id";
 

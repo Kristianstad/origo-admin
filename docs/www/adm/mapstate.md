@@ -60,7 +60,7 @@ satts inte i denna modul utan i manage-modulen via fältet "Rensas ej" i
 |---|---|---|
 | `cleanupOldMapStates.php` | `cleanupOldMapStates($dbh, int $days): void` | Tar bort mapstates som är äldre än `$days` och oanvända, eller >30 dagar gamla och aldrig använda – om inte `preserve` är satt. Körs på **varje** request |
 | `createMapState.php` | `createMapState($dbh): never` | Läser JSON från request body (max 1 MB), genererar ett UUID v4 med `random_bytes()`, sparar i databasen, svarar med `mapStateId`. Avslutar alltid med `exit` |
-| `getMapStatesTable.php` | `getMapStatesTable(): string` | Bygger (och cachar statiskt) det fullt kvalificerade, escapade tabellnamnet `schema.mapstates`. Delas av övriga funktioner i modulen |
+| `getMapStatesTable.php` | `getMapStatesTable($dbh): string` | Bygger (och cachar statiskt) det fullt kvalificerade, escapade tabellnamnet `schema.mapstates`. Delas av övriga funktioner i modulen |
 | `retrieveMapState.php` | `retrieveMapState($dbh): never` | Validerar `mapStateId`, uppdaterar `lastuse`, hämtar och returnerar sparat state. Avslutar alltid med `exit` |
 | `updateLastUse.php` | `updateLastUse($dbh, string $id): void` | Sätter `lastuse = NOW()` för ett givet id |
 | `validateMapStateId.php` | `validateMapStateId(string $id): bool` | Validerar att id matchar UUID-formatet via regex |

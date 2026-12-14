@@ -2,7 +2,7 @@
 
 function cleanupOldMapStates($dbh, int $days): void
 {
-    $table  = getMapStatesTable();
+    $table  = getMapStatesTable($dbh);
     $sql = "
         DELETE FROM $table
         WHERE 

@@ -12,7 +12,7 @@ function retrieveMapState($dbh): never
 
     updateLastUse($dbh, $id);
 
-    $table  = getMapStatesTable();
+    $table  = getMapStatesTable($dbh);
     $sql    = "SELECT state FROM $table WHERE mapstate_id = $1";
     $result = pg_query_params($dbh, $sql, array($id));
     if ($result === false) {
