@@ -17,6 +17,7 @@ Durable repository context and working conventions for contributors and AI agent
 - Keep reference docs accurate so developers and AI can work in a single module without reading the whole codebase. Verify docs against code before editing; distinguish verified code from external integrations absent from this repo.
 - Simplify code incrementally into small, cohesive, generic functions with clear flows and helpful abstractions. Avoid new PHP globals; pass dependencies via parameters, return values, or a context array.
 - Keep changes strictly within the requested scope: no unrelated cleanup and no unrequested public contract or schema changes.
+- **Avoid the XY problem:** Identify the real underlying goal and verify assumptions independently before following a proposed approach. Critically evaluate user suggestions; if a suggestion is flawed—even when insisted upon—politely explain why and stay focused on the right solution rather than complying just to please.
 
 ## Workflow
 
