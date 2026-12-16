@@ -37,10 +37,10 @@ foreach ($layers as $layer) {
         $serviceType = $service['type'];
 
         if (strtolower($serviceType) === 'qgis') {
-            $qgsFile = '/services/' . $source['service'] . '/' . explode('#', $sourceId)[0] . '.qgs';
-            $qgsXml  = @simplexml_load_file($qgsFile);
+            $qgsFile = null;
+            $qgsXml  = loadSourceQgsXml((string) $source['service'], (string) $sourceId, $qgsFile);
 
-            if ($qgsXml === false) {
+            if ($qgsXml === null) {
                 $errors[] = "Kunde inte läsa QGS-fil: {$qgsFile}";
                 continue;
             }

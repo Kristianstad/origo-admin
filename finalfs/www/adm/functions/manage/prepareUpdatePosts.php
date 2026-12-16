@@ -21,8 +21,8 @@ function prepareUpdatePosts(string $type, string $id, array $post, array $config
             : null;
         $serviceType = is_array($service) ? ($service['type'] ?? '') : '';
         if (strtolower((string) $serviceType) === 'qgis' && is_array($sourceConfig)) {
-            $qgsXml = simplexml_load_file('/services/' . $sourceConfig['service'] . '/' . explode('#', $sourceConfig['source_id'])[0] . '.qgs');
-            if (!empty($qgsXml)) {
+            $qgsXml = loadSourceQgsXml((string) $sourceConfig['service'], (string) $sourceConfig['source_id']);
+            if ($qgsXml !== null) {
                 if ($type === 'source') {
                     $saveDateTime = substr((string) $qgsXml['saveDateTime'], 0, 10);
                     if ($saveDateTime !== '') {

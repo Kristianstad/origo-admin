@@ -57,20 +57,19 @@ function printChildSelect($target, $column, &$thClass, $heading, $inheritPosts, 
         $targetId=targetId($target);
         $ucColumn=ucfirst($column);
         $hiddenInputs=array();
-        if ($column == 'schemas')
-        {
-            $hiddenInputs['databaseId']=$inheritPosts['databaseId'];
-            $optionLabels = array_merge(array(""), preg_filter('/^'.targetConfigParam($target, 'database_id').'[.]/', '', $options));
-            $options=array_combine($options, $optionLabels);
-        }
-        elseif ($column == 'tables')
+        if ($column == 'schemas' || $column == 'tables')
         {
             if (isset($inheritPosts['databaseId']))
             {
                 $hiddenInputs['databaseId']=$inheritPosts['databaseId'];
             }
-            $hiddenInputs['schemaId']=$inheritPosts['schemaId'];
-            $optionLabels = array_merge(array(""), preg_filter('/^'.targetConfigParam($target, 'schema_id').'[.]/', '', $options));
+            if ($column == 'tables')
+            {
+                $hiddenInputs['schemaId']=$inheritPosts['schemaId'];
+            }
+            $prefixParam = $column == 'schemas' ? 'database_id' : 'schema_id';
+            $prefixPattern = '/^' . preg_quote((string) targetConfigParam($target, $prefixParam), '/') . '[.]/';
+            $optionLabels = array_merge(array(""), preg_filter($prefixPattern, '', $options));
             $options=array_combine($options, $optionLabels);
         }
         else

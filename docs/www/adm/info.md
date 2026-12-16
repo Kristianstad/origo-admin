@@ -56,6 +56,8 @@ manage-vyn använder samma target-kontrakt för objektidentitet.
   `targetConfigParam()` – bygger och läser objekt-targets
 - `assocArrayValues($array)` – (används i `printParents`) kontrollerar om
   en nästlad array har några faktiska värden
+- `loadSourceQgsXml()` – (används i `printSourceDetails`) läser `.qgs`-filen
+  för en QGIS-källa
 
 **Konstanter:**
 - `constants/configSchema.php` → `$configSchema`
@@ -76,7 +78,9 @@ utanför webbroten (för `source`-typer med QGIS-tjänst).
 | Fil | Funktion | Beskrivning |
 |---|---|---|
 | `countLoginsSince.php` | `countLoginsSince(array $loginDayTimestamps, int $fromTimestamp, int $toTimestamp): int` | Räknar antal inloggningsdagar inom ett givet tidsintervall |
+| `printAduserDetails.php` | `printAduserDetails(array $allAdusers): void` | Skriver ut inloggningsstatistik för AD-användare via `printUniqueLogins()` |
 | `printParents.php` | `printParents($allParents)` | Skriver ut en länkad, grupperad lista över objekt som refererar till det aktuella objektet. Grupperas per tabell och "relationstyp" (kolumn). Länkar rekursivt till `info.php` för varje förälder |
+| `printSourceDetails.php` | `printSourceDetails($dbh, string $configSchema, array $sourceFullTarget, string $sourceId): void` | Hämtar tjänstetyp för en källa och skriver ut QGIS-version och senaste uppdatering ur `.qgs`-filen via `loadSourceQgsXml()` |
 | `printUniqueLogins.php` | `printUniqueLogins(array $lastlogins): void` | Beräknar och skriver ut antal unika AD-inloggningar idag/denna vecka/månad/år samt senaste vecka/månad/år med `countLoginsSince()` och svensk månadslista |
 
 ## Begränsningar och risker
@@ -89,5 +93,5 @@ utanför webbroten (för `source`-typer med QGIS-tjänst).
   motsvara en konfigurationstabell med förväntad id-kolumn; okänd typ ger
   404. `allFromTable()` validerar och citerar tabellidentifieraren.
   `.qgs`-sökvägen byggs av `service` från databasen och käll-id:t.
-- `info.php` blandar routing, datahämtning, HTML-generering och
-  QGIS-filläsning i samma fil.
+- `info.php` blandar routing, datahämtning och HTML-utskrift i samma fil
+  (käll- och AD-användardetaljer är utbrutna till `functions/info/`).

@@ -2,7 +2,7 @@
 /*
 info.php
  ├─ includeDirectory("./functions/common")
- ├─ includeDirectory("./functions/info")   → loads printParents.php, printUniqueLogins.php
+ ├─ includeDirectory("./functions/info")   → loads printParents, printSourceDetails, printAduserDetails, printUniqueLogins, countLoginsSince
  ├─ dbh()                                          [common]
  ├─ validates ?type= against object tables with expected id column (404 if invalid)
  ├─ toSwedish($childType)                          [common] → Swedish translation of the type name
@@ -11,8 +11,8 @@ info.php
  ├─ makeBasicTarget()/makeFullTarget()             [common] → builds basic/full target for the object
  ├─ targetTable()/targetIdColumn()                 [common] → reads the target's table and id column
  ├─ targetConfigParam()                            [common] → reads the target's field
- ├─ (if $childType == 'source' and QGIS) reads .qgs file directly from disk
- ├─ (if $childType == 'aduser') printUniqueLogins(...)  [info] → login statistics
+ ├─ (if $childType == 'source') printSourceDetails(...)  [info] → reads .qgs file via loadSourceQgsXml()
+ ├─ (if $childType == 'aduser') printAduserDetails(...)  [info] → login statistics via printUniqueLogins()
  ├─ findAllParents($dbh, $child)                   [common] → finds all objects referencing this target
  └─ printParents($allParents)                      [info] → outputs linked list of parents
      └─ uses internally: assocArrayValues, toSwedish  [common]
@@ -77,24 +77,12 @@ if (!empty($childId)) {
         echo targetConfigParam($childFullTarget, 'info') . "</br>";
     }
 
-    if ($childType == 'source') {
-        $services = allFromTable($dbh, $configSchema, 'services');
-        $serviceTarget = makeBasicTarget('service', targetConfigParam($childFullTarget, 'service'));
-        $serviceConfig = arrayColumnSearch(targetId($serviceTarget), targetIdColumn($serviceTarget), $services);
-        $serviceFullTarget = makeFullTarget('service', $serviceConfig);
-        $serviceType = targetConfigParam($serviceFullTarget, 'type');
-        if (strtolower($serviceType) == 'qgis') {
-            $qgsXml = simplexml_load_file('/services/' . targetConfigParam($childFullTarget, 'service') . '/' . explode('#', $childId)[0] . '.qgs');
-            if (!empty($qgsXml)) {
-                echo "<b>Qgis-version: </b>" . $qgsXml['version'] . "<br>";
-                echo "<b>Senast uppdaterad: </b>" . $qgsXml['saveDateTime'] . ", " . $qgsXml['saveUserFull'] . "<br>";
-            }
-        }
-        unset($serviceTarget, $serviceConfig, $serviceFullTarget);
+    if ($childType === 'source') {
+        printSourceDetails($dbh, $configSchema, $childFullTarget, $childId);
     }
 
-    if ($childType == 'aduser') {
-        printUniqueLogins(array_column($allOfChildType, 'lastlogin'));
+    if ($childType === 'aduser') {
+        printAduserDetails($allOfChildType);
     }
 
     $allParents = findAllParents($dbh, $child);

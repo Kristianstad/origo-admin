@@ -24,7 +24,7 @@ eventuella fel (QGS-fil som inte kan läsas, SQL-fel).
 
 ## Beror på
 **Common-funktioner:**
-- `dbh()`, `allFromTable()`, `arrayColumnSearch()`, `pkColumnOfTable()`
+- `dbh()`, `allFromTable()`, `arrayColumnSearch()`, `pkColumnOfTable()`, `loadSourceQgsXml()`
 
 **Common-funktion:**
 - `tablesFromQgsXml($qgsXml, $layerName)` – ligger i
