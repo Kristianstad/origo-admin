@@ -44,21 +44,18 @@ ihop till ett enda `featureTypes`-svar.
 inkluderar `grouplayerfix.php`.
 
 ## Beror på
-**OBS: `functions/common/` inkluderas INTE i denna modul** – till skillnad
-från nästan alla andra moduler vi dokumenterat. Detta är medvetet
-kommenterat i koden (`//includeDirectory("./functions/common");`) men
-motivet är inte förklarat. Konsekvens: ingen databasanslutning, ingen
-session, ingen av de vanliga common-hjälpfunktionerna är tillgängliga
-här – modulen är helt fristående från resten av `adm/`.
+**Common-funktioner** (`adm/functions/common/`, laddas explicit med `require_once` i `grouplayerfix.php`):
+- `cacheStorageDir()` – skapar/returnerar `sys_get_temp_dir()/origo-cache/` (`0700`)
+- `cacheWriteFile()` – atomisk filskrivning via temporär fil och `rename()`
 
-**Cache:** APCu (`apcu_fetch`/`apcu_store`) om tillgängligt, annars
-filbaserad cache i systemets temp-katalog (`sys_get_temp_dir()`). Loggar
-ett meddelande om APCu saknas.
+Modulen inkluderar inte resten av `functions/common/` och har ingen databasanslutning eller session.
+
+**Cache:** filbaserad TTL-cache i `sys_get_temp_dir()/origo-cache/`, delad katalog och atomisk skrivning med övriga cacher i applikationen.
 
 **Externt system:** QGIS Server, anropat via `curl` (både enskilda
 anrop och parallella `curl_multi`-anrop).
 
-**Filsystem:** skriver cache-filer till `sys_get_temp_dir()`, läses
+**Filsystem:** skriver cache-filer atomiskt till `origo-cache/`, läses
 tillbaka baserat på filens ändringstid jämfört med TTL.
 
 ## Filer och funktioner
@@ -68,9 +65,12 @@ tillbaka baserat på filens ändringstid jämfört med TTL.
 | Fil | Funktion | Beskrivning |
 |---|---|---|
 | `forwardToQgisServer.php` | `forwardToQgisServer($url, $params, $maxRetries = 4): array` | Skickar ett anrop till QGIS Server via curl, med retry vid transienta fel (ingen HTTP-status alls, d.v.s. nätverksfel, inte vid 4xx/5xx). Returnerar `['body' => ..., 'headers' => ...]` |
-| `getCachedDescribeFeatureType.php` | `getCachedDescribeFeatureType($qgisUrl, $typeName): string` | Hämtar describeFeatureType-JSON för ett enskilt lager, cachad enligt samma mönster |
-| `getCachedProjectSettings.php` | `getCachedProjectSettings($qgisUrl): string` | Hämtar QGIS-projektets `GetProjectSettings`-XML, cachad (APCu eller fil) enligt TTL |
+| `getCachedDescribeFeatureType.php` | `getCachedDescribeFeatureType($qgisUrl, $typeName): string` | Hämtar describeFeatureType-JSON för ett enskilt lager, cachad i `origo-cache/` enligt TTL |
+| `getCachedProjectSettings.php` | `getCachedProjectSettings($qgisUrl): string` | Hämtar QGIS-projektets `GetProjectSettings`-XML, cachad i `origo-cache/` enligt TTL |
 | `getLayerNamesInGroup.php` | `getLayerNamesInGroup($xml, $groupName): array` | Rekursiv, namespace-säker XPath-sökning: hittar alla "löv"-lagernamn under en given grupp i projekt-XML:en. Returnerar tom array om `$groupName` inte är en grupp |
+| `grouplayerfixCacheRead.php` | `grouplayerfixCacheRead(string $fileName, int $ttl): ?string` | Läser en cachefil ur `origo-cache/` om den finns och är nyare än `$ttl` sekunder; annars `null` |
+| `grouplayerfixCacheTtl.php` | `grouplayerfixCacheTtl(int $defaultTtl = 600): int` | Hämtar TTL i sekunder från `$_GET['ttl']` om giltigt positivt tal, annars `$defaultTtl` |
+| `grouplayerfixCacheWrite.php` | `grouplayerfixCacheWrite(string $fileName, string $contents): bool` | Skriver en cachefil atomiskt till `origo-cache/` via `cacheWriteFile()` |
 
 ## Begränsningar och risker
 

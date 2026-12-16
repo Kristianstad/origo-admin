@@ -3,7 +3,8 @@
 Proxy for QGIS Server with support for describeFeatureType and filters on arbitrary group layers (WMS+WFS)
 
 grouplayerfix.php
- ├─ includeDirectory("./functions/grouplayerfix")   [NOTE: common NOT included, see below]
+ ├─ explicit require_once for cacheStorageDir + cacheWriteFile [common]
+ ├─ includeDirectory("./functions/grouplayerfix")
  ├─ reads $_GET['qgis_url'] – which QGIS server to call
  ├─ parses and validates qgis_url (HTTP/HTTPS, allowed host and port, or relative path)
  └─ three branches depending on request type:
@@ -28,14 +29,11 @@ grouplayerfix.php
 
 // Expose specific functions
 require_once("./functions/includeDirectory.php");
-	
-// Expose all functions in given folders
-//includeDirectory("./functions/common");
-includeDirectory("./functions/grouplayerfix");
+require_once("./functions/common/cacheStorageDir.php");
+require_once("./functions/common/cacheWriteFile.php");
 
-if (!function_exists('apcu_fetch')) {
-    error_log("APCu inte tillgängligt - använder filcache för GetProjectSettings");
-}
+// Expose all functions in given folders
+includeDirectory("./functions/grouplayerfix");
 
 // Configuration - default fallback URL if qgis_url is missing from query
 //$DEFAULT_QGIS_SERVER_URL = 'https://10.3.1.143/qgisserver-internt/ows/kommunagd_mark';
@@ -310,12 +308,8 @@ if ($isDescribeFeatureType) {
 
         // Cache the response (only on success)
         if ($success) {
-            $cacheKey = 'qgis_describe_' . md5($QGIS_SERVER_URL . '|' . $layerName . '|json');
-            if (function_exists('apcu_store')) {
-                apcu_store($cacheKey, $body, $ttl);
-            }
-            $cacheFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $cacheKey . '.json.cache';
-            file_put_contents($cacheFile, $body, LOCK_EX);
+            $cacheFile = 'qgis_describe_' . md5($QGIS_SERVER_URL . '|' . $layerName . '|json') . '.json.cache';
+            grouplayerfixCacheWrite($cacheFile, $body);
         }
 
         $json = json_decode($body, true);

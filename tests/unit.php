@@ -25,6 +25,9 @@ require_once $admDir . '/functions/export/exportBoundingBox.php';
 require_once $admDir . '/functions/news/userNews.php';
 require_once $admDir . '/functions/news/selectNew.php';
 require_once $admDir . '/functions/news/testUnread.php';
+require_once $admDir . '/functions/grouplayerfix/grouplayerfixCacheRead.php';
+require_once $admDir . '/functions/grouplayerfix/grouplayerfixCacheTtl.php';
+require_once $admDir . '/functions/grouplayerfix/grouplayerfixCacheWrite.php';
 
 $passed = 0;
 $failed = 0;
@@ -176,6 +179,27 @@ ob_start();
 testUnread('alice', array($aliceNews[0]));
 $readOut = ob_get_clean();
 assertSameUnit('false', $readOut, 'testUnread ger false när alla nyheter är lästa');
+
+// === Grouplayerfix cache helpers ===
+$savedGetTtl = $_GET['ttl'] ?? null;
+unset($_GET['ttl']);
+assertSameUnit(600, grouplayerfixCacheTtl(), 'grouplayerfixCacheTtl ger default 600 när ttl saknas');
+$_GET['ttl'] = '120';
+assertSameUnit(120, grouplayerfixCacheTtl(), 'grouplayerfixCacheTtl läser positivt numeriskt ttl');
+$_GET['ttl'] = '-5';
+assertSameUnit(600, grouplayerfixCacheTtl(), 'grouplayerfixCacheTtl ignorerar negativt ttl');
+if ($savedGetTtl === null) {
+    unset($_GET['ttl']);
+} else {
+    $_GET['ttl'] = $savedGetTtl;
+}
+
+$unitCacheFile = 'unit_grouplayerfix_' . bin2hex(random_bytes(8)) . '.cache';
+assertSameUnit(null, grouplayerfixCacheRead($unitCacheFile, 60), 'grouplayerfixCacheRead ger null för saknad fil');
+assertUnit(grouplayerfixCacheWrite($unitCacheFile, '<xml/>'), 'grouplayerfixCacheWrite skriver fil atomiskt');
+assertSameUnit('<xml/>', grouplayerfixCacheRead($unitCacheFile, 60), 'grouplayerfixCacheRead returnerar färskt innehåll');
+assertSameUnit(null, grouplayerfixCacheRead($unitCacheFile, 0), 'grouplayerfixCacheRead ger null när TTL löpt ut');
+@unlink(cacheStorageDir() . $unitCacheFile);
 
 echo "Enhetstester klara: {$passed} godkända, {$failed} misslyckade.\n";
 exit($failed > 0 ? 1 : 0);
