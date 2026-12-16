@@ -20,6 +20,7 @@ require_once $admDir . '/functions/writeConfig/pgCoordsToText.php';
 require_once $admDir . '/functions/writeConfig/pgArrayToText.php';
 require_once $admDir . '/functions/forwardauth/isSafeReturnTo.php';
 require_once $admDir . '/functions/authorization/isSafeReturnUrl.php';
+require_once $admDir . '/functions/authorization/newsIframeSrc.php';
 require_once $admDir . '/functions/mapstate/validateMapStateId.php';
 require_once $admDir . '/functions/export/exportBoundingBox.php';
 require_once $admDir . '/functions/news/userNews.php';
@@ -200,6 +201,15 @@ assertUnit(grouplayerfixCacheWrite($unitCacheFile, '<xml/>'), 'grouplayerfixCach
 assertSameUnit('<xml/>', grouplayerfixCacheRead($unitCacheFile, 60), 'grouplayerfixCacheRead returnerar färskt innehåll');
 assertSameUnit(null, grouplayerfixCacheRead($unitCacheFile, 0), 'grouplayerfixCacheRead ger null när TTL löpt ut');
 @unlink(cacheStorageDir() . $unitCacheFile);
+
+// === Authorization news iframe URL ===
+assertSameUnit('/origo/php/authorization/news-loader.php', newsIframeSrc('/origo/php/authorization/authorization-loader.php'), 'newsIframeSrc väljer news-loader.php vid authorization-loader.php');
+assertSameUnit('./news.php', newsIframeSrc('/origo/php/adm/authorization.php'), 'newsIframeSrc väljer ./news.php vid direkt anrop');
+
+// === Source QGS loader ===
+$qgsPathOut = null;
+assertSameUnit(null, loadSourceQgsXml('svc', 'proj#suffix', $qgsPathOut), 'loadSourceQgsXml returnerar null när .qgs saknas');
+assertSameUnit('/services/svc/proj.qgs', $qgsPathOut, 'loadSourceQgsXml bygger förväntad .qgs-sökväg utan #suffix');
 
 echo "Enhetstester klara: {$passed} godkända, {$failed} misslyckade.\n";
 exit($failed > 0 ? 1 : 0);
