@@ -74,9 +74,7 @@ function login(&$dbh)
         // --- Show logged-in view ---
         // Note: even though the session is closed, the data remains in $_SESSION for this request
         $formAction = $proxyRoot . $_SERVER['PHP_SELF'];
-        $src = (basename($formAction) === 'authorization-loader.php')
-            ? dirname($formAction) . '/news-loader.php'
-            : './news.php';
+        $src = newsIframeSrc($formAction);
 
         $userId = htmlspecialchars($_SESSION['user']['id'] ?? '', ENT_QUOTES, 'UTF-8');
 

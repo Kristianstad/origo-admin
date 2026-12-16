@@ -93,6 +93,7 @@ sessioner (AES-256-CBC-krypterat användarnamn).
 | `isSafeReturnUrl.php` | `isSafeReturnUrl(string $url): bool` | Whitelist-kontroll mot open redirect – tillåter relativa URL:er eller samma host som `HTTP_HOST` |
 | `login.php` | `login(&$dbh)` | Autentiserar mot LDAP, sätter krypterad cookie, initierar session, redirectar till `return_to` eller visar "inloggad"-vy |
 | `logout.php` | `logout()` | Förstör session och cookies (session, autentiseringscookie, refresh-cookie), visar inloggningsformulär igen |
+| `newsIframeSrc.php` | `newsIframeSrc(string $formAction): string` | Returnerar nyhets-iframens URL (`news-loader.php` vid anrop via `authorization-loader.php`, annars `./news.php`) |
 
 ## Begränsningar och risker
 
@@ -103,10 +104,9 @@ sessioner (AES-256-CBC-krypterat användarnamn).
   bytes som helst.
 - Villkoret `$authMethod === 'ldap'` i `displayLogout.php` är aktivt:
   utloggningsknappen byggs bara för LDAP-metoden.
-- `login.php` och `displayLogout.php` avgör news-iframens URL med samma
-  logik (`basename($formAction) === 'authorization-loader.php'`), så modulen
-  beter sig olika beroende på om den anropas via `authorization-loader.php`
-  (utanför `adm/`).
+- `login.php` och `displayLogout.php` avgör news-iframens URL via
+  `newsIframeSrc()`, så modulen beter sig olika beroende på om den anropas
+  via `authorization-loader.php` (utanför `adm/`).
 - Användarens lösenord nollas explicit (`$passwd = null; unset($passwd);`)
   direkt efter användning.
 - `isSafeReturnUrl()` används i både `displayLogin()` och `login()`.

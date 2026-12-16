@@ -18,12 +18,7 @@ function displayLogout()
     require './constants/authMethod.php';
 
     $formAction = $proxyRoot . $_SERVER['PHP_SELF'];
-
-    if (basename($formAction) === 'authorization-loader.php') {
-        $src = dirname($formAction) . '/news-loader.php';
-    } else {
-        $src = './news.php';
-    }
+    $src = newsIframeSrc($formAction);
 
     // Build the logout button only when authMethod is ldap
     $logoutButton = '';
