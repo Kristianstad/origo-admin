@@ -64,26 +64,19 @@ tillbaka baserat på filens ändringstid jämfört med TTL.
 
 | Fil | Funktion | Beskrivning |
 |---|---|---|
-| `forwardToQgisServer.php` | `forwardToQgisServer($url, $params, $maxRetries = 4): array` | Skickar ett anrop till QGIS Server via curl, med retry vid transienta fel (ingen HTTP-status alls, d.v.s. nätverksfel, inte vid 4xx/5xx). Returnerar `['body' => ..., 'headers' => ...]` |
+| `forwardToQgisServer.php` | `forwardToQgisServer($url, $params, $maxRetries = 4): array` | Skickar ett anrop till QGIS Server via `initQgisCurl()`, med retry vid nätverksfel och 5xx-svar (exponentiell backoff). Returnerar `['body' => ..., 'headers' => ['http_code' => ..., ...]]` |
 | `getCachedDescribeFeatureType.php` | `getCachedDescribeFeatureType($qgisUrl, $typeName): string` | Hämtar describeFeatureType-JSON för ett enskilt lager, cachad i `origo-cache/` enligt TTL |
 | `getCachedProjectSettings.php` | `getCachedProjectSettings($qgisUrl): string` | Hämtar QGIS-projektets `GetProjectSettings`-XML, cachad i `origo-cache/` enligt TTL |
 | `getLayerNamesInGroup.php` | `getLayerNamesInGroup($xml, $groupName): array` | Rekursiv, namespace-säker XPath-sökning: hittar alla "löv"-lagernamn under en given grupp i projekt-XML:en. Returnerar tom array om `$groupName` inte är en grupp |
 | `grouplayerfixCacheRead.php` | `grouplayerfixCacheRead(string $fileName, int $ttl): ?string` | Läser en cachefil ur `origo-cache/` om den finns och är nyare än `$ttl` sekunder; annars `null` |
 | `grouplayerfixCacheTtl.php` | `grouplayerfixCacheTtl(int $defaultTtl = 600): int` | Hämtar TTL i sekunder från `$_GET['ttl']` om giltigt positivt tal, annars `$defaultTtl` |
 | `grouplayerfixCacheWrite.php` | `grouplayerfixCacheWrite(string $fileName, string $contents): bool` | Skriver en cachefil atomiskt till `origo-cache/` via `cacheWriteFile()` |
+| `initQgisCurl.php` | `initQgisCurl(string $url, array $headers = [], array $extraOptions = []): CurlHandle` | Skapar ett cURL-handtag med gemensamma inställningar (timeouts, IPv4, DNS-cache, TLS) |
 
 ## Begränsningar och risker
 
-- `grouplayerfix.php` har i specialfall 2 (describeFeatureType) två
-  identiska block efter varandra med kommentar, `$combinedFeatureTypes = []`
-  och `$ttl`; den andra tilldelningen skriver över den första med samma
-  värden.
-- `forwardToQgisServer()` gör om anropet vid *nätverksfel*
-  (`$rawResponse === false || $httpCode === 0`), medan `fetchWithStatus()` i
-  restrictedLayer-modulen gör om vid *5xx-svar*.
 - `grouplayerfix.php` och `restrictedLayer.php` pekar mot **två skilda
   QGIS-tjänster**, så avsaknaden av koppling till restricted-layer-behörigheter och
   `$_SESSION['user']` i grouplayerfix läcker inte skyddad information.
-- Curl-inställningarna (`CURLOPT_*`) upprepas tre gånger i
-  `grouplayerfix.php` (initiering och retry-block för describeFeatureType)
-  och en fjärde gång i `forwardToQgisServer.php`.
+- `initQgisCurl()` stänger av TLS-verifiering (`CURLOPT_SSL_VERIFYPEER => false`,
+  `CURLOPT_SSL_VERIFYHOST => false`) mot intern QGIS Server.

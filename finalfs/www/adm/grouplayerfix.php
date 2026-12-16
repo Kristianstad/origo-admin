@@ -178,27 +178,10 @@ if ($isDescribeFeatureType) {
         exit;
     }
 
-    // Group → parallel fetch of describe for all layers
-    $combinedFeatureTypes = [];
-    $baseResponse = null;
-    $contentTypeFromBackend = 'application/json; charset=utf-8';
-
-    // Dynamic TTL for cache in parallel requests
-    $ttl = 600;
-    if (isset($_GET['ttl']) && is_numeric($_GET['ttl']) && $_GET['ttl'] > 0) {
-        $ttl = (int)$_GET['ttl'];
-    }
-
     // Group → parallel fetch of describe for all layers with per-handle retry
     $combinedFeatureTypes = [];
     $baseResponse = null;
     $contentTypeFromBackend = 'application/json; charset=utf-8';
-
-    // Dynamic TTL for cache
-    $ttl = 600;
-    if (isset($_GET['ttl']) && is_numeric($_GET['ttl']) && $_GET['ttl'] > 0) {
-        $ttl = (int)$_GET['ttl'];
-    }
 
     $mh = curl_multi_init();
     $handles = [];          // $layerName => $ch
@@ -214,20 +197,7 @@ if ($isDescribeFeatureType) {
             'typeName' => $layerName,
         ];
 
-        $ch = curl_init($QGIS_SERVER_URL . '?' . http_build_query($descParams));
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HEADER => true,
-            CURLOPT_TIMEOUT => 60,
-            CURLOPT_CONNECTTIMEOUT => 25,
-            CURLOPT_DNS_CACHE_TIMEOUT => 3600,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => false,
-            CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,   // GROK: Force IPv4 – avoid IPv6 timeout
-            //CURLOPT_STDERR => fopen('/tmp/curl_verbose.log', 'a'),
-            //CURLOPT_VERBOSE => true,
-            CURLOPT_HTTPHEADER => ['Accept: application/json'],
-        ]);
+        $ch = initQgisCurl($QGIS_SERVER_URL . '?' . http_build_query($descParams), ['Accept: application/json']);
 
         curl_multi_add_handle($mh, $ch);
         $handles[$layerName] = $ch;
@@ -271,20 +241,7 @@ if ($isDescribeFeatureType) {
                         'typeName' => $layerName,
                     ];
 
-                    $ch = curl_init($QGIS_SERVER_URL . '?' . http_build_query($descParams));
-                    curl_setopt_array($ch, [
-                        CURLOPT_RETURNTRANSFER => true,
-                        CURLOPT_HEADER => true,
-                        CURLOPT_TIMEOUT => 60,
-                        CURLOPT_CONNECTTIMEOUT => 25,
-                        CURLOPT_DNS_CACHE_TIMEOUT => 3600,
-                        CURLOPT_SSL_VERIFYPEER => false,
-                        CURLOPT_SSL_VERIFYHOST => false,
-                        CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,   // GROK: Force IPv4 – avoid IPv6 timeout
-                        //CURLOPT_STDERR => fopen('/tmp/curl_verbose.log', 'a'),
-                        //CURLOPT_VERBOSE => true,
-                        CURLOPT_HTTPHEADER => ['Accept: application/json'],
-                    ]);
+                    $ch = initQgisCurl($QGIS_SERVER_URL . '?' . http_build_query($descParams), ['Accept: application/json']);
 
                     curl_multi_add_handle($mh, $ch);
                     $handles[$layerName] = $ch;
