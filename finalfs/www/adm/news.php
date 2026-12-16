@@ -1,7 +1,7 @@
 <?php
 /*
 news.php
- ├─ includeDirectory("./functions/common")   → loads ALL files in common
+ ├─ explicit require_once for needed files in ./functions/common
  ├─ includeDirectory("./functions/news")     → loads all 8 function files below
  ├─ readAndCloseSession()                    [common]
  ├─ dbh()                                    [common] – opens Postgres connection
@@ -22,7 +22,15 @@ news.php
 header("Cache-Control: must-revalidate, max-age=0, s-maxage=0, no-cache, no-store");
 
 require_once("./functions/includeDirectory.php");
-includeDirectory("./functions/common");
+require_once("./functions/common/dbh.php");
+require_once("./functions/common/ensureSessionWritable.php");
+require_once("./functions/common/escapeHtml.php");
+require_once("./functions/common/generateCsrfToken.php");
+require_once("./functions/common/pgArrayToPhp.php");
+require_once("./functions/common/readAndCloseSession.php");
+require_once("./functions/common/sqlQueryError.php");
+require_once("./functions/common/toPgArrayLiteral.php");
+require_once("./functions/common/validateCsrfToken.php");
 includeDirectory("./functions/news");
 
 require './constants/authMethod.php';
@@ -31,6 +39,9 @@ readAndCloseSession();
 $dbh = null;
 
 if ($authMethod === 'ldap') {
+    require_once("./functions/common/clearAuthSession.php");
+    require_once("./functions/common/getCookieOptions.php");
+    require_once("./functions/common/initUserLdap.php");
     $dbh = dbh();
     initUserLdap($dbh);
 }

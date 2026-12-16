@@ -41,14 +41,14 @@ tomt ger alla fält som JSON.
 adress när formulärets action är `authorization-loader.php`.
 
 ## Beror på
-**Common-funktioner** (`adm/functions/common/`):
-- `readAndCloseSession()` – läser in sessionen
+**Common-funktioner** (`adm/functions/common/`, laddas explicit med `require_once` i `news.php`):
+- `readAndCloseSession()` och `ensureSessionWritable()` – sessionshantering
 - `generateCsrfToken()` och `validateCsrfToken()` – genererar och validerar CSRF-token för skrivande POST (`delete`/`read`)
 - `escapeHtml()` – escapear attribut i `printNewsSubjects()`
-- `dbh()` – öppnar databasanslutning
-- `initUserLdap()` – (endast om `authMethod === 'ldap'`)
-- `pgArrayToPhp()` – konverterar Postgres arraysyntax (`{a,b,c}`) till PHP-array, används av `userNews()`
-- `includeDirectory()` – laddar en hel mapp med require
+- `dbh()` och `sqlQueryError()` – databasanslutning och felhantering
+- `initUserLdap()`, `clearAuthSession()` och `getCookieOptions()` – (endast om `authMethod === 'ldap'`)
+- `pgArrayToPhp()` och `toPgArrayLiteral()` – konverterar Postgres-arrayer (`{a,b,c}`) till/från PHP-arrayer, används av `userNews()` och `readDelete()`
+- `includeDirectory()` – laddar `functions/news`
 
 **Konstanter:**
 - `constants/authMethod.php` → `$authMethod`
@@ -72,7 +72,7 @@ i auktoriseringsmodulen, se `authorization.php`).
 | `printNewsList.php` | `printNewsList($userNews)` | Skriver ut JSON-array med `new_id` för alla nyheter, nyast först |
 | `printNewsSubjects.php` | `printNewsSubjects($dbh, $username, $userNews, string $csrfToken = '')` | Skriver ut HTML-tabell med rubriker + POST-formulär med `csrf_token` för radering |
 | `readDelete.php` | `readDelete($dbh, $username, $selectedNew, $action)` | Parametriserat: lägger till användaren i `reads`- eller `deletes`-arrayen i databasen; accepterar bara action `read` eller `delete` |
-| `selectNew.php` | `selectNew($userNews, $newId)` | Plockar ut en enskild nyhet från listan via `new_id` |
+| `selectNew.php` | `selectNew($userNews, $newId): ?array` | Plockar ut en enskild nyhet från listan via `new_id`, eller `null` om den saknas |
 | `testUnread.php` | `testUnread($username, $userNews)` | Returnerar `"true"`/`"false"` om det finns olästa nyheter |
 | `userNews.php` | `userNews($username, $pgNewsArray)` | Filtrerar bort nyheter som användaren själv raderat; konverterar pg-arrayer till PHP-arrayer |
 
@@ -86,7 +86,4 @@ i auktoriseringsmodulen, se `authorization.php`).
   komma från betrodda administratörer. Det är avsiktligt: nyheterna
   innehåller HTML, visas för alla inloggade användare och skrivs bara av
   administratörer.
-- `includeDirectory("./functions/common")` laddar hela mappen, men modulen
-  använder bara `readAndCloseSession`, `dbh`, `initUserLdap` och
-  `pgArrayToPhp`. Andra moduler delar därför filerna i `common/`.
-- Funktionsfilerna saknar `declare(strict_types=1)` och typdeklarationer.
+- Funktionsfilerna saknar `declare(strict_types=1)` och delvis typdeklarationer.
