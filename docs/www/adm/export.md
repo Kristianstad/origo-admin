@@ -155,7 +155,9 @@ Dagens format och arbetsflöden:
 **Databas:** läser `maps`, `groups`, `layers`, `sources`, `services`.
 
 **Filsystem:** skapar temporära arbetskataloger under
-`<tempRoot>/<user_id>/<jobbid>/` (behörighet `0777`) och skriver hämtad
+`<tempRoot>/<user_id>/<jobbid>/` (behörighet `0777`, krävs eftersom FME Flow
+på extern Windows-server behöver kunna skriva och radera filer och kataloger
+på den delade ytan) och skriver hämtad
 kartdata och ritlager (`ritlager_<lager>.json`) dit. En shutdown-hanterare
 (`registerExportCleanup()`) tar bort katalogen även vid fel och tidiga
 `exit`. Efter lyckat FME-anrop väntar den `cleanupDelay` sekunder så att FME
@@ -231,8 +233,5 @@ Alla fetch-funktioner loggar curl-fel, HTTP-status utanför 2xx, anropets URL oc
   ZIP-filen senare finns den kvar.
 - `exportRequest()` validerar format och bounding box. `map`, `layers` och
   `C` kontrolleras inte mer än att de är strängar; `B`/`BP` och `C` ingår i
-  URL:er till karttjänsterna och i FME-parametrar, och `V` ingår i en sökväg i
-  FME-parametern `D`.
-- Lagernamn och bounding box läggs in i fristående frågesträngar utan
-  `urlencode()`.
-- Tempkataloger skapas med behörighet `0777`.
+  URL:er till karttjänsterna (URL-kodade) och i FME-parametrar, och `V` ingår
+  i en sökväg i FME-parametern `D`.

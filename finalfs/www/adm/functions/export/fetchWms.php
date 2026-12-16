@@ -2,7 +2,7 @@
 function fetchWms($serveraddr, $layers, $format, $bbox, $srs, $width, $height, $savefile)
 {
     $ch=curl_init();
-    $curlurl=$serveraddr."SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&DPI=250&LAYERS=$layers&FORMAT=$format&TRANSPARENT=true&BBOX=$bbox&SRS=$srs&WIDTH=$width&HEIGHT=$height&ttl=0";
+    $curlurl=$serveraddr."SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&DPI=250&LAYERS=".urlencode((string) $layers)."&FORMAT=".urlencode((string) $format)."&TRANSPARENT=true&BBOX=".urlencode((string) $bbox)."&SRS=".urlencode((string) $srs)."&WIDTH=".urlencode((string) $width)."&HEIGHT=".urlencode((string) $height)."&ttl=0";
     curl_setopt($ch, CURLOPT_HTTPHEADER, array("Content-type: $format") );
     $suffix=trim(explode('/', $format, 2)[1] ?? '');
     if ($suffix === '') {
