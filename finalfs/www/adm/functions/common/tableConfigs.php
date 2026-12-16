@@ -14,6 +14,6 @@ function tableConfigs($table, $configTablesOrDbh)
     }
     else
     {
-        exit(1);
+        throw new InvalidArgumentException("Invalid table config source for table '{$table}'.");
     }
 }

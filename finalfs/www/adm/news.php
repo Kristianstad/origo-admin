@@ -80,7 +80,18 @@ if ($isLoggedIn) {
         if ($authMethod !== 'ldap') {
             $dbh = dbh();
         }
-        $pgNewsArray = pgNewsArray($dbh);
+        try {
+            $pgNewsArray = pgNewsArray($dbh);
+        } catch (RuntimeException $e) {
+            error_log('news.php: ' . $e->getMessage());
+            ignore_user_abort(false);
+            if (isset($dbh) && $dbh) {
+                pg_close($dbh);
+            }
+            http_response_code(500);
+            echo 'Ett databasfel uppstod.';
+            exit;
+        }
         $userNews    = userNews($username, $pgNewsArray);
         $selectedNew = $newId !== '' ? selectNew($userNews, $newId) : null;
 
@@ -127,25 +138,35 @@ if ($isLoggedIn) {
         $dbh = dbh();
     }
 
-    $pgNewsArray = pgNewsArray($dbh);
-    $userNews    = userNews($username, $pgNewsArray);
-
-    $selectedNew = null;
-    if ($newId !== '') {
-        $selectedNew = selectNew($userNews, $newId);
+    try {
+        $pgNewsArray = pgNewsArray($dbh);
+    } catch (RuntimeException $e) {
+        error_log('news.php: ' . $e->getMessage());
+        $pgNewsArray = null;
+        http_response_code(500);
+        echo '<b style="color:#ff0000">Ett databasfel uppstod.</b>';
     }
 
-    if ($action === 'list') {
-        printNewsList($userNews);
-    }
-    elseif ($action === 'load' && !empty($selectedNew)) {
-        printNews($dbh, $username, $selectedNew, $return);
-    }
-    elseif ($action === 'subjects') {
-        printNewsSubjects($dbh, $username, $userNews, $csrfToken);
-    }
-    elseif ($action === 'unread') {
-        testUnread($username, $userNews);
+    if ($pgNewsArray !== null) {
+        $userNews    = userNews($username, $pgNewsArray);
+
+        $selectedNew = null;
+        if ($newId !== '') {
+            $selectedNew = selectNew($userNews, $newId);
+        }
+
+        if ($action === 'list') {
+            printNewsList($userNews);
+        }
+        elseif ($action === 'load' && !empty($selectedNew)) {
+            printNews($dbh, $username, $selectedNew, $return);
+        }
+        elseif ($action === 'subjects') {
+            printNewsSubjects($dbh, $username, $userNews, $csrfToken);
+        }
+        elseif ($action === 'unread') {
+            testUnread($username, $userNews);
+        }
     }
 
     ignore_user_abort(false);
