@@ -9,18 +9,14 @@ function displayLogin()
         $return_to = '';
     }
 
-    $getCall = $_GET['call'] ?? '';
-
     // Escape for HTML attributes
     $return_to_safe = htmlspecialchars($return_to, ENT_QUOTES, 'UTF-8');
-    $getCall_safe   = htmlspecialchars($getCall, ENT_QUOTES, 'UTF-8');
 
     require './constants/proxyRoot.php';
     $formAction = $proxyRoot . $_SERVER['PHP_SELF'];
 
     $content = <<<HTML
 <form id="normal" class="general" action="{$formAction}" method="post">
-    <input class="call" name="call" type="hidden" value="{$getCall_safe}" />
     <input type="hidden" name="return_to" value="{$return_to_safe}" />
     <table border="0" cellspacing="5" cellpadding="0">
         <tbody>

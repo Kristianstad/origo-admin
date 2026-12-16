@@ -27,18 +27,6 @@ includeDirectory("./functions/forwardauth");
 
 ensureSessionWritable();
 
-/*
-error_log(sprintf(
-    "forwardauth: sid=%s cookie=%s host=%s uri=%s has_user=%s has_state=%s",
-    session_id(),
-    $_COOKIE['PHPSESSID'] ?? 'saknas',
-    $_SERVER['HTTP_HOST'] ?? '-',
-    $_SERVER['REQUEST_URI'] ?? '-',
-    isset($_SESSION['user']) ? 'ja' : 'nej',
-    isset($_SESSION['oauth2state']) ? 'ja' : 'nej'
-));
-*/
-
 $required_groups = $_GET['required_group'] ?? '';
 
 if (!empty($_SESSION['user']['id']) && isset($_SESSION['user']['expires_at'])) {

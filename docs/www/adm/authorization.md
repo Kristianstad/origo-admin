@@ -26,7 +26,6 @@ sida efter lyckad inloggning, skyddad mot open redirect via
 |---|---|---|
 | `logout` | GET (finns) | Loggar ut användaren direkt |
 | `displaylogout` | GET (finns) | Tvingar fram "inloggad"-vyn (utloggningsknapp) |
-| `call` | GET/POST | Skickas tyst genom till inloggningsformuläret (dolt fält), okänt exakt syfte ännu – flaggat nedan |
 | `return_to` | GET/POST | URL att skicka användaren till efter lyckad inloggning. Valideras mot open redirect |
 | `user`, `passwd` | POST | Inloggningsuppgifter (skickas endast via POST, aldrig GET) |
 
@@ -70,11 +69,8 @@ inloggningsformulär.
 
 **Externt bibliotek:** `adldap2` (LDAP-klient för PHP), laddas via
 `../../composer/adldap2/autoload.php` – en composer-installerad
-tredjepartsberoende utanför `adm/`. **OBS:** denna `require_once` ligger
-på toppnivå i `login.php` (inte inuti en `if`), vilket betyder att
-autoloadern alltid laddas så fort `functions/authorization/` inkluderas
-via `includeDirectory()` — även när `$authMethod` inte är `'ldap'`. Se
-begränsningar nedan.
+tredjepartsberoende utanför `adm/`. Autoloadern läses in först när LDAP
+faktiskt anropas i `login()` och `initUserLdap()`.
 
 **Session:** sätter `$_SESSION['user']` vid lyckad inloggning (exakt
 struktur sätts av `initUserLdap()`, se common.md).
@@ -105,14 +101,8 @@ sessioner (AES-256-CBC-krypterat användarnamn).
   `::`, och `initUserLdap()` delar upp värdet med
   `explode('::', $decoded, 2)`. IV:n (binär) kan därför innehålla vilka
   bytes som helst.
-- `login.php` och `initUserLdap.php` kräver `../../composer/adldap2/autoload.php`
-  med `require_once` på toppnivå, så biblioteket läses in när
-  `functions/authorization` eller `functions/common` inkluderas, oavsett
-  `$authMethod`. Saknas composer-biblioteket orsakar det ett fatalt fel.
 - Villkoret `$authMethod === 'ldap'` i `displayLogout.php` är aktivt:
   utloggningsknappen byggs bara för LDAP-metoden.
-- `$_GET['call']` skickas (escapad) vidare som dolt fält i formuläret.
-  Inget i repot skickar parametern, och `login()` läser bara `return_to`.
 - `login.php` och `displayLogout.php` avgör news-iframens URL med samma
   logik (`basename($formAction) === 'authorization-loader.php'`), så modulen
   beter sig olika beroende på om den anropas via `authorization-loader.php`

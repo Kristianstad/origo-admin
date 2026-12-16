@@ -1,5 +1,4 @@
 <?php
-require_once('../../composer/adldap2/autoload.php');
 
 function login(&$dbh)
 {
@@ -18,6 +17,7 @@ function login(&$dbh)
     $authUser = false;
 
     if ($user !== '' && $passwd !== '') {
+        require_once('../../composer/adldap2/autoload.php');
         try {
             $ad = new Adldap\Adldap();
             $ad->addProvider($adldapConfig);

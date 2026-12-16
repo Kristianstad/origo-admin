@@ -1,6 +1,6 @@
 <?php
 /**
- * Fetches groups using a Microsoft Graph token
+ * Fetches the user's on-premises SAM account name using a Microsoft Graph token
  */
 
 function getOnPremisesSamAccountName($graphToken)

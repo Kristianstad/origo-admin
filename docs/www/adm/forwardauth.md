@@ -122,11 +122,6 @@ för att `forwardauth.php` ska kunna återskapa ursprunglig URL.
 - `isSafeReturnUrl()` (authorization-modulen) matchar mot `HTTP_HOST`,
   medan `isSafeReturnTo()` (denna modul) matchar mot `$trustedDomain`. De har
   olika skyddsnivå och är inte utbytbara.
-- Docblocket i `getOnPremisesSamAccountName.php` beskriver gruppuppslag
-  (kopierat från `getAzureGroups.php`), trots att funktionen hämtar
-  `onPremisesSamAccountName`.
-- Utkommenterade `error_log(sprintf(...))`-block överst i båda entry points
-  är avstängd felsökningslogik.
 - `forwardauth.php` litar på `X-Forwarded-*`/`X-Original-*`-headers för att
   återskapa ursprunglig URL. Det förutsätter att Traefik sätter dem pålitligt
   och att applikationen aldrig nås direkt förbi proxyn; annars kan klienten

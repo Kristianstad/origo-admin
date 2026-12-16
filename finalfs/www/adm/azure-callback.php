@@ -22,19 +22,6 @@ includeDirectory("./functions/forwardauth");
 ensureSessionWritable();
 require('./constants/azureFallbackUrl.php');
 
-/*
-error_log(sprintf(
-    "azure-callback: sid=%s cookie=%s host=%s state_session=%s state_get=%s match=%s keys=%s",
-    session_id(),
-    $_COOKIE['PHPSESSID'] ?? 'saknas',
-    $_SERVER['HTTP_HOST'] ?? '-',
-    $_SESSION['oauth2state'] ?? 'saknas',
-    $_GET['state'] ?? 'saknas',
-    (isset($_SESSION['oauth2state'], $_GET['state']) && $_SESSION['oauth2state'] === $_GET['state']) ? 'ja' : 'nej',
-    implode(',', array_keys($_SESSION))
-));
-*/
-
 $provider = getAzureProvider();
 
 if (isset($_GET['error'])) {
