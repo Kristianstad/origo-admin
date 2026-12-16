@@ -63,5 +63,6 @@ till en **extern databas** vars scheman listas via
   rättighetsstyrning finns inte.
 - `schemaNamesFromDb()` använder `die()` vid SQL-fel, så `$dbh_config`
   stängs inte vid det felet.
-- `read_db_schemas.php` kör `unset($_GET)` efter att `database` lästs, så
-  koden längre ned kan inte läsa fler frågeparametrar.
+- `read_db_schemas.php` kör `unset($_GET)` defensivt efter att `database`
+  lästs (samma mönster som i `read_schema_tables.php` och `search.php`), så
+  att hjälpfunktioner längre ned inte kan läsa frågeparametrar.

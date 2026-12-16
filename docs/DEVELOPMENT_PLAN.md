@@ -10,17 +10,6 @@ Planen samlar framtida arbete för att förenkla, förtydliga och minska redunda
 - Faserna står i tänkt körordning. Varje fas gås igenom i detalj med ägaren innan implementationen börjar, så upplägget kan ändras.
 - Nya och ändrade funktioner bör få parameter- och returtyper i vanligt läge (ingen bred omskrivning), men typning är en riktlinje och får vika om den försvårar förenkling eller generalisering av koden. Använd nullbara typer (`?string`) eller `mixed` där databasen kan ge `NULL`, och unionstyper som `array|false` där en funktion kan returnera `false`.
 
-## Fas 1. Buggfixar, småstädning och säkerhetshärdning
-
-- [ ] `grouplayerfix`: rätta operatorprioritet i `getCachedProjectSettings()`.
-- [ ] `manage`: lägg till null-kontroll för multiselect-knappen i `initMessageListener.js`.
-- [ ] `restrictedLayer`: lägg till `isset()`-kontroll för frågeparametern `PATH`; använd eller ta bort `$cause` i `finishError500()`.
-- [ ] `export`: `urlencode()` lagernamn och bounding box i frågesträngar; skapa tempkataloger med snävare behörighet än `0777`.
-- [ ] `news`: ta bort död kod i `pgNewsArray()` och `selectNew()`; begränsa `includeDirectory("./functions/common")` till nödvändiga filer.
-- [ ] `forwardauth`: rätta docblock i `getOnPremisesSamAccountName()`; ta bort eller styr utkommenterade debugblock.
-- [ ] `authorization`: läs in `adldap2` först när LDAP används; ta bort det dolda `call`-fältet i `displayLogin()` om ingen avsändare hittas (inget i repot skickar parametern och `login()` läser den inte).
-- [ ] `read_db_schemas`: utred syftet med `unset($_GET)`.
-
 ## Fas 2. Minska duplicering, avkoppla hjälpfunktioner och förenkla moduler
 
 - [ ] Konstanter: inför en gemensam hjälpfunktion (till exempel `configValue()` baserad på `__DIR__`) för att stegvis minska `cwd`-beroendet från relativa `require("./constants/...")` och förenkla `phpstan.neon` samt enhetstester.

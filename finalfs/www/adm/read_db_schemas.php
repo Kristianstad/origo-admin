@@ -3,7 +3,7 @@
 read_db_schemas.php
  ├─ includeDirectory("./functions/common")
  ├─ includeDirectory("./functions/read_db_schemas")
- ├─ reads $_GET['database'], then unsets $_GET immediately (see note below)
+ ├─ reads $_GET['database'], then unsets $_GET defensively so helpers cannot read further query params
  ├─ dbh()                                    [common] → connects to the CONFIGURATION database
  ├─ allFromTable(...) + arrayColumnSearch(...)  [common] → looks up connection string for $database
  ├─ dbh($connectionString)                   [common] → connects to THE EXTERNAL database
