@@ -3,7 +3,7 @@
 Azure OAuth2 Callback – with backward-compatible session structure
 
 azure-callback.php  (Azure sends the user here after login)
- ├─ includeDirectory("./functions/common")
+ ├─ explicit require_once for needed files in ./functions/common
  ├─ includeDirectory("./functions/forwardauth")
  ├─ ensureSessionWritable()
  ├─ getAzureProvider()                              → creates OAuth2 client
@@ -16,7 +16,8 @@ azure-callback.php  (Azure sends the user here after login)
 */
 
 require_once("./functions/includeDirectory.php");
-includeDirectory("./functions/common");
+require_once("./functions/common/ensureSessionWritable.php");
+require_once("./functions/common/isHostInDomain.php");
 includeDirectory("./functions/forwardauth");
 
 ensureSessionWritable();

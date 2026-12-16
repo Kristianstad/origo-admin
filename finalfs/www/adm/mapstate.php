@@ -1,7 +1,7 @@
 <?php
 /*
 mapstate.php
- ├─ includeDirectory("./functions/common")   → loads common (dbh(), sendCorsHeaders())
+ ├─ explicit require_once for needed files in ./functions/common
  ├─ includeDirectory("./functions/mapstate") → loads all 6 function files below
  ├─ sendCorsHeaders()                        [common] – sends CORS headers per constants/allowedOrigins.php
  ├─ dbh()                                    [common] – opens database connection
@@ -14,7 +14,10 @@ mapstate.php
 */
 
 require_once __DIR__ . '/functions/includeDirectory.php';
-includeDirectory(__DIR__ . '/functions/common');
+require_once __DIR__ . '/functions/common/dbh.php';
+require_once __DIR__ . '/functions/common/isHostInDomain.php';
+require_once __DIR__ . '/functions/common/isOriginAllowed.php';
+require_once __DIR__ . '/functions/common/sendCorsHeaders.php';
 includeDirectory(__DIR__ . '/functions/mapstate');
 
 require __DIR__ . '/constants/mapstateMaxUnused.php';

@@ -1,7 +1,7 @@
 <?php
 /*
 authorization.php
- ├─ includeDirectory("./functions/common")
+ ├─ explicit require_once for needed files in ./functions/common
  ├─ includeDirectory("./functions/authorization")
  ├─ ensureSessionWritable()                  [common] – starts the session in writable mode
  ├─ (if authMethod === 'ldap') dbh() + initUserLdap($dbh)   [common]
@@ -18,9 +18,13 @@ header("Cache-Control: must-revalidate, max-age=0, s-maxage=0, no-cache, no-stor
 
 // Expose specific functions
 require_once("./functions/includeDirectory.php");
+require_once("./functions/common/clearAuthSession.php");
+require_once("./functions/common/dbh.php");
+require_once("./functions/common/ensureSessionWritable.php");
+require_once("./functions/common/getCookieOptions.php");
+require_once("./functions/common/initUserLdap.php");
 
 // Expose all functions in given folders
-includeDirectory("./functions/common");
 includeDirectory("./functions/authorization");
 
 require './constants/authMethod.php';

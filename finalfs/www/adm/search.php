@@ -1,7 +1,7 @@
 <?php
 /*
 search.php
- ├─ includeDirectory("./functions/common")
+ ├─ explicit require_once for needed files in ./functions/common
  ├─ includeDirectory("./functions/search")
  ├─ parses $_GET: the first parameter whose name is a search model (searchmodels.searchmodel_id) selects the model, its value is the search term; unset($_GET)
  ├─ searchLoadConfig()                       [search] → search models from the configuration cache (see below); builds it if missing
@@ -21,8 +21,24 @@ www/search/search-loader.php.
 */
 
 require_once("./functions/includeDirectory.php");
+require_once("./functions/common/allFromTable.php");
+require_once("./functions/common/arrayColumnSearch.php");
+require_once("./functions/common/cacheLock.php");
+require_once("./functions/common/cacheStorageDir.php");
+require_once("./functions/common/cacheUnlock.php");
+require_once("./functions/common/cacheWriteFile.php");
+require_once("./functions/common/configTableNames.php");
+require_once("./functions/common/dbh.php");
+require_once("./functions/common/pgArrayToPhp.php");
+require_once("./functions/common/pkColumnOfTable.php");
+require_once("./functions/common/searchConfigFromDb.php");
+require_once("./functions/common/searchConfigRead.php");
+require_once("./functions/common/searchConfigRefresh.php");
+require_once("./functions/common/searchConfigToken.php");
+require_once("./functions/common/searchTableConfig.php");
+require_once("./functions/common/sqlQueryError.php");
+require_once("./functions/common/tableType.php");
 
-includeDirectory("./functions/common");
 includeDirectory("./functions/search");
 
 header('Content-Type: application/json; charset=utf-8');

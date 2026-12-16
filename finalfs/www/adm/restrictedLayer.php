@@ -1,7 +1,7 @@
 <?php
 /*
 restrictedLayer.php
- ├─ includeDirectory("./functions/common")
+ ├─ explicit require_once for needed files in ./functions/common
  ├─ includeDirectory("./functions/restrictedLayer")
  ├─ readAndCloseSession()                    [common]
  ├─ restrictedCacheLoad()                    [common] → reads or builds the restricted layer cache
@@ -30,9 +30,25 @@ restrictedLayer.php
 	
     // Expose specific functions
     require_once("./functions/includeDirectory.php");
-	
+    require_once("./functions/common/allFromTable.php");
+    require_once("./functions/common/arrayColumnSearch.php");
+    require_once("./functions/common/cacheLock.php");
+    require_once("./functions/common/cacheStorageDir.php");
+    require_once("./functions/common/cacheUnlock.php");
+    require_once("./functions/common/cacheWriteFile.php");
+    require_once("./functions/common/configTableNames.php");
+    require_once("./functions/common/configTables.php");
+    require_once("./functions/common/dbh.php");
+    require_once("./functions/common/pgArrayToPhp.php");
+    require_once("./functions/common/pkColumnOfTable.php");
+    require_once("./functions/common/readAndCloseSession.php");
+    require_once("./functions/common/restrictedCacheLoad.php");
+    require_once("./functions/common/restrictedCacheRefresh.php");
+    require_once("./functions/common/restrictedLayersFromConfig.php");
+    require_once("./functions/common/sqlQueryError.php");
+    require_once("./functions/common/tableType.php");
+
     // Expose all functions in given folders
-    includeDirectory("./functions/common");
     includeDirectory("./functions/restrictedLayer");
 	
     require './constants/authMethod.php';
@@ -45,6 +61,10 @@ restrictedLayer.php
     }
     if ($authMethod === 'ldap')
     {
+        require_once("./functions/common/clearAuthSession.php");
+        require_once("./functions/common/ensureSessionWritable.php");
+        require_once("./functions/common/getCookieOptions.php");
+        require_once("./functions/common/initUserLdap.php");
         initUserLdap();
     }
     //ini_set('output_buffering', 'off');

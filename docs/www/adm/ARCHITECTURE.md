@@ -15,21 +15,20 @@ includeDirectory("./functions/<modulnamn>");
 ```
 
 `includeDirectory()` (i `adm/functions/includeDirectory.php`) laddar
-**samtliga** `.php`-filer i en given mapp med `require_once`. Det betyder:
+**samtliga** `.php`-filer i en given mapp med `include_once`.
 
-- Alla filer i `functions/common/` laddas alltid, oavsett modul, även om
-  modulen bara använder ett fåtal av dem.
-- Ingen modul-fil visar i sig själv exakt vilka common-funktioner som är
-  tillgängliga – se `common.md` för referens.
-- **Undantag:** `grouplayerfix.php` inkluderar **inte** `functions/common/`
-  (medvetet bortkommenterat, modulen behöver inga common-funktioner för
-  närvarande).
+- **Admin-entry points** (`manage.php`, `writeConfig.php`, `read_json.php`,
+  `export.php` m.fl.) använder `includeDirectory("./functions/common")` och
+  laddar hela `functions/common/`.
+- **Publika och högtrafikerade entry points** (`forwardauth.php`,
+  `azure-callback.php`, `mapstate.php`, `authorization.php`, `news.php`,
+  `grouplayerfix.php`, `restrictedLayer.php`, `search.php`) laddar i stället
+  endast de filer de faktiskt behöver ur `functions/common/` med explicita
+  `require_once` (inklusive transitiva beroenden).
 
-**Konsekvens för refaktorering:** om funktioner flyttas mellan filer
-inom `common/` behöver inget include uppdateras (`includeDirectory()`
-laddar redan alla filer i mappen) – men om `common/` bryts upp i
-undermappar måste `includeDirectory()`-anropet uppdateras i varje entry
-point som behöver den nya mappen.
+**Konsekvens för refaktorering:** om en funktion i `common/` börjar anropa
+en ny `common/`-funktion måste de entry points som använder explicita
+`require_once` uppdateras så att även det transitiva beroendet laddas.
 
 ## Strukturregler
 

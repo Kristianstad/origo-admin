@@ -4,7 +4,7 @@ Traefik ForwardAuth with Azure AD (Entra ID) + group requirement
 ?required_group=Group1,Group2,Group3  → User must be a member of at least ONE of the groups
 
 forwardauth.php  (called by Traefik/reverse proxy for EVERY protected request)
- ├─ includeDirectory("./functions/common")
+ ├─ explicit require_once for needed files in ./functions/common
  ├─ includeDirectory("./functions/forwardauth")
  ├─ ensureSessionWritable()                        [common]
  ├─ IF valid session exists (user.id + expires_at > now):
@@ -22,7 +22,8 @@ header("Pragma: no-cache");
 header("Expires: 0");
 
 require_once("./functions/includeDirectory.php");
-includeDirectory("./functions/common");
+require_once("./functions/common/ensureSessionWritable.php");
+require_once("./functions/common/isHostInDomain.php");
 includeDirectory("./functions/forwardauth");
 
 ensureSessionWritable();
