@@ -55,8 +55,8 @@ restrictedLayer.php
         parse_str($_SERVER['QUERY_STRING'], $queryarray);
         $queryarray=array_change_key_case($queryarray, CASE_UPPER);
         $queryarray += array('SERVICE' => '', 'REQUEST' => '');
-        $path=$queryarray['PATH'];
-        unset ($queryarray['PATH']);
+        $path = $queryarray['PATH'] ?? '';
+        unset($queryarray['PATH']);
         require("./constants/restrictedServiceUrl.php");
         $call=$restrictedServiceUrl.$path."?".$_SERVER['QUERY_STRING'];
         if ($queryarray['REQUEST'] === 'GetCapabilities' || (!isset($queryarray['FORMAT']) && !isset($queryarray['INFO_FORMAT']) && strtolower($queryarray['OUTPUTFORMAT'] ?? '') === 'geojson'))

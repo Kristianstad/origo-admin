@@ -32,9 +32,13 @@ function initMessageListener() {
             textarea.value = value;
             textarea.dispatchEvent(new Event('input', { bubbles: true }));
             const multiselectButton = document.getElementById(targetId + ":multiselect");
-            let multiselectButtonValue = multiselectButton.getAttribute('value');
-            multiselectButtonValue = multiselectButtonValue.replace(/^([^:]*::[^:]*).*$/, '$1:' + value);
-            multiselectButton.setAttribute('value', multiselectButtonValue)
+            if (multiselectButton) {
+                const currentValue = multiselectButton.getAttribute('value');
+                if (currentValue !== null) {
+                    const updatedValue = currentValue.replace(/^([^:]*::[^:]*).*$/, '$1:' + value);
+                    multiselectButton.setAttribute('value', updatedValue);
+                }
+            }
         } else {
             console.warn('Target textarea not found:', targetId);
             return;

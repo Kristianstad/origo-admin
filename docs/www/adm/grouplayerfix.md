@@ -74,12 +74,6 @@ tillbaka baserat på filens ändringstid jämfört med TTL.
 
 ## Begränsningar och risker
 
-- **Operatorprioritet i `getCachedProjectSettings.php`:**
-  `if ($response['headers']['http_code'] ?? 0 >= 200 && ($response['headers']['http_code'] ?? 0) < 300)`
-  tolkas som `$response['headers']['http_code'] ?? (0 >= 200 && ...)`.
-  Villkoret blir därför sant för varje satt, icke-noll statuskod, och
-  felsvar kan cachas. `getCachedDescribeFeatureType.php` har motsvarande
-  kontroll skriven med parenteser (`$httpCode >= 200 && $httpCode < 300`).
 - `grouplayerfix.php` har i specialfall 2 (describeFeatureType) två
   identiska block efter varandra med kommentar, `$combinedFeatureTypes = []`
   och `$ttl`; den andra tilldelningen skriver över den första med samma

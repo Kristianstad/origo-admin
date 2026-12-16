@@ -35,7 +35,8 @@ function getCachedProjectSettings($qgisUrl) {
     ];
     $response = forwardToQgisServer($qgisUrl, $projectParams);
 
-    if ($response['headers']['http_code'] ?? 0 >= 200 && ($response['headers']['http_code'] ?? 0) < 300) {
+    $httpCode = (int) ($response['headers']['http_code'] ?? 0);
+    if ($httpCode >= 200 && $httpCode < 300) {
         $xmlContent = $response['body'];
 
         // Store in APCu if available

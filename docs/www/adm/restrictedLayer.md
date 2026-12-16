@@ -74,7 +74,7 @@ forwardauth-modulen).
 | `authorizationFilter.php` | `authorizationFilter($layerNames, $restrictedLayers): array` | Filtrerar en lista lagernamn till de som är antingen obegränsade eller där användaren är behörig. Returnerar array av lager-arrayer (inte bara namn) |
 | `authorizationNamesFilter.php` | `authorizationNamesFilter($layerNames, $restrictedLayers): array` | Wrapper runt `authorizationFilter()` som returnerar enbart lagernamnen |
 | `fetchWithStatus.php` | `fetchWithStatus($url, $context, $maxAttempts = 2): array` | Hämtar en URL, läser ut HTTP-statuskoden, gör om anropet vid 5xx-fel (max `$maxAttempts` försök, 150ms paus mellan försök). Returnerar `['content' => ..., 'status' => ...]` |
-| `finishError500.php` | `finishError500($cause)` | Avslutar requesten med HTTP 500 och texten "Rättigheter saknas!". `$cause` tas emot men används inte |
+| `finishError500.php` | `finishError500(string $cause = ''): never` | Loggar eventuell `$cause` via `error_log()` och avslutar requesten med HTTP 500 och texten "Rättigheter saknas!" |
 | `userAuthorized.php` | `userAuthorized($user, $restrictedLayer): bool` | Avgör om en given användare är behörig till ett specifikt skyddat lager, baserat på `authorized_users` (id-matchning) eller `authorized_groups` (någon gemensam grupp) |
 
 ## Begränsningar och risker
@@ -82,13 +82,11 @@ forwardauth-modulen).
 - `restrictedLayer.php` tolkar `QUERY_STRING` manuellt: `str_replace('&?', '&', ...)`
   och `str_replace('?', '&', ...)` hanterar Origos URL-format med extra
   frågetecken. Tolkningen beror på hur Origo bygger sina anrop.
-- `$queryarray['PATH']` läses utan `isset()`-kontroll och ger en PHP-varning
-  (`Undefined array key`) om parametern saknas. `SERVICE` och `REQUEST` får
-  tomma standardvärden. `Content-Type` sätts från `INFO_FORMAT` eller
+- `$queryarray['PATH']`, `SERVICE` och `REQUEST` får tomma standardvärden om
+  parametrarna saknas. `Content-Type` sätts från `INFO_FORMAT` eller
   `FORMAT`; saknas båda (till exempel WFS-anrop med bara `OUTPUTFORMAT`)
   används `text/xml; charset=utf-8`. `OUTPUTFORMAT=geojson` jämförs utan
   hänsyn till skiftläge.
-- `finishError500($cause)` tar emot `$cause` men skriver alltid samma text.
 - Konstantfilerna `EMPTYPNG.php` och `LOCKPNG.php` finns inte; modulen
   läser bilderna direkt med `file_get_contents()`.
 ## Restricted-cache
