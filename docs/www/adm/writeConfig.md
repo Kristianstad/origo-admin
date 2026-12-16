@@ -64,10 +64,11 @@ skriver `maps.changed = 'f'` (via `markMapUnchanged`).
 | `addSourcesToJson.php` | `addSourcesToJson(array &$context): array` | Bygger en PHP-array för datakällor (`source`), inklusive URL, tile grid-inställningar (utelämnas för WFS-varianten `<id>@wfs`) och query-parametrar från konfigurationstillståndet |
 | `addStylesToJson.php` | `addStylesToJson(array &$context): array` | Bygger en PHP-array för lagerstilar. Om `style_config` saknas i databasen byggs en enkel standardstil (label/ikon/filter) |
 | `arrayMove.php` | `arrayMove(&$a, $oldpos, $newpos)` | Generisk hjälpfunktion: flyttar ett element i en array från ett index till ett annat |
+| `buildLegendUrl.php` | `buildLegendUrl(string $baseUrl, string $project, string $layerName, string $variant = 'icon'): string` | Bygger `GetLegendGraphic`-URL för QGIS Server (`icon`, `extended_72`, `extended_96`) med bevarade visuella parametrar |
 | `compressBrotli.php` | `compressBrotli(string $data): ?string` | Komprimerar med Brotli om PHP-tillägget finns, annars `null` |
 | `compressGzip.php` | `compressGzip(string $data): ?string` | Komprimerar med gzip (nivå 9) |
 | `createSymlinkIfNotExists.php` | `createSymlinkIfNotExists(string $target, string $link): bool` | Skapar eller ersätter en symlänk; befintliga filer och kataloger på länkmålet tas bort |
-| `fetchResourceContent.php` | `fetchResourceContent(string $resource): string\|false` | Hämtar innehåll från en lokal fil eller URL, med tillfälligt katalogbyte för att lösa relativa sökvägar. Används av `renderCssTags()` och `renderJavaScriptTags()` för att läsa in resurser som ska bäddas in i den publicerade HTML-sidan |
+| `fetchResourceContent.php` | `fetchResourceContent(string $resource): string\|false` | Hämtar innehåll från en lokal fil eller URL, med tillfälligt katalogbyte för att lösa relativa sökvägar. Används av `renderAssetTags()` för att läsa in resurser som ska bäddas in i den publicerade HTML-sidan |
 | `fixDuplicateDeclarations.php` | `fixDuplicateDeclarations($jsCode): string` | Textbaserad JS-transformation: hittar dubbeldeklarerade variabler (`const`/`let`/`var` med samma namn i samma "rot-scope") i administratörsskriven onload-JS, och skriver om dem till giltig JS (undviker `SyntaxError: Identifier has already been declared`). Radbaserad egen parsning; se "Begränsningar och risker" nedan |
 | `getArrayValuesRecursively.php` | `getArrayValuesRecursively(array $array): array` | Plattar ut en nästlad array till en enkel lista med alla "löv"-värden |
 | `groupDepth.php` | `groupDepth($groupIds, $layerIds=array(), array &$context=array())` | Rekursivt: bygger en nästlad struktur över lager och undergrupper, med lagernamn prefixade av gruppsökvägen (`grupp>lager`); använder kontextarrayen för delat konfigurationstillstånd |
@@ -79,8 +80,7 @@ skriver `maps.changed = 'f'` (via `markMapUnchanged`).
 | `pgCoordsToText.php` | `pgCoordsToText($pgCoords): string` | Konverterar Postgres punkt-syntax (`(x,y)`) till kommaseparerad text utan parenteser |
 | `publishMapFiles.php` | `publishMapFiles($filepathWithoutSuffix, $html, $json, $mapId): bool` | Skriver HTML/JSON och komprimerade varianter atomiskt, skapar symlänkar i `/www/maps` och `/www/<kartnamn>`. Returnerar `false` om någon nödvändig skrivning eller länk misslyckas |
 | `removePath.php` | `removePath(string $path): bool` | Tar bort filer, symlänkar och katalogträd innan ett länkmål ersätts |
-| `renderCssTags.php` | `renderCssTags(array $items): string` | Bygger HTML för CSS-inkludering: `include(sökväg)`-syntax läses in och minifieras som inline `<style>`, annars renderas som vanlig `<link rel="stylesheet">` |
-| `renderJavaScriptTags.php` | `renderJavaScriptTags(array $items): string` | Bygger HTML för JS-inkludering: stödjer `include(...)`/`include_minify(...)` (minifieras) och `include_nominify(...)` (lämnas oförändrad, för redan minifierade bundles), annars renderas som vanlig `<script src="...">` |
+| `renderAssetTags.php` | `renderAssetTags(array $items, string $type): string` | Bygger HTML för CSS- (`'css'`) och JS-inkludering (`'js'`): stödjer `include(...)` (samt `include_minify(...)`/`include_nominify(...)` för JS), kastar `RuntimeException` vid läsfel som hanteras av `writeConfig.php`, annars `<link>`/`<script src>` |
 | `saveFile.php` | `saveFile(string $path, string $content): bool` | Skriver via temporär fil i samma katalog och `rename()`; bevarar befintligt filläge och använder 0644 för nya publika filer |
 | `splitValues.php` | `splitValues($valueString): array` | Delar en kommaseparerad JS-värdelista utan att dela vid komma inom strängar eller `{}`/`[]`/`()`. Används av `fixDuplicateDeclarations()` |
 
@@ -133,21 +133,11 @@ inte verifieras i det här repot.
 - `markMapUnchanged.php` bygger in `$mapId` direkt i SQL-strängen utan
   escaping. `$mapId` kommer från `$_GET['map']` (efter flera
   `explode()`-steg).
-- `renderCssTags.php` och `renderJavaScriptTags.php` bygger i
-  felhanteringsgrenen variabeln `$url` (`$proxyRoot . $_SERVER["REQUEST_URI"] . ...
-  . 'badJson=y'`) men använder den aldrig: koden skriver ett `alert()` med
-  felmeddelandet och avslutar med `exit`. `writeConfig.php` gör motsvarande
-  `window.location.href`-omdirigering till en `badJson=y`-variant.
-- `renderCssTags.php` och `renderJavaScriptTags.php` är nästan identiska i
-  struktur (loop, regex-matchning av `include(...)`, felhantering,
-  minifiering). JS-varianten har fler kommandovarianter
-  (`include_minify`/`include_nominify`). De läser `constants/proxyRoot.php`
-  med `require_once` respektive `require`.
 - `pgBoxToText()` förutsätter att en box har exakt två koordinatpar
   (`explode('),(', ...)` med indexering `[0]`/`[1]` utan kontroll). Det gäller
   för Postgres `box`-typen.
-- Typningen är blandad: `publishMapFiles`, `renderCssTags`,
-  `renderJavaScriptTags`, `saveFile`, `compressBrotli` och
+- Typningen är blandad: `publishMapFiles`, `renderAssetTags`,
+  `buildLegendUrl`, `saveFile`, `compressBrotli` och
   `fetchResourceContent` har PHP 8-typning, medan `pgArrayToText`,
   `pgBoolToText`, `pgBoxToText`, `pgCoordsToText`, `addControlsToJson` och
   `groupDepth` saknar typning.

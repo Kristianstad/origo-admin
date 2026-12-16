@@ -372,35 +372,21 @@ addLayersToJson($mapLayersList, &$layersMeta, $groupLayer=false, &$context)
                         if (strtoupper($styleLayer['type']) == 'WMS')
                         {
                             $styleSourceProject = trim(explode('#', $styleSource['source_id'], 2)[0]);
-                            if (strpos($styleService['base_url'], '?') === false)
-                            {
-                                $paramSeparator='?';
-                            }
-                            else
-                            {
-                                $paramSeparator='&';
-                            }
                             if (isset($styleLayer['show_icon']) && $styleLayer['show_icon'] == 't' && empty($styleLayer['icon']))
                             {
-                                $styleLayer['icon'] = $styleService['base_url'].'/'.$styleSourceProject.$paramSeparator.'SERVICE=WMS&REQUEST=GetLegendGraphic&DPI=96&FORMAT=image/png&ICONLABELSPACE=0&LAYERTITLE=TRUE&RULELABEL=FALSE&ITEMFONTSIZE=1&TRANSPARENT=TRUE&BOXSPACE=1.8&SYMBOLWIDTH=6&SYMBOLHEIGHT=6&LAYERSPACE=5&LAYERTITLESPACE=-6&LAYERFONTSIZE=0.5&LAYERFONTCOLOR=%23FFFFFF&LAYERS='.$styleLayerName;
+                                $styleLayer['icon'] = buildLegendUrl($styleService['base_url'], $styleSourceProject, $styleLayerName, 'icon');
                             }
                             if (empty($styleLayer['icon_extended']) && $group != 'background')
                             {
-                                if ($styleLayer['show_icon'] == 'f')
-                                {
-                                    $styleLayer['icon_extended'] = $styleService['base_url'].'/'.$styleSourceProject.$paramSeparator.'SERVICE=WMS&REQUEST=GetLegendGraphic&DPI=72&FORMAT=image/png&ICONLABELSPACE=3&LAYERTITLE=TRUE&RULELABEL=TRUE&TRANSPARENT=TRUE&BOXSPACE=1&SYMBOLWIDTH=6&SYMBOLHEIGHT=4&SYMBOLSPACE=3&LAYERSPACE=5&LAYERTITLESPACE=-5.3&LAYERFONTSIZE=0.5&LAYERFONTCOLOR=%23FFFFFF&LAYERS='.$styleLayerName;
-                                }
-                                else
-                                {
-                                    $styleLayer['icon_extended'] = $styleService['base_url'].'/'.$styleSourceProject.$paramSeparator.'SERVICE=WMS&REQUEST=GetLegendGraphic&DPI=96&FORMAT=image/png&ICONLABELSPACE=3&LAYERTITLE=TRUE&RULELABEL=TRUE&TRANSPARENT=TRUE&BOXSPACE=1&SYMBOLWIDTH=6&SYMBOLHEIGHT=4&SYMBOLSPACE=3&LAYERSPACE=5&LAYERTITLESPACE=-5.3&LAYERFONTSIZE=0.5&LAYERFONTCOLOR=%23FFFFFF&LAYERS='.$styleLayerName;
-                                }
+                                $variant = ($styleLayer['show_icon'] == 'f') ? 'extended_72' : 'extended_96';
+                                $styleLayer['icon_extended'] = buildLegendUrl($styleService['base_url'], $styleSourceProject, $styleLayerName, $variant);
                             }
                         }
                         elseif (strtoupper($styleLayer['type']) == 'WFS')
                         {
                             $styleLayer['label'] = $styleLayer['title'];
                         }
-                        unset($styleSource, $styleService, $styleSourceProject, $paramSeparator);
+                        unset($styleSource, $styleService, $styleSourceProject);
                     }
                     require("./constants/iconTtl.php");
                     if ($styleRestricted)

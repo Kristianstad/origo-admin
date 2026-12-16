@@ -21,7 +21,7 @@ writeConfig.php
       ├─ getJson=y  → return only the JSON configuration (downloadable)
       └─ otherwise  → generate full HTML page:
            ├─ addPlugins()              [writeConfig] → plugin JS/CSS
-           ├─ renderCssTags()/renderJavaScriptTags()  [writeConfig, NOT YET INSPECTED]
+           ├─ renderAssetTags($files, 'css'|'js')    [writeConfig]
            ├─ minify CSS/JS with the Minify library
            ├─ fixDuplicateDeclarations() [writeConfig] → JS transformation, see below
            ├─ (if search-engine indexable) builds structured data (schema.org JSON-LD) + sitemap.xml
@@ -285,16 +285,23 @@ HERE;
         addPlugins($mapPlugins, $mapCssFiles, $mapJsFiles, $mapCss, $mapJs, $mapOnload, $writeConfigContext);
     }
 
-    $html = $html . renderCssTags($mapCssFiles);
-    if (!empty($mapCss)) {
-        $cssMinifier = new Minify\CSS($mapCss);
-        $minifiedCss = $cssMinifier->minify();
-        $html = $html . "\n\t\t<style>$minifiedCss</style>";
-        unset($cssMinifier, $minifiedCss);
-    }
-    unset($mapCss);
+    try {
+        $html = $html . renderAssetTags($mapCssFiles, 'css');
+        if (!empty($mapCss)) {
+            $cssMinifier = new Minify\CSS($mapCss);
+            $minifiedCss = $cssMinifier->minify();
+            $html = $html . "\n\t\t<style>$minifiedCss</style>";
+            unset($cssMinifier, $minifiedCss);
+        }
+        unset($mapCss);
 
-    $html = $html . renderJavaScriptTags($mapJsFiles);
+        $html = $html . renderAssetTags($mapJsFiles, 'js');
+    } catch (RuntimeException $e) {
+        $escapedMsg = htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+        echo '<script>alert("' . $escapedMsg . '");</script>';
+        pg_close($dbh);
+        exit;
+    }
     $html = $html . "\n" . <<<HERE
 		<div id="app-wrapper"></div>
 		<script>

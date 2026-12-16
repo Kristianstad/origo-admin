@@ -18,6 +18,8 @@ require_once $admDir . '/functions/writeConfig/pgBoolToText.php';
 require_once $admDir . '/functions/writeConfig/pgBoxToText.php';
 require_once $admDir . '/functions/writeConfig/pgCoordsToText.php';
 require_once $admDir . '/functions/writeConfig/pgArrayToText.php';
+require_once $admDir . '/functions/writeConfig/buildLegendUrl.php';
+require_once $admDir . '/functions/writeConfig/renderAssetTags.php';
 require_once $admDir . '/functions/forwardauth/isSafeReturnTo.php';
 require_once $admDir . '/functions/authorization/isSafeReturnUrl.php';
 require_once $admDir . '/functions/authorization/newsIframeSrc.php';
@@ -210,6 +212,42 @@ assertSameUnit('./news.php', newsIframeSrc('/origo/php/adm/authorization.php'), 
 $qgsPathOut = null;
 assertSameUnit(null, loadSourceQgsXml('svc', 'proj#suffix', $qgsPathOut), 'loadSourceQgsXml returnerar null när .qgs saknas');
 assertSameUnit('/services/svc/proj.qgs', $qgsPathOut, 'loadSourceQgsXml bygger förväntad .qgs-sökväg utan #suffix');
+
+// === writeConfig legend URLs & asset tags ===
+assertSameUnit(
+    'https://wms.example/ows/proj?SERVICE=WMS&REQUEST=GetLegendGraphic&DPI=96&FORMAT=image/png&ICONLABELSPACE=0&LAYERTITLE=TRUE&RULELABEL=FALSE&ITEMFONTSIZE=1&TRANSPARENT=TRUE&BOXSPACE=1.8&SYMBOLWIDTH=6&SYMBOLHEIGHT=6&LAYERSPACE=5&LAYERTITLESPACE=-6&LAYERFONTSIZE=0.5&LAYERFONTCOLOR=%23FFFFFF&LAYERS=vagar',
+    buildLegendUrl('https://wms.example/ows', 'proj', 'vagar', 'icon'),
+    'buildLegendUrl bygger exakt icon-URL med ?'
+);
+assertSameUnit(
+    'https://wms.example/ows?PATH=/x/proj&SERVICE=WMS&REQUEST=GetLegendGraphic&DPI=72&FORMAT=image/png&ICONLABELSPACE=3&LAYERTITLE=TRUE&RULELABEL=TRUE&TRANSPARENT=TRUE&BOXSPACE=1&SYMBOLWIDTH=6&SYMBOLHEIGHT=4&SYMBOLSPACE=3&LAYERSPACE=5&LAYERTITLESPACE=-5.3&LAYERFONTSIZE=0.5&LAYERFONTCOLOR=%23FFFFFF&LAYERS=vagar',
+    buildLegendUrl('https://wms.example/ows?PATH=/x', 'proj', 'vagar', 'extended_72'),
+    'buildLegendUrl bygger exakt extended_72-URL med &'
+);
+assertSameUnit(
+    'https://wms.example/ows/proj?SERVICE=WMS&REQUEST=GetLegendGraphic&DPI=96&FORMAT=image/png&ICONLABELSPACE=3&LAYERTITLE=TRUE&RULELABEL=TRUE&TRANSPARENT=TRUE&BOXSPACE=1&SYMBOLWIDTH=6&SYMBOLHEIGHT=4&SYMBOLSPACE=3&LAYERSPACE=5&LAYERTITLESPACE=-5.3&LAYERFONTSIZE=0.5&LAYERFONTCOLOR=%23FFFFFF&LAYERS=vagar',
+    buildLegendUrl('https://wms.example/ows', 'proj', 'vagar', 'extended_96'),
+    'buildLegendUrl bygger exakt extended_96-URL'
+);
+assertSameUnit(
+    "\n\t\t<link rel=\"stylesheet\" href=\"css/app.css\">",
+    renderAssetTags(array('css/app.css'), 'css'),
+    'renderAssetTags renderar CSS link-tagg'
+);
+assertSameUnit(
+    "\n\t\t<script src=\"js/app.js\"></script>",
+    renderAssetTags(array('js/app.js'), 'js'),
+    'renderAssetTags renderar JS script-tagg'
+);
+
+// === tableConfigs error handling ===
+$tableConfigsThrew = false;
+try {
+    tableConfigs('maps', array());
+} catch (InvalidArgumentException $e) {
+    $tableConfigsThrew = true;
+}
+assertUnit($tableConfigsThrew, 'tableConfigs kastar InvalidArgumentException vid ogiltig källa');
 
 echo "Enhetstester klara: {$passed} godkända, {$failed} misslyckade.\n";
 exit($failed > 0 ? 1 : 0);

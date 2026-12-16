@@ -13,8 +13,6 @@ Planen samlar framtida arbete för att förenkla, förtydliga och minska redunda
 ## Fas 2. Minska duplicering, avkoppla hjälpfunktioner och förenkla moduler
 
 - [ ] Konstanter: inför en gemensam hjälpfunktion (till exempel `configValue()` baserad på `__DIR__`) för att stegvis minska `cwd`-beroendet från relativa `require("./constants/...")` och förenkla `phpstan.neon` samt enhetstester.
-- [ ] Felhantering i hjälpfunktioner: flytta ut `exit`/`die`/HTML-utskrift ur hjälpfunktioner (till exempel `tableConfigs()` i `functions/common/`, `pgNewsArray()`, `renderCssTags()` och `renderJavaScriptTags()`) så att de returnerar resultat/fel eller kastar undantag som hanteras i respektive entry point.
-- [ ] `writeConfig`: slå ihop `renderCssTags()` och `renderJavaScriptTags()`; bryt ut en `buildLegendUrl()` utan att ändra värdena (kräver visuell verifiering); städa oanvända delar.
 
 ## Fas 3. Större omtag och beteendeförändringar
 
