@@ -8,7 +8,7 @@ require_once("./functions/includeDirectory.php");
 // Expose all functions in given folders
 includeDirectory("./functions/common");
 
-require "./constants/configSchema.php";
+$configSchema = configValue('configSchema');
 
 $dbh = dbh();
 $layers   = allFromTable($dbh, $configSchema, 'layers');

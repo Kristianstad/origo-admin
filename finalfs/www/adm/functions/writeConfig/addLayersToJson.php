@@ -388,7 +388,7 @@ addLayersToJson($mapLayersList, &$layersMeta, $groupLayer=false, &$context)
                         }
                         unset($styleSource, $styleService, $styleSourceProject);
                     }
-                    require("./constants/iconTtl.php");
+                    $iconTtl = configValue('iconTtl');
                     if ($styleRestricted)
                     {
                         $restricted = true;

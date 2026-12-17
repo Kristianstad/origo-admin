@@ -3,7 +3,7 @@
 // Takes a database handle and an array of map-ids. Sets column "changed" to "t" in the database for the given maps.
 function markMapsChanged(&$dbh, $mapIds)
 {
-    require("./constants/configSchema.php");
+    $configSchema = configValue('configSchema');
     if (empty($mapIds))
     {
         return;

@@ -6,10 +6,10 @@
 // The job directory is removed when the script ends. Problems are logged; nothing is returned to the user.
 function runExportJob($dbh, array $user, array $query, array $body, string $exportBaseUrl, string $fmeToken, bool $keepFiles): void
 {
-    require './constants/configSchema.php';
-    require './constants/proxyRoot.php';
-    require './constants/exportConfig.php';
-    require './constants/exportFormats.php';
+    $configSchema = configValue('configSchema');
+    $proxyRoot = configValue('proxyRoot');
+    $exportConfig = configValue('exportConfig');
+    $exportFormats = configValue('exportFormats');
 
     $request = exportRequest($query, $exportConfig, $exportFormats);
     if ($request === null) {

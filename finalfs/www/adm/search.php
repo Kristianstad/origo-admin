@@ -28,6 +28,7 @@ require_once("./functions/common/cacheStorageDir.php");
 require_once("./functions/common/cacheUnlock.php");
 require_once("./functions/common/cacheWriteFile.php");
 require_once("./functions/common/configTableNames.php");
+require_once("./functions/common/configValue.php");
 require_once("./functions/common/dbh.php");
 require_once("./functions/common/pgArrayToPhp.php");
 require_once("./functions/common/pkColumnOfTable.php");

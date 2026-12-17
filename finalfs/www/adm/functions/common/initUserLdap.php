@@ -11,10 +11,10 @@ function initUserLdap(&$dbh = false)
         return false;
     }
 
-    require './constants/cookieConfig.php';
-    require './constants/adldapConfig.php';
-    require './constants/adGroupFilter.php';
-    require './constants/configSchema.php';
+    $cookieConfig = configValue('cookieConfig');
+    $adldapConfig = configValue('adldapConfig');
+    $adGroupFilter = configValue('adGroupFilter');
+    $configSchema = configValue('configSchema');
 
     $cookieName     = $cookieConfig['cookieName'];
     $cookieLifetime = $cookieConfig['cookieLifetime'];

@@ -28,7 +28,7 @@ require_once("./functions/includeDirectory.php");
 includeDirectory("./functions/common");
 includeDirectory("./functions/info");
 
-require("./constants/configSchema.php");
+$configSchema = configValue('configSchema');
 
 $dbh = dbh();
 

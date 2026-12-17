@@ -4,7 +4,7 @@
 // Invalid schema or table names receive HTTP 400.
 function allFromTable($dbh, $schema, $table)
 {
-    require("./constants/configSchema.php");
+    $configSchema = configValue('configSchema');
     if ($schema !== $configSchema || !in_array($table, configTableNames($dbh), true))
     {
         http_response_code(400);

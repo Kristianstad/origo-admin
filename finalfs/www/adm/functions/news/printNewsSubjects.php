@@ -4,7 +4,7 @@ function printNewsSubjects($dbh, $username, $userNews, string $csrfToken = '')
 {
     if (!empty($userNews))
     {
-        require('./constants/proxyRoot.php');
+        $proxyRoot = configValue('proxyRoot');
         $formAction=$proxyRoot.$_SERVER["PHP_SELF"];
         $safeAction=escapeHtml($formAction);
         $safeCsrfToken=escapeHtml($csrfToken);

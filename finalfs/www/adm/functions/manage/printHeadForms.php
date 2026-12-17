@@ -5,7 +5,7 @@
 // Which forms that are displayed depends on the given view. The given focusTable is placed first and its heading is in bold.
 function printHeadForms($view, $configTables, $focusTable, $inheritPosts)
 {
-    require("./constants/views.php");
+    $views = configValue('views');
     if (empty($view))
     {
         $view=key($views);

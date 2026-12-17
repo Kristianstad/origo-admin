@@ -4,7 +4,7 @@
 // Returns an associative array keyed by table name.
 function configTables(&$dbh)
 {
-    require("./constants/configSchema.php");
+    $configSchema = configValue('configSchema');
     $configTables=array();
     foreach (configTableNames($dbh) as $table)
     {

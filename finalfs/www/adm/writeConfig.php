@@ -41,7 +41,7 @@ includeDirectory("./functions/writeConfig");
 
 use MatthiasMullie\Minify;
 
-require("./constants/webRoot.php");
+$webRoot = configValue('webRoot');
 
 // Workaround for swiper in preview https://github.com/SigtunaGIS/swiper-plugin/issues/41 <start>
 $getMapParam = explode('\\', $_GET['map'] ?? '', 2);
@@ -152,7 +152,7 @@ if (!empty(arrayColumnSearch($map['projectioncode'], 'code', $configTables['proj
     $mapJson['projectionExtent'] = array_map($toJsonNumber, explode(',', $mapProjectionExtent));
 } else {
     if ($map['projectioncode'] != 'EPSG:3857' && $map['projectioncode'] != 'EPSG:4326') {
-        require("./constants/proxyRoot.php");
+        $proxyRoot = configValue('proxyRoot');
         echo '<script>alert("Projektionsutbredning saknas! Ingen konfiguration skriven."); window.location.href="' . $proxyRoot . $_SERVER["REQUEST_URI"] . '&badJson=y";</script>';
         pg_close($dbh);
         exit;
@@ -234,7 +234,7 @@ if (isset($_GET['badJson'])) {
 
 $decodedJson = json_decode($json);
 if ($decodedJson === null) {
-    require("./constants/proxyRoot.php");
+    $proxyRoot = configValue('proxyRoot');
     echo '<script>alert("Fel i Json! Ingen konfiguration skriven."); window.location.href="' . $proxyRoot . $_SERVER["REQUEST_URI"] . '&badJson=y";</script>';
     pg_close($dbh);
     exit;
@@ -264,10 +264,10 @@ if (isset($_GET['getJson']) && $_GET['getJson'] == 'y') {
 HERE;
 
     if (isset($_GET['getHtml']) && $_GET['getHtml'] == 'y') {
-        require("./constants/previewBase.php");
+        $previewBase = configValue('previewBase');
         $base = rtrim($previewBase, '/') . '/';
     } else {
-        require("./constants/proxyRoot.php");
+        $proxyRoot = configValue('proxyRoot');
         $base = rtrim($proxyRoot, '/') . '/';
     }
     $html = $html . "\n\t\t<base href='$base'>";
@@ -423,7 +423,7 @@ HERE;
                 $structuredData['about'][] = $layerStructuredData;
             }
 
-            require("./constants/searchEngineMeta.php");
+            $searchEngineMeta = configValue('searchEngineMeta');
             $structuredData['geo'] = array(
                 '@type' => 'GeoCoordinates',
                 'latitude' => $searchEngineMeta['geo']['latitude'],

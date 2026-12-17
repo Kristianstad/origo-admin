@@ -2,7 +2,7 @@
 
 function printHeadForm($tableConfig, $inheritPosts)
 {
-    require("./constants/keywordCategorized.php");
+    $keywordCategorized = configValue('keywordCategorized');
     $tableName=key($tableConfig);
     echo <<<HERE
 			<div class="headFormDiv1">

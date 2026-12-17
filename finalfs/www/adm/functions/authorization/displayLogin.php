@@ -12,7 +12,7 @@ function displayLogin()
     // Escape for HTML attributes
     $return_to_safe = htmlspecialchars($return_to, ENT_QUOTES, 'UTF-8');
 
-    require './constants/proxyRoot.php';
+    $proxyRoot = configValue('proxyRoot');
     $formAction = $proxyRoot . $_SERVER['PHP_SELF'];
 
     $content = <<<HTML

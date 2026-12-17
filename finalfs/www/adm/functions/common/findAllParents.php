@@ -9,7 +9,7 @@ function findAllParents(&$dbh, $target)
     }
     $target = toBasicTarget($target);
 
-    require("./constants/configSchema.php");
+    $configSchema = configValue('configSchema');
     $targetType=targetType($target);
     $allParents=array();
     if ($targetType != 'map')

@@ -2,7 +2,7 @@
 
 function isArrayColumn($column)
 {
-    require("./constants/arrayColumns.php");
+    $arrayColumns = configValue('arrayColumns');
     if (is_string($column) && !empty($column))
     {
         return in_array($column, $arrayColumns);

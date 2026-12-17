@@ -14,13 +14,14 @@ mapstate.php
 */
 
 require_once __DIR__ . '/functions/includeDirectory.php';
+require_once __DIR__ . '/functions/common/configValue.php';
 require_once __DIR__ . '/functions/common/dbh.php';
 require_once __DIR__ . '/functions/common/isHostInDomain.php';
 require_once __DIR__ . '/functions/common/isOriginAllowed.php';
 require_once __DIR__ . '/functions/common/sendCorsHeaders.php';
 includeDirectory(__DIR__ . '/functions/mapstate');
 
-require __DIR__ . '/constants/mapstateMaxUnused.php';
+$mapstateMaxUnused = configValue('mapstateMaxUnused');
 
 $dbh = dbh();
 

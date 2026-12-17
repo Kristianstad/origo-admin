@@ -38,6 +38,7 @@ restrictedLayer.php
     require_once("./functions/common/cacheWriteFile.php");
     require_once("./functions/common/configTableNames.php");
     require_once("./functions/common/configTables.php");
+    require_once("./functions/common/configValue.php");
     require_once("./functions/common/dbh.php");
     require_once("./functions/common/pgArrayToPhp.php");
     require_once("./functions/common/pkColumnOfTable.php");
@@ -51,7 +52,7 @@ restrictedLayer.php
     // Expose all functions in given folders
     includeDirectory("./functions/restrictedLayer");
 	
-    require './constants/authMethod.php';
+    $authMethod = configValue('authMethod');
     readAndCloseSession();
     $restrictedLayers=restrictedCacheLoad();
     if ($restrictedLayers === null)
@@ -77,7 +78,7 @@ restrictedLayer.php
         $queryarray += array('SERVICE' => '', 'REQUEST' => '');
         $path = $queryarray['PATH'] ?? '';
         unset($queryarray['PATH']);
-        require("./constants/restrictedServiceUrl.php");
+        $restrictedServiceUrl = configValue('restrictedServiceUrl');
         $call=$restrictedServiceUrl.$path."?".$_SERVER['QUERY_STRING'];
         if ($queryarray['REQUEST'] === 'GetCapabilities' || (!isset($queryarray['FORMAT']) && !isset($queryarray['INFO_FORMAT']) && strtolower($queryarray['OUTPUTFORMAT'] ?? '') === 'geojson'))
         {

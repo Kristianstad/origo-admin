@@ -15,7 +15,7 @@ function findParents($potentialParents, $target)
     $targetId=targetId($target);
     $parentTable=key($potentialParents);
     $parentIdColumn=pkColumnOfTable($parentTable);
-    require("./constants/arrayColumns.php");
+    $arrayColumns = configValue('arrayColumns');
     $parents=array();
     foreach (current($potentialParents) as $potentialParent)
     {

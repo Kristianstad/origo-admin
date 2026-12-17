@@ -9,7 +9,7 @@ require_once("./functions/includeDirectory.php");
 includeDirectory("./functions/common");
 includeDirectory("./functions/updated");
 
-require("./constants/dbhConnectionStringForUpdated.php");
+$dbhConnectionStringForUpdated = configValue('dbhConnectionStringForUpdated');
 $dbh = dbh($dbhConnectionStringForUpdated);
 
 $tablesWithSchema = $_GET['table'] ?? '';
@@ -20,7 +20,7 @@ if (!is_string($tablesWithSchema) || trim($tablesWithSchema) === '') {
 }
 $tablesWithSchema = array_map('trim', explode(',', $tablesWithSchema));
 
-require("./constants/configSchema.php");
+$configSchema = configValue('configSchema');
 $registeredTableIds = array_column(allFromTable($dbh, $configSchema, 'tables'), 'table_id');
 $allowedTables = array();
 foreach ($registeredTableIds as $registeredTableId) {

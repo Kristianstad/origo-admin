@@ -1,7 +1,7 @@
 <?php
 
 function isSafeReturnTo(string $url): bool {
-    require './constants/trustedDomain.php';
+    $trustedDomain = configValue('trustedDomain');
     $host = parse_url($url, PHP_URL_HOST);
     if (empty($host)) {
         return false;

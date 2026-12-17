@@ -5,7 +5,7 @@
 // Returns array('ok' => bool, 'target_table' => string|null, 'target_id' => string|null, 'renames' => list from idRenames() (only on success), 'error' => string|null)
 function applyHistoryNavigation($dbh, $targetKey, $direction)
 {
-    require("./constants/configSchema.php");
+    $configSchema = configValue('configSchema');
     if ($direction != 'undo' && $direction != 'redo')
     {
         return array('ok' => false, 'target_table' => null, 'target_id' => null, 'error' => "Okänd riktning: $direction");

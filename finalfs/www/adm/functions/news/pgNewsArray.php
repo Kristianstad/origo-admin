@@ -2,7 +2,7 @@
 
 function pgNewsArray(&$dbh)
 {
-    require("./constants/configSchema.php");
+    $configSchema = configValue('configSchema');
     if (!$dbh)
     {
         throw new RuntimeException("Error in connection: " . pg_last_error());

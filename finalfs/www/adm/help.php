@@ -4,7 +4,7 @@ header("Cache-Control: must-revalidate, max-age=0, s-maxage=0, no-cache, no-stor
 
 require_once("./functions/includeDirectory.php");
 includeDirectory("./functions/common");
-require("./constants/configSchema.php");
+$configSchema = configValue('configSchema');
 
 $dbh = dbh();
 $currentSkin = currentSkin(allFromTable($dbh, $configSchema, 'skins'));

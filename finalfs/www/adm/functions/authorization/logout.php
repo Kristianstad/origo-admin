@@ -1,7 +1,7 @@
 <?php
 function logout()
 {
-    require './constants/cookieConfig.php';
+    $cookieConfig = configValue('cookieConfig');
 
     $cookieName = $cookieConfig['cookieName'];
 

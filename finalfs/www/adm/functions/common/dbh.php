@@ -5,7 +5,7 @@ function dbh($dbhConnectionString=null)
 {
     if (!isset($dbhConnectionString))
     {
-        require("./constants/dbhConnectionString.php");
+        $dbhConnectionString = configValue('dbhConnectionString');
     }
     for ($attempt = 1; $attempt <= 3; $attempt++) {
         $dbh = @pg_connect($dbhConnectionString, PGSQL_CONNECT_FORCE_NEW);

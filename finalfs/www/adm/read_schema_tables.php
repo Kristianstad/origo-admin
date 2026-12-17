@@ -20,7 +20,7 @@ if ($database === '' || $schema === '') {
 }
 
 $dbh_config = dbh();
-require("./constants/configSchema.php");
+$configSchema = configValue('configSchema');
 
 $connectionString = arrayColumnSearch(
     $database,

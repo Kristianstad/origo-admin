@@ -6,7 +6,7 @@ function buildDefaultMapUrl(string $mapId, ?string $template = null): string
 {
     if ($template === null)
     {
-        require('./constants/defaultMapUrl.php');
+        $defaultMapUrl = configValue('defaultMapUrl');
         $template = $defaultMapUrl;
     }
     $encodedMapId = str_replace('#', '%23', $mapId);

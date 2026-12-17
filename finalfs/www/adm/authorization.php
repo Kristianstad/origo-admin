@@ -19,6 +19,7 @@ header("Cache-Control: must-revalidate, max-age=0, s-maxage=0, no-cache, no-stor
 // Expose specific functions
 require_once("./functions/includeDirectory.php");
 require_once("./functions/common/clearAuthSession.php");
+require_once("./functions/common/configValue.php");
 require_once("./functions/common/dbh.php");
 require_once("./functions/common/ensureSessionWritable.php");
 require_once("./functions/common/getCookieOptions.php");
@@ -27,7 +28,7 @@ require_once("./functions/common/initUserLdap.php");
 // Expose all functions in given folders
 includeDirectory("./functions/authorization");
 
-require './constants/authMethod.php';
+$authMethod = configValue('authMethod');
 
 // Start the session – WE MUST BE ABLE TO WRITE to it
 ensureSessionWritable();

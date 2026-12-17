@@ -4,7 +4,7 @@
 // as array(<model id> => array('limit', 'liveRows', 'tables')), or null if the search configuration tables do not exist.
 function searchConfigFromDb($dbh)
 {
-    require("./constants/configSchema.php");
+    $configSchema = configValue('configSchema');
     if (array_diff(array('searchmodels', 'searchtables', 'databases'), configTableNames($dbh)))
     {
         return null;

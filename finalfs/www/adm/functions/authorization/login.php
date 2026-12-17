@@ -2,11 +2,11 @@
 
 function login(&$dbh)
 {
-    require './constants/adldapConfig.php';
-    require './constants/adDomain.php';
-    require './constants/cookieConfig.php';
-    require './constants/authMethod.php';
-    require './constants/proxyRoot.php';
+    $adldapConfig = configValue('adldapConfig');
+    $adDomain = configValue('adDomain');
+    $cookieConfig = configValue('cookieConfig');
+    $authMethod = configValue('authMethod');
+    $proxyRoot = configValue('proxyRoot');
 
     // Ensure the session is writable
     ensureSessionWritable();

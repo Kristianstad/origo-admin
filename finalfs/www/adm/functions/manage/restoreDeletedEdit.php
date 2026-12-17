@@ -2,7 +2,7 @@
 
 function restoreDeletedEdit($dbh, $editId)
 {
-    require("./constants/configSchema.php");
+    $configSchema = configValue('configSchema');
     if (pg_query($dbh, "BEGIN") === false)
     {
         return array('ok'=>false, 'error'=>pg_last_error($dbh));

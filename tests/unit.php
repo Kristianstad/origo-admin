@@ -249,5 +249,29 @@ try {
 }
 assertUnit($tableConfigsThrew, 'tableConfigs kastar InvalidArgumentException vid ogiltig källa');
 
+// === configValue ===
+$savedCwd = getcwd();
+chdir(sys_get_temp_dir());
+assertSameUnit('map_configs', configValue('configSchema'), 'configValue läser konstant oberoende av cwd');
+if ($savedCwd !== false) {
+    chdir($savedCwd);
+}
+
+$invalidConfigThrew = false;
+try {
+    configValue('../etc/passwd');
+} catch (InvalidArgumentException $e) {
+    $invalidConfigThrew = true;
+}
+assertUnit($invalidConfigThrew, 'configValue avvisar ogiltigt konstantnamn med InvalidArgumentException');
+
+$missingConfigThrew = false;
+try {
+    configValue('doesNotExistConstant');
+} catch (RuntimeException $e) {
+    $missingConfigThrew = true;
+}
+assertUnit($missingConfigThrew, 'configValue kastar RuntimeException när konstantfil saknas');
+
 echo "Enhetstester klara: {$passed} godkända, {$failed} misslyckade.\n";
 exit($failed > 0 ? 1 : 0);

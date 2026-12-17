@@ -4,7 +4,7 @@
 // Returns a sql-query string that updates the database by adding or removing the child from the appropriate field of the given parent
 function sqlForOperation($operation, $child, $parent)
 {
-    require("./constants/configSchema.php");
+    $configSchema = configValue('configSchema');
     if (!isTarget($child) || isFullTarget($child) || !isFullTarget($parent))
     {
         invalidTarget(__FUNCTION__);

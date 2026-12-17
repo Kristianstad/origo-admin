@@ -4,7 +4,7 @@
 // Returns a sql-query string for creating a new row in the table with given id as primary key
 function insertIdSql($id, $tableName)
 {
-    require("./constants/configSchema.php");
+    $configSchema = configValue('configSchema');
     $tablePkColumn=pkColumnOfTable($tableName);
     $columns=$tablePkColumn;
     $values='$1';

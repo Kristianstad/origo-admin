@@ -5,7 +5,7 @@
 // identity, and every column in the configuration that refers to a renamed id.
 function sqlForIdChange($renames, $configTables)
 {
-    require("./constants/configSchema.php");
+    $configSchema = configValue('configSchema');
     $statements=array();
     foreach ($renames as $i=>[$table, $oldId, $newId])
     {

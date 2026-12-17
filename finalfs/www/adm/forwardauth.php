@@ -22,6 +22,7 @@ header("Pragma: no-cache");
 header("Expires: 0");
 
 require_once("./functions/includeDirectory.php");
+require_once("./functions/common/configValue.php");
 require_once("./functions/common/ensureSessionWritable.php");
 require_once("./functions/common/isHostInDomain.php");
 includeDirectory("./functions/forwardauth");
@@ -46,7 +47,7 @@ if (!empty($_SESSION['user']['id']) && isset($_SESSION['user']['expires_at'])) {
             }
         }
 		
-        require('./constants/forwardauthSessionConfig.php');
+        $forwardauthSessionConfig = configValue('forwardauthSessionConfig');
 		
         // === SLIDING EXPIRATION ===
         $newExpires = time() + $forwardauthSessionConfig['slideExtension'];

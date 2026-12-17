@@ -14,8 +14,8 @@ function displayLogout()
 
     $user = htmlspecialchars($_SESSION['user']['id'], ENT_QUOTES, 'UTF-8');
 
-    require './constants/proxyRoot.php';
-    require './constants/authMethod.php';
+    $proxyRoot = configValue('proxyRoot');
+    $authMethod = configValue('authMethod');
 
     $formAction = $proxyRoot . $_SERVER['PHP_SELF'];
     $src = newsIframeSrc($formAction);

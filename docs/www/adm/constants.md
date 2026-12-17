@@ -1,8 +1,8 @@
 # Konstanter (constants)
 
 **Plats:** `adm/constants/` (samt vissa på toppnivå, utanför `adm/`)
-**Laddas av:** enskilda `require`/`require_once`-satser där de behövs
-(se ARCHITECTURE.md – *inte* automatiskt via `includeDirectory()`).
+**Laddas av:** `configValue('<namn>')` (i `functions/common/configValue.php`,
+löser sökvägen via `__DIR__` oberoende av `cwd` – se ARCHITECTURE.md).
 
 > Tabellen är sorterad alfabetiskt efter filnamn (samma ordning som i
 > `constants/`-mappen) för att göra det lätt att slå upp en specifik

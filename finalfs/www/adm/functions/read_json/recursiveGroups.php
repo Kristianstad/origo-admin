@@ -2,7 +2,7 @@
 
 function recursiveGroups($dbh, array $groupsArr, string $importId, array $groupsLayers): array
 {
-    require './constants/configSchema.php';
+    $configSchema = configValue('configSchema');
     $parentGroups=array();
     foreach ($groupsArr as $group)
     {

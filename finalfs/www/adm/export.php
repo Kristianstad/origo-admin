@@ -33,7 +33,7 @@ includeDirectory("./functions/export");
 readAndCloseSession();
 
 $dbh = dbh();
-require './constants/authMethod.php';
+$authMethod = configValue('authMethod');
 
 if ($authMethod === 'ldap') {
     initUserLdap($dbh);
@@ -43,7 +43,7 @@ if (empty($_SESSION['user'])) {
     exitWithExportMessage($dbh, 200, '<b style="color:#ff0000">Ej inloggad!</b>');
 }
 
-require './constants/fmeToken.php';
+$fmeToken = configValue('fmeToken');
 if ($fmeToken === '' || $fmeToken === 'REPLACE_WITH_FME_FLOW_TOKEN') {
     error_log('FME token constant is empty.');
     exitWithExportMessage($dbh, 503, '<b>Exporttjänsten är inte konfigurerad.</b>');

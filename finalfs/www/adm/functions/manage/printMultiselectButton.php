@@ -2,7 +2,7 @@
 
 function printMultiselectButton($configParam, $value, $textareaId, $buttonText='+', $buttonClass='smallMultiselectButton')
 {
-    require("./constants/tableAliases.php");
+    $tableAliases = configValue('tableAliases');
     if (!empty($tableAliases[$configParam]))
     {
         $configParam=$tableAliases[$configParam];

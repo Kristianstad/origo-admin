@@ -10,10 +10,6 @@ Planen samlar framtida arbete för att förenkla, förtydliga och minska redunda
 - Faserna står i tänkt körordning. Varje fas gås igenom i detalj med ägaren innan implementationen börjar, så upplägget kan ändras.
 - Nya och ändrade funktioner bör få parameter- och returtyper i vanligt läge (ingen bred omskrivning), men typning är en riktlinje och får vika om den försvårar förenkling eller generalisering av koden. Använd nullbara typer (`?string`) eller `mixed` där databasen kan ge `NULL`, och unionstyper som `array|false` där en funktion kan returnera `false`.
 
-## Fas 2. Minska duplicering, avkoppla hjälpfunktioner och förenkla moduler
-
-- [ ] Konstanter: inför en gemensam hjälpfunktion (till exempel `configValue()` baserad på `__DIR__`) för att stegvis minska `cwd`-beroendet från relativa `require("./constants/...")` och förenkla `phpstan.neon` samt enhetstester.
-
 ## Fas 3. Större omtag och beteendeförändringar
 
 - [ ] `writeConfig`: ersätt eller ta bort `fixDuplicateDeclarations`-transformeringen; om den behövs, bygg den på en JavaScript-AST-parser i stället för regex och rad-/klammerheuristik.

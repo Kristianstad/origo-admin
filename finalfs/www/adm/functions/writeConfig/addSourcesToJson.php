@@ -9,7 +9,7 @@ function addSourcesToJson(array &$context)
     $sources =& $context['sources'];
     $services =& $context['services'];
     $tilegrids =& $context['tilegrids'];
-    require("./constants/sourcesQueryColumns.php");
+    $sourcesQueryColumns = configValue('sourcesQueryColumns');
     $sourcesJson = array();
     if (!is_array($mapSources))
     {

@@ -6,8 +6,8 @@
 // constant in keywordCategorized.php reflecting that.
 function viewKeywordCategorized($view)
 {
-    require("./constants/views.php");
-    require("./constants/keywordCategorized.php");
+    $views = configValue('views');
+    $keywordCategorized = configValue('keywordCategorized');
     if (empty($view) || $view == 'Allt')
     {
         return $keywordCategorized;

@@ -38,7 +38,7 @@ Durable repository context and working conventions for contributors and AI agent
 - **File structure** (enforced by `tests/checkConventions.php`; details/exceptions in `ARCHITECTURE.md` section "Strukturregler"):
   - Each helper lives in its own file matching the function name: PHP in `functions/<main>/` or `functions/common/`; JS in `js-functions/<main>/` or `js-functions/common/`.
   - A main file may only use helpers from its own folder, `common`, and server Composer packages.
-  - Each file in `constants/` contains exactly one variable definition matching the filename (comments allowed). Document new/changed constants in `docs/www/adm/constants.md` (checked by `docsDrift.php`; also in `README.md` if env-configurable) and add them to `phpstan.neon` if loaded via relative `require`.
+  - Each file in `constants/` contains exactly one variable definition matching the filename (comments allowed), loaded via `configValue('<name>')`. Document new/changed constants in `docs/www/adm/constants.md` (checked by `docsDrift.php`; also in `README.md` if env-configurable).
 - Use `.agents/skills/poka-yoke/SKILL.md` to audit new entry points, forms, or input handling.
 - Preserve escaping and same-origin checks for `postMessage`. Follow existing form structure; never nest HTML `<form>` elements.
 - Prefer `json_encode()` and existing helpers. Check `ARCHITECTURE.md` and module docs for local include, target, and POST patterns.

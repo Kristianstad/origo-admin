@@ -2,7 +2,7 @@
 
 function readDelete($dbh, $username, $selectedNew, $action)
 {
-    require("./constants/configSchema.php");
+    $configSchema = configValue('configSchema');
     if (!in_array($action, array('delete', 'read'), true))
     {
         http_response_code(400);

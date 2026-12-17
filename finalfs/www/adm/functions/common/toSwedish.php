@@ -2,7 +2,7 @@
 
 function toSwedish($engStr)
 {
-    require("./constants/swedishDic.php");
+    $swedishDic = configValue('swedishDic');
     if (isset($swedishDic[$engStr]))
     {
         return $swedishDic[$engStr];

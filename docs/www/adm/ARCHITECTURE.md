@@ -60,18 +60,19 @@ en ny `common/`-funktion måste de entry points som använder explicita
 
 ## Konstanter kontra common-funktioner – laddningssätt
 
-Till skillnad från `functions/common/`, laddas filer i `adm/constants/`
-**individuellt** med explicit `require`/`require_once` där just den
-konstanten behövs:
+Till skillnad från `functions/common/` laddas filer i `adm/constants/`
+**individuellt** där just den konstanten behövs via `configValue()` (i
+`functions/common/configValue.php`), som löser sökvägen via `__DIR__`
+oberoende av `cwd` och cachar värdet i processen:
 
 ```php
-require("./constants/configSchema.php");
+$configSchema = configValue('configSchema');
 ```
 
 En konstant är alltså **inte** automatiskt tillgänglig bara för att den
 finns i mappen. Vid dokumentation av en modul listas därför bara de
-konstanter modulen faktiskt inkluderar – se `constants.md` för
-fullständig referens.
+konstanter modulen faktiskt läser – se `constants.md` för fullständig
+referens.
 
 ## JS-filer
 

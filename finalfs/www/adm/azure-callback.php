@@ -16,12 +16,13 @@ azure-callback.php  (Azure sends the user here after login)
 */
 
 require_once("./functions/includeDirectory.php");
+require_once("./functions/common/configValue.php");
 require_once("./functions/common/ensureSessionWritable.php");
 require_once("./functions/common/isHostInDomain.php");
 includeDirectory("./functions/forwardauth");
 
 ensureSessionWritable();
-require('./constants/azureFallbackUrl.php');
+$azureFallbackUrl = configValue('azureFallbackUrl');
 
 $provider = getAzureProvider();
 
@@ -61,7 +62,7 @@ try {
     $adUser = mb_strtolower(getOnPremisesSamAccountName($token) ?? $azureUser->getId(), 'UTF-8');
     //error_log("AD-user: ".$adUser." Grupper: ".json_encode($groups));
 
-    require('./constants/forwardauthSessionConfig.php');
+    $forwardauthSessionConfig = configValue('forwardauthSessionConfig');
 
     // Use baseLifetime from sessionConfig
     $baseLifetime = $forwardauthSessionConfig['baseLifetime'] ?? 60*60*10; // 10 hours

@@ -4,7 +4,7 @@
 // The radio button for the given view is selected on load.
 function printViewSwitcher($view)
 {
-    require("./constants/views.php");
+    $views = configValue('views');
     if (empty($view))
     {
         $view=key($views);

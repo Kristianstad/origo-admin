@@ -2,7 +2,7 @@
 
 function printAddRemoveOperations($target, $operationTables, $inheritPosts, $labels=array())
 {
-    require('./constants/exclusiveOperationGroups.php');
+    $exclusiveOperationGroups = configValue('exclusiveOperationGroups');
     foreach ($operationTables as $table => $parents)
     {
         $parentType=tableType($table);

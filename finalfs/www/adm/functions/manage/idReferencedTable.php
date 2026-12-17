@@ -5,8 +5,8 @@
 // tableAliases.php), a scalar column to the table of the type named like the column (f ex. source -> sources).
 function idReferencedTable($table, $column, $configTables)
 {
-    require("./constants/idReferenceOverrides.php");
-    require("./constants/tableAliases.php");
+    $idReferenceOverrides = configValue('idReferenceOverrides');
+    $tableAliases = configValue('tableAliases');
     if (array_key_exists($table.'.'.$column, $idReferenceOverrides))
     {
         return $idReferenceOverrides[$table.'.'.$column];

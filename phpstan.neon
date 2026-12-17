@@ -4,10 +4,10 @@ parameters:
         - finalfs/www/adm
         - tests
     ignoreErrors:
-        # Entry points and helpers require constants and stylesheets relative to finalfs/www/adm.
+        # Entry points and helpers require stylesheets relative to finalfs/www/adm.
         -
             identifier: require.fileNotFound
-            message: '#Path in require\(\) "\./(constants|styles)/[^"]+" is not a file or it does not exist\.#'
+            message: '#Path in require\(\) "\./styles/[^"]+" is not a file or it does not exist\.#'
         # Composer packages are installed into /www/composer during the Docker image build.
         -
             identifier: requireOnce.fileNotFound
@@ -15,7 +15,3 @@ parameters:
         -
             identifier: class.notFound
             message: '#(Adldap\\|MatthiasMullie\\Minify\\|TheNetworg\\OAuth2\\|League\\OAuth2\\)#'
-        # Constant files in finalfs/www/adm/constants/<name>.php define $<name> via relative require().
-        -
-            identifier: variable.undefined
-            message: '#^Variable \$(adDomain|adGroupFilter|adldapConfig|allowedOrigins|arrayColumns|authMethod|azureConfig|azureFallbackUrl|configSchema|cookieConfig|dbhConnectionString|dbhConnectionStringForUpdated|defaultMapUrl|exclusiveOperationGroups|exportConfig|exportFormats|fmeToken|forwardauthSessionConfig|iconTtl|idPrefixChildren|idReferenceOverrides|keywordCategorized|mapstateMaxUnused|multiselectables|previewBase|proxyRoot|restrictedServiceUrl|searchEngineMeta|sourcesQueryColumns|swedishDic|tableAliases|trustedDomain|views|webRoot) might not be defined\.$#'

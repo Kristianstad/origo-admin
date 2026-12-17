@@ -1,7 +1,7 @@
 <?php
 function readAndCloseSession()
 {
-    require './constants/cookieConfig.php';
+    $cookieConfig = configValue('cookieConfig');
 
     session_start([
         'read_and_close'  => true,

@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 function sendCorsHeaders(string $methods = 'GET, POST, OPTIONS', string $headers = 'Content-Type'): bool
 {
-    require __DIR__ . '/../../constants/allowedOrigins.php';
+    $allowedOrigins = configValue('allowedOrigins');
 
     if (in_array('*', $allowedOrigins, true)) {
         header('Access-Control-Allow-Origin: *');

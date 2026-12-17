@@ -5,7 +5,7 @@
 // built from it (see idPrefixChildren.php) with the new id prefix.
 function idRenames($table, $oldId, $newId, $configTables)
 {
-    require("./constants/idPrefixChildren.php");
+    $idPrefixChildren = configValue('idPrefixChildren');
     $renames=array(array($table, $oldId, $newId));
     $prefix=$oldId.'.';
     foreach (($idPrefixChildren[$table] ?? array()) as $childTable)

@@ -4,7 +4,7 @@
 // can later be undone/redone. Any previously undone (now stale) redo-branch is discarded.
 function recordHistoryEdit($dbh, $target, $action, $beforeConfig, $afterConfig)
 {
-    require("./constants/configSchema.php");
+    $configSchema = configValue('configSchema');
     $targetTable=targetTable($target);
     $targetId=targetId($target);
     $targetKey=objectHistoryKey($target);

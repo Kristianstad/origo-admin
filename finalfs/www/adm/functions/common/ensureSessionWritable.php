@@ -8,7 +8,7 @@ function ensureSessionWritable(): void
     // If the session is closed (common after read_and_close) -> reopen it
     if (session_status() === PHP_SESSION_NONE) {
         // Use the same cookie settings as the rest of the application
-        require './constants/cookieConfig.php';
+        $cookieConfig = configValue('cookieConfig');
 
         session_start([
             'cookie_domain'   => $cookieConfig['cookieDomain'],

@@ -33,9 +33,9 @@ $textareaId = $submitValue[0] ?? '';
 $submitValue = explode(':', $submitValue[1] ?? '', 2);
 $table = $submitValue[0] ?? '';
 
-require("./constants/configSchema.php");
-require("./constants/multiselectables.php");
-require("./constants/tableAliases.php");
+$configSchema = configValue('configSchema');
+$multiselectables = configValue('multiselectables');
+$tableAliases = configValue('tableAliases');
 $allowedTables = array();
 foreach ($multiselectables as $selectableTable) {
     $allowedTable = $tableAliases[$selectableTable] ?? $selectableTable;

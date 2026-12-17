@@ -4,8 +4,8 @@
 // The third parameter will be set to true if all updatePosts pass as valid
 function validateUpdate($updatePosts, $configTables, &$updateValid)
 {
-    require("./constants/multiselectables.php");
-    require("./constants/tableAliases.php");
+    $multiselectables = configValue('multiselectables');
+    $tableAliases = configValue('tableAliases');
     $updateValid=true;
     foreach ($multiselectables as $table)
     {

@@ -4,7 +4,7 @@
 // the database configuration (table) for the given target with values from the updatePosts
 function sqlForUpdate($fullTarget, $updatePosts)
 {
-    require("./constants/configSchema.php");
+    $configSchema = configValue('configSchema');
     if (isFullTarget($fullTarget))
     {
         $targetTable=targetTable($fullTarget);

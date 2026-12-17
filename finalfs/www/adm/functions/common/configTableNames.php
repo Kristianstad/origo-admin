@@ -9,7 +9,7 @@ function configTableNames($dbh): array
         return $cache[$cacheKey];
     }
 
-    require("./constants/configSchema.php");
+    $configSchema = configValue('configSchema');
     $sql = "SELECT t.table_name, c.column_name
 		FROM information_schema.tables AS t
 		JOIN information_schema.columns AS c

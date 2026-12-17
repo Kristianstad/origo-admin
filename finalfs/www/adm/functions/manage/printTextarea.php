@@ -10,7 +10,7 @@ function printTextarea($fullTarget, $configParam, $class, $label, $help=false, $
     {
         invalidTarget(__FUNCTION__);
     }
-    require("./constants/multiselectables.php");
+    $multiselectables = configValue('multiselectables');
     $configParamValue=targetConfigParam($fullTarget, $configParam);
     if (isArrayColumn($configParam))
     {

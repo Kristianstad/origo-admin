@@ -15,7 +15,7 @@ function publishMapFiles(
     string $json,
     string $mapId
 ): bool {
-    require("./constants/webRoot.php"); // Defines $webRoot
+    $webRoot = configValue('webRoot'); // Defines $webRoot
 
     $htmlFile = $filepathWithoutSuffix . '.html';
     $jsonFile = $filepathWithoutSuffix . '.json';

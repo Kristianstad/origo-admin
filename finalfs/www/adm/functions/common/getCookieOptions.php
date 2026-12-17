@@ -4,7 +4,7 @@
  */
 function getCookieOptions(int $expires): array
 {
-    require './constants/cookieConfig.php';
+    $cookieConfig = configValue('cookieConfig');
 
     return [
         'expires'  => $expires,

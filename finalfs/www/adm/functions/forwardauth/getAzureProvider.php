@@ -8,7 +8,7 @@ require_once('../../composer/oauth2-client/autoload.php');
  */
 function getAzureProvider()
 {
-    require('./constants/azureConfig.php');
+    $azureConfig = configValue('azureConfig');
     $provider = new \TheNetworg\OAuth2\Client\Provider\Azure([
         'clientId'                => $azureConfig['clientId'],
         'clientSecret'            => $azureConfig['clientSecret'],
