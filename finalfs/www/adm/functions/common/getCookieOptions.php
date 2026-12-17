@@ -1,6 +1,6 @@
 <?php
 /**
- * Gemensam cookie-options-generator
+ * Shared cookie options generator
  */
 function getCookieOptions(int $expires): array
 {

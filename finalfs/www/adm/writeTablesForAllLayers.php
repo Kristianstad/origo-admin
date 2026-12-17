@@ -65,7 +65,7 @@ foreach ($layers as $layer) {
 
 pg_close($dbh);
 
-// === HTML-svar ===
+// === HTML response ===
 $errorHtml = '';
 if (!empty($errors)) {
     $errorHtml = '<ul><li>' . implode('</li><li>', array_map('htmlspecialchars', $errors)) . '</li></ul>';
