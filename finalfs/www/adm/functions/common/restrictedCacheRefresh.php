@@ -34,6 +34,10 @@ function restrictedCacheRefresh($dbh=null): bool
         {
             if ($file !== $cacheFile)
             {
+                if (function_exists('opcache_invalidate'))
+                {
+                    @opcache_invalidate($file, true);
+                }
                 @unlink($file);
             }
         }

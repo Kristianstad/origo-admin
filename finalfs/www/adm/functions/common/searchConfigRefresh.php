@@ -39,6 +39,10 @@ function searchConfigRefresh($dbh=null, $waitSeconds=0, $honorBackoff=false)
                 {
                     if (basename($file) !== 'config.'.$token.'.php')
                     {
+                        if (function_exists('opcache_invalidate'))
+                        {
+                            @opcache_invalidate($file, true);
+                        }
                         @unlink($file);
                     }
                 }
