@@ -715,5 +715,75 @@ assertTrue(is_array($msFetched) && ($msFetched['zoom'] ?? null) === 7, 'mapstate
 $msInvalidResp = httpRequest("{$baseUrl}/mapstate.php?mapStateId=inte-ett-uuid");
 assertTrue($msInvalidResp['status'] === 400, 'mapstate GET med ogiltigt id avvisas med 400');
 
+// 14. helps completeness: every editable table column and topFormHelpButton() id must exist in map_configs.helps
+$helpsRes = pg_query($dbh, "SELECT help_id, abstract FROM {$schema}.helps");
+assertTrue($helpsRes !== false, 'helps: kunde läsa map_configs.helps');
+$helpsInDb = array();
+$emptyHelps = array();
+if ($helpsRes !== false) {
+    while ($hRow = pg_fetch_assoc($helpsRes)) {
+        $helpsInDb[$hRow['help_id']] = true;
+        if (trim((string) ($hRow['abstract'] ?? '')) === '') {
+            $emptyHelps[] = $hRow['help_id'];
+        }
+    }
+    pg_free_result($helpsRes);
+}
+assertTrue(empty($emptyHelps), 'helps: inga tomma hjälptexter' . (empty($emptyHelps) ? '' : ' (tomma: ' . implode(', ', $emptyHelps) . ')'));
+
+$colsRes = pg_query_params(
+    $dbh,
+    "SELECT c.table_name, c.column_name
+     FROM information_schema.columns c
+     JOIN information_schema.tables t
+       ON t.table_schema = c.table_schema AND t.table_name = c.table_name
+     WHERE c.table_schema = $1 AND t.table_type = 'BASE TABLE'
+     ORDER BY c.table_name, c.ordinal_position",
+    array($schema)
+);
+assertTrue($colsRes !== false, 'helps: kunde läsa information_schema.columns');
+$ignoredHelpTables = array('object_identity', 'edit_cursor');
+$ignoredHelpIds = array('map:changed');
+$expectedHelpIds = array();
+if ($colsRes !== false) {
+    while ($cRow = pg_fetch_assoc($colsRes)) {
+        $tbl = $cRow['table_name'];
+        if (in_array($tbl, $ignoredHelpTables, true)) {
+            continue;
+        }
+        $type = rtrim($tbl, 's');
+        $hid = $type . ':' . $cRow['column_name'];
+        if (in_array($hid, $ignoredHelpIds, true)) {
+            continue;
+        }
+        $expectedHelpIds[$hid] = true;
+    }
+    pg_free_result($colsRes);
+}
+
+$admIterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($admDir));
+foreach ($admIterator as $admFile) {
+    if ($admFile->getExtension() !== 'php') {
+        continue;
+    }
+    $admSrc = file_get_contents($admFile->getPathname());
+    if ($admSrc !== false && preg_match_all("/topFormHelpButton\(\s*'([^']+)'\s*\)/", $admSrc, $topMatches) > 0) {
+        foreach ($topMatches[1] as $topHelpId) {
+            $expectedHelpIds[$topHelpId] = true;
+        }
+    }
+}
+
+$missingHelps = array_keys(array_diff_key($expectedHelpIds, $helpsInDb));
+$orphanHelps = array_keys(array_diff_key($helpsInDb, $expectedHelpIds));
+assertTrue(
+    empty($missingHelps),
+    'helps: alla kolumner och topFormHelpButton()-id:n finns i 060.origo.sql' . (empty($missingHelps) ? '' : ' (saknas: ' . implode(', ', $missingHelps) . ')')
+);
+assertTrue(
+    empty($orphanHelps),
+    'helps: inga föräldralösa help_id:n i 060.origo.sql' . (empty($orphanHelps) ? '' : ' (överflödiga: ' . implode(', ', $orphanHelps) . ')')
+);
+
 pg_close($dbh);
 echo "\nAlla {$passed} smoke-kontroller passerade.\n";

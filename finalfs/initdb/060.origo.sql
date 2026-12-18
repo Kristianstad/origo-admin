@@ -443,6 +443,7 @@ CREATE TABLE IF NOT EXISTS map_configs.tilegrids
     resolutions numeric[],
     tilesize integer,
     abstract character varying COLLATE pg_catalog."default",
+    info character varying COLLATE pg_catalog."default",
     CONSTRAINT tilegrids_pkey PRIMARY KEY (tilegrid_id)
 );
 
@@ -704,6 +705,33 @@ INSERT INTO map_configs.helps(help_id,abstract) VALUES ('exttool:exttool_id','<b
 INSERT INTO map_configs.helps(help_id,abstract) VALUES ('exttool:url','<b>Externt verktyg > Url</b><br>Webbadressen som öppnas när man klickar på knappen för att öppna verktyget.') ON CONFLICT DO NOTHING;
 INSERT INTO map_configs.helps(help_id,abstract) VALUES ('exttool:abstract','<b>Externt verktyg > Beskrivning</b><br>En kort beskrivning av det externa verktyget.') ON CONFLICT DO NOTHING;
 INSERT INTO map_configs.helps(help_id,abstract) VALUES ('exttool:info','<b>Externt verktyg > Info</b><br>Fält för administrativ information om det externa verktyget.') ON CONFLICT DO NOTHING;
+
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('aduser:aduser_id','<b>AD-användare > Id</b><br>Användarens unika användarnamn från Active Directory (används som primärnyckel i databasen).') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('aduser:name','<b>AD-användare > Namn</b><br>Användarens visningsnamn hämtat från Active Directory.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('aduser:email','<b>AD-användare > E-mail</b><br>Användarens e-postadress hämtad från Active Directory.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('aduser:company','<b>AD-användare > Företag/Förvaltning</b><br>Användarens företag eller förvaltning hämtat från Active Directory.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('aduser:department','<b>AD-användare > Avdelning</b><br>Användarens avdelning hämtad från Active Directory.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('aduser:lastlogin','<b>AD-användare > Senast inloggad</b><br>Tidpunkt då användaren senast loggade in via LDAP.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('aduser:adgroups','<b>AD-användare > AD-grupper</b><br>De AD-grupper som användaren tillhör enligt senaste inloggningen.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('aduser:abstract','<b>AD-användare > Beskrivning</b><br>En informativ text för administratörer som beskriver användaren.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('aduser:info','<b>AD-användare > Info</b><br>Fält för administrativ information, rörande användaren, som inte passar in någon annanstans.') ON CONFLICT DO NOTHING;
+
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('layer:adusers','<b>Lager > AD-användare</b><br>Kommaseparerad lista med användar-id:n som har behörighet att se lagret när dess tjänst är rättighetsstyrd.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('layer:adgroups','<b>Lager > AD-grupper</b><br>Kommaseparerad lista med AD-grupper som har behörighet att se lagret när dess tjänst är rättighetsstyrd.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('layer:clusterstyle','<b>Lager > Klusterstil</b><br>JSON-konfiguration för stilen på klustrade objekt när WFS-typ är satt till cluster.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('layer:clusteroptions','<b>Lager > Klusteralternativ</b><br>JSON-objekt med inställningar för klustring (t ex. clusterDistance och clusterMaxZoom) när WFS-typ är satt till cluster.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('layer:featurelistattributes','<b>Lager > featureListAttributes</b><br>Kommaseparerad lista med attribut som visas i objektlistan för redigerbara WFS-lager.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('layer:drawtools','<b>Lager > drawTools</b><br>JSON-konfiguration för vilka ritverktyg som ska vara tillgängliga vid redigering av lagret.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('layer:legend','<b>Lager > Legend</b><br>Styr om lagret ska visa en teckenförklaring (legend) i kartan.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('layer:gutter','<b>Lager > Gutter</b><br>Marginal i pixlar runt varje tile för WMS-lager, för att undvika avklippta symboler eller etiketter vid tile-kanter.') ON CONFLICT DO NOTHING;
+
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('service:alias','<b>Tjänst > Alias</b><br>Valfritt alternativt namn för tjänsten.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('source:tables','<b>Källa > Tabeller</b><br>Ett automatgenererat fält med en lista på de databastabeller som används i källans QGIS-projekt. Fältet uppdateras när man klickar på Uppdatera-knappen.') ON CONFLICT DO NOTHING;
+
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('tilegrid:alignbottomleft','<b>Tilegrid > AlignBottomLeft</b><br>Anger om tilegriden ska justeras från nedre vänstra hörnet (true/false).') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('tilegrid:extent','<b>Tilegrid > Utbredning</b><br>Geografisk utbredning för tilegriden som en koordinatbox.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('tilegrid:minzoom','<b>Tilegrid > Minzoom</b><br>Lägsta zoomnivå för tilegriden.') ON CONFLICT DO NOTHING;
+INSERT INTO map_configs.helps(help_id,abstract) VALUES ('tilegrid:resolutions','<b>Tilegrid > Upplösningar</b><br>Kommaseparerad lista med upplösningar (enheter per pixel) för respektive zoomnivå i tilegriden.') ON CONFLICT DO NOTHING;
 
 INSERT INTO map_configs.helps(help_id,abstract) VALUES ('classe:classe_id','<b>Klass > Id</b><br>Ett unikt id för klassen.') ON CONFLICT DO NOTHING;
 INSERT INTO map_configs.helps(help_id,abstract) VALUES ('classe:infogroups','<b>Klass > Informationsgrupper</b><br>En kommaseparerad lista med informationsgrupper som hör till klassen.') ON CONFLICT DO NOTHING;
