@@ -109,6 +109,7 @@ ENV VAR_PHP_VERSION="$PHP_VERSION" \
     VAR_phpini_log_errors="On" \
     VAR_phpini_allow_url_include="Off" \
     VAR_phpini_cgi__fix_pathinfo="0" \
+    VAR_phpini_opcache__revalidate_freq="60" \
     VAR_phpini_session__use_only_cookies="1" \
     VAR_phpini_session__upload_progress__enabled="Off" \
     VAR_LINUX_USER="postgres" \
